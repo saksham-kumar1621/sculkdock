@@ -7,7 +7,7 @@
 [![Engine: Modrinth v2](https://img.shields.io/badge/API-Modrinth%20v2-8b5cf6.svg)](https://modrinth.com)
 [![Security: ScanRepo Verified](https://img.shields.io/badge/Security-ScanRepo%20Verified-10b981.svg)](https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock)
 [![Architect: Saksham](https://img.shields.io/badge/Architect-Saksham-10b981.svg)](https://github.com/OneSaksham)
-[![Release: v1.0.1](https://img.shields.io/badge/Release-v1.0.1-34d399.svg)](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.0.1)
+[![Release: v1.0.2](https://img.shields.io/badge/Release-v1.0.2-34d399.svg)](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.0.2)
 [![Downloads](https://img.shields.io/github/downloads/saksham-kumar1621/sculkdock/total.svg?style=flat&color=10b981)](https://somsubhra.github.io/github-release-stats/?username=saksham-kumar1621&repository=sculkdock)
 
 SculkDock is an open-source desktop mod management engine and FPS optimization suite for Minecraft. Engineered with zero hardcoded filesystem paths, recursive Modrinth v2 API dependency resolution, and mathematical Golden Ratio (`phi = 1.618`) design aesthetics.
@@ -63,6 +63,7 @@ When downloading mods like Iris Shaders or Sodium, SculkDock queries the Modrint
 
 ### 3. Strict Security & Zero Telemetry
 - Evaluated and audited publicly on [ScanRepo](https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock) (zero code execution, exfiltration, obfuscation, or injection findings).
+- **100% Free 3D Skin Library (`skinview3d`)**: Rotate 3D skins (`Classic Steve 4px` / `Slim Alex 3px`), browse curated collections & live MineSkin feeds, look up any Java player's skin by username, import `.png` files, or apply cleanly via offline `SculkDock-Active-Skin.zip` Resource Pack without touching launcher accounts.
 - Interactive **7-Step In-App Tutorial** (`F1` / Header `Tutorial`) + live illustrated web walkthrough at [https://sculkdock.vercel.app/tutorial](https://sculkdock.vercel.app/tutorial).
 - **Crash Doctor** & **Cross-Version MC Migrator** to diagnose Exit Code 1 conflicts and upgrade worlds safely with Vault snapshots.
 - **System-Aware Modpack & Hardware Advisor** reading RAM, CPU threads, and GPU tier to prevent lag traps.
@@ -101,23 +102,23 @@ A 180-second automated flight path was recorded in a freshly generated Taiga/For
 
 ### Latest Production Release
 
-- **Version**: `v1.0.1 Stable`
+- **Version**: `v1.0.2 Stable`
 - **Release Date**: December 8, 2026
 - **Architecture**: Windows 10 & 11 (64-bit / x64)
-- **Installer Binary**: [SculkDock-Setup-1.0.1.exe (88.40 MB)](https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.0.1/SculkDock-Setup-1.0.1.exe)
-- **Release Notes**: [GitHub Releases v1.0.1](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.0.1)
+- **Installer Binary**: [SculkDock-Setup-1.0.2.exe (89.87 MB)](https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.0.2/SculkDock-Setup-1.0.2.exe)
+- **Release Notes**: [GitHub Releases v1.0.2](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.0.2)
 
 ### Checksum Verification
 
 To verify binary integrity before installation, open PowerShell and run:
 
 ```powershell
-Get-FileHash .\SculkDock-Setup-1.0.1.exe -Algorithm SHA256
+Get-FileHash .\SculkDock-Setup-1.0.2.exe -Algorithm SHA256
 ```
 
 Expected SHA-256 Output:
 ```text
-98774310253467D0AA9A152465141127E158D5CE5ED89AD88C352B6B4E97AE14
+3A9B9E9021E5D7009280F3B34521CAF30AE23E7BDBA6353D6DD9564E7BB09943
 ```
 
 ### Windows SmartScreen Note
@@ -177,7 +178,7 @@ npm run dev
 npm run build:win
 ```
 
-Packaged NSIS installer output will be located in `release/SculkDock Setup 1.0.1.exe`.
+Packaged NSIS installer output will be located in `release/SculkDock Setup 1.0.2.exe`.
 
 ---
 

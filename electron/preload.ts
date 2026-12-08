@@ -30,6 +30,10 @@ import {
   SystemHardwareProfile,
   ModpackPlaystyle,
   ModpackAdvisorResult,
+  SkinEntry,
+  SkinModelVariant,
+  SkinTexturePayload,
+  SkinApplyResult,
 } from '../src/types';
 
 const api = {
@@ -325,6 +329,29 @@ const api = {
   system: {
     openExternal: (url: string): Promise<void> => ipcRenderer.invoke('system:openExternal', url),
     openLandingPage: (): Promise<string> => ipcRenderer.invoke('system:openLandingPage'),
+  },
+  skins: {
+    fetchTexture: (textureUrl: string): Promise<string> =>
+      ipcRenderer.invoke('skins:fetchTexture', textureUrl),
+    lookupUsername: (username: string): Promise<SkinTexturePayload> =>
+      ipcRenderer.invoke('skins:lookupUsername', username),
+    getCommunity: (page = 1): Promise<SkinEntry[]> =>
+      ipcRenderer.invoke('skins:getCommunity', page),
+    importLocal: (): Promise<SkinTexturePayload | null> =>
+      ipcRenderer.invoke('skins:importLocal'),
+    savePng: (dataUrl: string, suggestedName: string): Promise<string | null> =>
+      ipcRenderer.invoke('skins:savePng', dataUrl, suggestedName),
+    applyResourcePack: (
+      rootPath: string,
+      dataUrl: string,
+      skinName: string,
+      variant: SkinModelVariant
+    ): Promise<SkinApplyResult> =>
+      ipcRenderer.invoke('skins:applyResourcePack', rootPath, dataUrl, skinName, variant),
+    getAppliedStatus: (rootPath: string): Promise<{ installed: boolean; active: boolean }> =>
+      ipcRenderer.invoke('skins:getAppliedStatus', rootPath),
+    removeAppliedPack: (rootPath: string): Promise<boolean> =>
+      ipcRenderer.invoke('skins:removeAppliedPack', rootPath),
   },
   windowControls: {
     isElectron: true,

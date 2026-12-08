@@ -8,13 +8,14 @@ import {
   McRedstoneIcon,
   McSwordIcon,
   McFolderIcon,
+  McSkinIcon,
 } from './McIcons';
 import { MinecraftInstance, DownloadStatus } from '../types';
 import { Logo } from './Logo';
 import { sanitizeMcVersion } from '../utils/format';
 import { TextShimmer } from './ui/TextShimmer';
 
-export type NavTab = 'dashboard' | 'explore' | 'installed' | 'presets' | 'settings';
+export type NavTab = 'dashboard' | 'explore' | 'installed' | 'presets' | 'skins' | 'settings';
 
 interface SidebarProps {
   currentTab: NavTab;
@@ -48,6 +49,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'explore' as NavTab, label: 'Discover Mods', icon: McCompassIcon },
     { id: 'installed' as NavTab, label: 'Installed Library', icon: McChestIcon, badge: installedCount },
     { id: 'presets' as NavTab, label: 'Modpacks & Fit', icon: McAnvilIcon },
+    { id: 'skins' as NavTab, label: 'Skin Library', icon: McSkinIcon },
     { id: 'settings' as NavTab, label: 'Preferences', icon: McRedstoneIcon },
   ];
 
@@ -112,8 +114,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
                     className={`px-1.5 py-0.5 text-[10px] font-mono tabular-nums border ${isActive
-                        ? 'bg-black/35 text-white border-black/40 font-bold'
-                        : 'bg-black/45 text-[#55ff55] border-black/40'
+                      ? 'bg-black/35 text-white border-black/40 font-bold'
+                      : 'bg-black/45 text-[#55ff55] border-black/40'
                       }`}
                   >
                     {item.badge}

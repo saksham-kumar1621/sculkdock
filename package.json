@@ -1,6 +1,6 @@
 {
   "name": "sculkdock",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "SculkDock — System-Aware Minecraft Mod Engine, Modpacks & FPS Optimizer",
   "main": "dist-electron/main.js",
   "author": "Saksham (https://github.com/OneSaksham)",
@@ -71,7 +71,8 @@
     "lucide-react": "^0.475.0",
     "marked": "^18.1.3",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "skinview3d": "^3.4.2"
   },
   "devDependencies": {
     "@types/adm-zip": "^0.5.8",

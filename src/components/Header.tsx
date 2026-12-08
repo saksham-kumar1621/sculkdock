@@ -163,6 +163,7 @@ export const Header: React.FC<HeaderProps> = ({
     explore: 'Modrinth Catalog',
     installed: 'Installed Library',
     presets: 'Modpacks & Fit',
+    skins: '3D Skin Library',
     settings: 'Preferences',
   };
 

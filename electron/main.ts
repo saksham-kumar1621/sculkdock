@@ -16,6 +16,7 @@ import { ModpackService } from './services/modpackService';
 import { RuntimeService } from './services/runtimeService';
 import { UpdaterMigratorService } from './services/updaterMigrator';
 import { HardwareProfilerService } from './services/hardwareProfiler';
+import { SkinService } from './services/skinService';
 import {
   AppSettings,
   ModSearchFilter,
@@ -29,6 +30,7 @@ import {
   LoaderInstallOptions,
   MigrationExecuteOptions,
   ModpackPlaystyle,
+  SkinModelVariant,
 } from '../src/types';
 
 let mainWindow: BrowserWindow | null = null;
@@ -58,6 +60,7 @@ const updaterMigrator = new UpdaterMigratorService(
   launcherDetector
 );
 const hardwareProfiler = new HardwareProfilerService(modrinthClient);
+const skinService = new SkinService(launcherDetector);
 
 // Authorized directory roots (detected instances, saved custom instances, and explicit file dialog selections)
 const authorizedRoots = new Set<string>();
@@ -131,7 +134,7 @@ function createWindow() {
         responseHeaders: {
           ...details.responseHeaders,
           'Content-Security-Policy': [
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://cdn.modrinth.com https://*.modrinth.com https://raw.githubusercontent.com https://i.imgur.com; connect-src 'self' https://api.modrinth.com https://cdn.modrinth.com; object-src 'none'; base-uri 'self';",
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://cdn.modrinth.com https://*.modrinth.com https://raw.githubusercontent.com https://i.imgur.com https://mc-heads.net https://minotar.net https://textures.minecraft.net; connect-src 'self' https://api.modrinth.com https://cdn.modrinth.com; object-src 'none'; base-uri 'self';",
           ],
         },
       });
@@ -1008,4 +1011,65 @@ function setupIpcHandlers() {
       );
     }
   );
+
+  // =========================================================================
+  // PRIORITY 8: Free 3D Skin Library & Resource Pack Applier IPC
+  // =========================================================================
+  ipcMain.handle('skins:fetchTexture', async (event, textureUrl: string) => {
+    assertValidSender(event);
+    return skinService.fetchSkinDataUrl(textureUrl);
+  });
+
+  ipcMain.handle('skins:lookupUsername', async (event, username: string) => {
+    assertValidSender(event);
+    return skinService.lookupByUsername(username);
+  });
+
+  ipcMain.handle('skins:getCommunity', async (event, page = 1) => {
+    assertValidSender(event);
+    return skinService.getCommunitySkins(page);
+  });
+
+  ipcMain.handle('skins:importLocal', async (event) => {
+    assertValidSender(event);
+    return skinService.importLocalSkin(mainWindow);
+  });
+
+  ipcMain.handle('skins:savePng', async (event, dataUrl: string, suggestedName: string) => {
+    assertValidSender(event);
+    return skinService.saveSkinPng(mainWindow, dataUrl, suggestedName);
+  });
+
+  ipcMain.handle(
+    'skins:applyResourcePack',
+    async (
+      event,
+      rootPath: string,
+      dataUrl: string,
+      skinName: string,
+      variant: SkinModelVariant
+    ) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return skinService.applySkinResourcePack(rootPath, dataUrl, skinName, variant);
+    }
+  );
+
+  ipcMain.handle('skins:getAppliedStatus', async (event, rootPath: string) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(rootPath)) {
+      return { installed: false, active: false };
+    }
+    return skinService.getAppliedSkinPackStatus(rootPath);
+  });
+
+  ipcMain.handle('skins:removeAppliedPack', async (event, rootPath: string) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(rootPath)) {
+      throw new Error('Access denied: instance root outside authorized boundaries.');
+    }
+    return skinService.removeAppliedSkinPack(rootPath);
+  });
 }

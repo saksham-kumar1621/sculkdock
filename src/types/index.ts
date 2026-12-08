@@ -575,3 +575,53 @@ export interface ModpackAdvisorResult {
   liveModpacks: ScoredModpackHit[];
 }
 
+// =========================================================================
+// PRIORITY 8: Free 3D Skin Library & Local Resource Pack Applier
+// =========================================================================
+
+export type SkinModelVariant = 'classic' | 'slim';
+
+export type SkinCategory =
+  | 'all'
+  | 'featured'
+  | 'pvp'
+  | 'anime'
+  | 'fantasy'
+  | 'cyber'
+  | 'classic'
+  | 'community'
+  | 'custom';
+
+export interface SkinEntry {
+  id: string;
+  name: string;
+  author: string;
+  category: Exclude<SkinCategory, 'all'>;
+  variant: SkinModelVariant;
+  /** Safe HTTP(S) or local data:image/png URL used for card & 3D canvas loading */
+  textureUrl: string;
+  /** Optional Mojang/MC-Heads username backing this entry */
+  lookupUsername?: string;
+  /** Tags for search filtering */
+  tags: string[];
+  source: 'curated' | 'mineskin' | 'mojang' | 'local';
+}
+
+export interface SkinTexturePayload {
+  id: string;
+  name: string;
+  variant: SkinModelVariant;
+  /** Always returned as data:image/png;base64,... inside Electron to guarantee offline & WebGL CSP safety */
+  dataUrl: string;
+  sourceUrl: string;
+}
+
+export interface SkinApplyResult {
+  success: boolean;
+  packFileName: string;
+  packPath: string;
+  optionsUpdated: boolean;
+  message: string;
+}
+
+

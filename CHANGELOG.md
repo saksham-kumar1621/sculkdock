@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.2] - 2026-12-08
+
+### Free 3D Skin Library & Offline Resource Pack Applier
+
+#### Added
+- **3D Skin Library (`SkinLibraryView`)**: Interactive Three.js `skinview3d` stage with Walk/Run/Idle poses, Auto-Rotate, and `Classic (Steve 4px)` vs `Slim (Alex 3px)` model switching.
+- **Multi-Source Free Catalog (`SkinService`)**: Curated themed collections (`Legends`, `PvP`, `SMP & Fantasy`, `Tech`, `Mojang & Mobs`), live `MineSkin` community feed (`api.mineskin.org`), Java username lookup (Mojang API + MC-Heads/Minotar), local `.png` import, and crisp zoomed `8×8` pixel head face cropping on cards.
+- **1-Click Offline Skin Pack (`SculkDock-Active-Skin.zip`)**: Generates and activates a compatible Resource Pack across MC 1.8–1.21.5+ (`options.txt` auto-backed up) plus `.png` export and `minecraft.net` shortcut.
+
+#### Binary Metadata
+- **File**: `SculkDock-Setup-1.0.2.exe`
+- **Size**: 94,230,512 bytes (89.87 MB)
+- **SHA-256**: `3A9B9E9021E5D7009280F3B34521CAF30AE23E7BDBA6353D6DD9564E7BB09943`
+- **Target OS**: Windows 10 & Windows 11 (64-bit / x64)
+
+---
+
 ## [1.0.1] - 2026-12-08
 
 ### Tutorial, Supply-Chain Hygiene & Release Polish

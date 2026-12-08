@@ -7,6 +7,8 @@ import {
   DownloadItem,
   ModLoader,
   ModpackPlaystyle,
+  SkinModelVariant,
+  SkinEntry,
 } from '../types';
 import {
   buildCuratedRecommendations,
@@ -757,6 +759,114 @@ export function initializeBrowserFallback() {
       openLandingPage: async () => {
         window.open('./landing.html', '_blank', 'noopener,noreferrer');
         return '';
+      },
+    },
+    skins: {
+      fetchTexture: async (textureUrl: string) => {
+        if (textureUrl.startsWith('data:image/png;base64,')) return textureUrl;
+        const safeUrl = textureUrl.replace(/^http:\/\//i, 'https://');
+        try {
+          const res = await fetch(safeUrl);
+          if (!res.ok) return safeUrl;
+          const blob = await res.blob();
+          return await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === 'string' ? reader.result : safeUrl);
+            reader.onerror = () => resolve(safeUrl);
+            reader.readAsDataURL(blob);
+          });
+        } catch {
+          return safeUrl;
+        }
+      },
+      lookupUsername: async (username: string) => {
+        const clean = username.trim();
+        if (!/^[A-Za-z0-9_]{1,16}$/.test(clean)) {
+          throw new Error('Enter a valid Minecraft Java username (1–16 letters, numbers, or _).');
+        }
+        const sourceUrl = `https://mc-heads.net/skin/${encodeURIComponent(clean)}`;
+        const res = await fetch(sourceUrl);
+        if (!res.ok) {
+          throw new Error(`Could not find player "${clean}" (HTTP ${res.status})`);
+        }
+        const blob = await res.blob();
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () =>
+            typeof reader.result === 'string'
+              ? resolve(reader.result)
+              : reject(new Error('Failed to decode skin image'));
+          reader.onerror = () => reject(new Error('Failed to read skin image'));
+          reader.readAsDataURL(blob);
+        });
+        return {
+          id: `player-${clean.toLowerCase()}`,
+          name: clean,
+          variant: 'classic' as SkinModelVariant,
+          dataUrl,
+          sourceUrl,
+        };
+      },
+      getCommunity: async (page = 1): Promise<SkinEntry[]> => {
+        const res = await fetch(`https://api.mineskin.org/get/list/${page}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const list = Array.isArray(data?.skins) ? data.skins : [];
+        return list.slice(0, 18).map((item: any, idx: number) => ({
+          id: `mineskin-${item.uuid || item.skinUuid || item.id || idx}`,
+          name: item.name?.trim() || `Community #${String(item.uuid || idx).slice(0, 6)}`,
+          author: 'MineSkin Public',
+          category: 'community' as const,
+          variant: item.variant === 'slim' ? 'slim' : 'classic',
+          textureUrl: String(item.url || '').replace(/^http:\/\//i, 'https://'),
+          tags: ['community', 'mineskin'],
+          source: 'mineskin' as const,
+        }));
+      },
+      importLocal: async () => {
+        return null;
+      },
+      savePng: async (dataUrl: string, suggestedName: string) => {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `${suggestedName.replace(/[^A-Za-z0-9_-]+/g, '_') || 'skin'}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        return a.download;
+      },
+      applyResourcePack: async (
+        rootPath: string,
+        _dataUrl: string,
+        skinName: string,
+        variant: SkinModelVariant
+      ) => {
+        localStorage.setItem(
+          `sculkdock_skin_${rootPath}`,
+          JSON.stringify({ skinName, variant, installed: true, active: true })
+        );
+        return {
+          success: true,
+          packFileName: 'SculkDock-Active-Skin.zip',
+          packPath: `${rootPath}\\resourcepacks\\SculkDock-Active-Skin.zip`,
+          optionsUpdated: true,
+          message: `Preview simulated applying "${skinName}" (${variant}) via SculkDock-Active-Skin.zip.`,
+        };
+      },
+      getAppliedStatus: async (rootPath: string) => {
+        const raw = localStorage.getItem(`sculkdock_skin_${rootPath}`);
+        if (!raw) return { installed: false, active: false };
+        try {
+          const parsed = JSON.parse(raw);
+          return { installed: Boolean(parsed.installed), active: Boolean(parsed.active) };
+        } catch {
+          return { installed: false, active: false };
+        }
+      },
+      removeAppliedPack: async (rootPath: string) => {
+        localStorage.removeItem(`sculkdock_skin_${rootPath}`);
+        return true;
       },
     },
     windowControls: {

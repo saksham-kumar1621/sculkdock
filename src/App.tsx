@@ -6,6 +6,7 @@ import {
   McChestIcon,
   McAnvilIcon,
   McRedstoneIcon,
+  McSkinIcon,
 } from './components/McIcons';
 import { Sidebar, NavTab } from './components/Sidebar';
 import { WindowTitleBar } from './components/WindowTitleBar';
@@ -36,6 +37,8 @@ const loadUpdatesMigratorModal = () =>
   import('./components/UpdatesMigratorModal').then((m) => ({ default: m.UpdatesMigratorModal }));
 const loadTutorialModal = () =>
   import('./components/TutorialModal').then((m) => ({ default: m.TutorialModal }));
+const loadSkinLibraryView = () =>
+  import('./components/SkinLibraryView').then((m) => ({ default: m.SkinLibraryView }));
 
 const ModDetailDrawer = lazy(loadModDetailDrawer);
 const QuickPresets = lazy(loadQuickPresets);
@@ -45,6 +48,7 @@ const CrashDoctorModal = lazy(loadCrashDoctorModal);
 const ModpackModal = lazy(loadModpackModal);
 const UpdatesMigratorModal = lazy(loadUpdatesMigratorModal);
 const TutorialModal = lazy(loadTutorialModal);
+const SkinLibraryView = lazy(loadSkinLibraryView);
 import { sanitizeMcVersion } from './utils/format';
 import {
   MinecraftInstance,
@@ -204,6 +208,7 @@ export const App: React.FC = () => {
       loadModpackModal();
       loadUpdatesMigratorModal();
       loadTutorialModal();
+      loadSkinLibraryView();
     }, 350);
     return () => window.clearTimeout(timer);
   }, []);
@@ -1616,6 +1621,7 @@ export const App: React.FC = () => {
     { id: 'explore', label: 'Discover', icon: McCompassIcon },
     { id: 'installed', label: 'Library', icon: McChestIcon },
     { id: 'presets', label: 'Packs', icon: McAnvilIcon },
+    { id: 'skins', label: 'Skins', icon: McSkinIcon },
     { id: 'settings', label: 'Settings', icon: McRedstoneIcon },
   ];
 
@@ -1844,6 +1850,16 @@ export const App: React.FC = () => {
                     </Suspense>
                   )}
 
+                  {currentTab === 'skins' && (
+                    <Suspense fallback={<div className="h-64 mc-panel shimmer-mask" />}>
+                      <SkinLibraryView
+                        activeInstance={activeInstance}
+                        onToast={addToast}
+                        onOpenInstanceModal={() => setIsInstanceModalOpen(true)}
+                      />
+                    </Suspense>
+                  )}
+
                   {currentTab === 'settings' && (
                     <Suspense fallback={<div className="h-48 mc-panel shimmer-mask" />}>
                       <LauncherSettings
@@ -1882,7 +1898,7 @@ export const App: React.FC = () => {
             {/* Mobile & Tablet Bottom Navigation Bar (< 1024px) */}
             <nav
               aria-label="Mobile Navigation"
-              className="lg:hidden mc-panel border-t-2 px-1.5 sm:px-2 py-1.5 grid grid-cols-5 gap-1 sm:gap-1.5 shrink-0 z-40"
+              className="lg:hidden mc-panel border-t-2 px-1.5 sm:px-2 py-1.5 grid grid-cols-6 gap-1 sm:gap-1.5 shrink-0 z-40"
             >
               {mobileNavItems.map((item) => {
                 const Icon = item.icon;

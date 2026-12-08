@@ -194,3 +194,17 @@ export const McSearchIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => 
     <rect x="12" y="12" width="2" height="2" fill="#78350f" />
   </svg>
 );
+
+export const McSkinIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={className} aria-hidden="true">
+    <rect x="2" y="2" width="12" height="12" fill="#3e2723" />
+    <rect x="3" y="3" width="10" height="3" fill="#4e342e" />
+    <rect x="3" y="6" width="10" height="7" fill="#d7a47c" />
+    <rect x="4" y="8" width="2" height="2" fill="#f8fafc" />
+    <rect x="5" y="8" width="1" height="2" fill="#2563eb" />
+    <rect x="10" y="8" width="2" height="2" fill="#f8fafc" />
+    <rect x="10" y="8" width="1" height="2" fill="#2563eb" />
+    <rect x="7" y="10" width="2" height="1" fill="#a6724c" />
+    <rect x="6" y="11" width="4" height="2" fill="#7c4d3a" />
+  </svg>
+);
