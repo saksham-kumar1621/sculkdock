@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en" data-mc-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SculkDock App Tutorial — Step-by-Step Guide for Beginners (2026)</title>
+  <meta name="description" content="Complete step-by-step interactive tutorial for SculkDock: auto-detect Minecraft launchers, tune RAM & hardware modpacks, install Fabric/Sodium mods, fix Exit Code 1, and upgrade MC versions safely.">
+  <meta name="robots" content="index, follow">
+  <meta name="google-site-verification" content="google022aac77f11d1b63">
+  <link rel="canonical" href="https://sculkdock.vercel.app/tutorial">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SculkDock">
+  <meta property="og:url" content="https://sculkdock.vercel.app/tutorial">
+  <meta property="og:title" content="SculkDock Step-by-Step App Tutorial — Mod Minecraft Safely">
+  <meta property="og:description" content="Follow 7 interactive illustrated steps to install performance mods, optimize your PC RAM, prevent Crash Exit Code 1, and migrate versions cleanly.">
+  <meta property="og:image" content="https://sculkdock.vercel.app/assets/tutorial/step2_hardware_modpacks.jpg">
+  <meta name="theme-color" content="#0d1118">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/sculkdock-site.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "How to Install Minecraft Mods & Optimize FPS with SculkDock",
+    "description": "Step-by-step interactive tutorial to set up SculkDock desktop mod engine on Windows.",
+    "totalTime": "PT4M",
+    "step": [
+      { "@type": "HowToStep", "position": 1, "name": "Launch SculkDock & Auto-Detect Minecraft Folder", "text": "Open SculkDock and let it auto-scan TL Legacy, TLauncher, Prism, Modrinth, CurseForge, or Vanilla folders." },
+      { "@type": "HowToStep", "position": 2, "name": "Auto-Tune Hardware Specs & Safe RAM", "text": "Open Modpacks & Fit to auto-detect RAM, CPU, and GPU and set safe JVM -Xmx memory limits." },
+      { "@type": "HowToStep", "position": 3, "name": "Install Mods with Automatic Dependencies", "text": "Search Modrinth inside Discover Mods and click Install — required libraries download automatically." },
+      { "@type": "HowToStep", "position": 4, "name": "Manage Mods, Toggle .jar.disabled & Create Vault Profiles", "text": "Toggle mods cleanly on/off, reorder packs, or isolate test setups inside Installed Library." },
+      { "@type": "HowToStep", "position": 5, "name": "Verify Engine Health & Configure Directories", "text": "Check mirror latency, SHA-512 verification, theme palette, and portable runtime paths inside Preferences." },
+      { "@type": "HowToStep", "position": 6, "name": "Run Crash Doctor Pre-Flight Scan", "text": "Detect incompatible mods like OptiFine vs Sodium or missing APIs and apply snapshot-protected fixes." },
+      { "@type": "HowToStep", "position": 7, "name": "Upgrade Minecraft Version Safely with Bulk Migrator", "text": "Clone your working profile into a newer version like 1.21.4 while isolating unsupported JARs safely." }
+    ]
+  }
+  </script>
+</head>
+<body class="text-slate-100 antialiased selection:bg-[#55ff55] selection:text-black">
+  <div class="mc-panorama-bg" aria-hidden="true"></div>
+
+  <!-- SHARED MULTI-PAGE HEADER -->
+  <header class="sticky top-0 z-50 mc-panel border-t-0 border-l-0 border-r-0 border-b-2 px-3 sm:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+      <a href="./index.html" class="flex items-center gap-2 sm:gap-3 min-w-0 shrink group" aria-label="SculkDock Home">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 mc-slot flex items-center justify-center p-1 shrink-0">
+          <img src="./logo.svg" alt="SculkDock Monogram" class="w-full h-full object-contain">
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span class="font-bold text-sm sm:text-base mc-panel-text tracking-tight leading-none truncate">SculkDock</span>
+            <span class="hidden sm:inline text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] leading-none shrink-0">v1.0</span>
+          </div>
+          <span class="text-xs font-mono mc-panel-muted block mt-0.5 truncate">by <span class="mc-panel-text font-semibold">Saksham</span></span>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-1 text-xs font-medium mc-panel-text" aria-label="Primary Navigation">
+        <a href="./index.html" class="sd-nav-link hover:text-[#55ff55]">Home</a>
+        <a href="./features.html" class="sd-nav-link hover:text-[#55ff55]">Features</a>
+        <a href="./modpacks.html" class="sd-nav-link hover:text-[#55ff55]">Modpacks</a>
+        <a href="./tutorial.html" class="sd-nav-link hover:text-[#55ff55]">Tutorial</a>
+        <a href="./guides.html" class="sd-nav-link hover:text-[#55ff55]">Guides</a>
+        <a href="./download.html" class="sd-nav-link hover:text-[#55ff55]">Download</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="landingThemeBtn" type="button" onclick="toggleLandingTheme()"
+          class="mc-btn px-2.5 py-1.5 text-[11px] flex items-center gap-1.5"
+          aria-label="Toggle Minecraft GUI Style">
+          <span id="landingThemeSwatch" class="w-2.5 h-2.5 bg-[#2a2e38] border border-black inline-block"></span>
+          <span class="hidden sm:inline" id="landingThemeLabel">Dark GUI</span>
+        </button>
+
+        <a href="./download.html" class="mc-btn-green inline-flex items-center gap-1.5 text-xs px-3 py-1.5 shrink-0">
+          <span class="hidden sm:inline">Download v1.0</span>
+          <span class="sm:hidden">Get App</span>
+        </a>
+
+        <button id="sdMobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-expanded="false" aria-label="Open menu"
+          class="lg:hidden mc-btn px-2.5 py-1.5 text-xs">
+          Menu
+        </button>
+      </div>
+    </div>
+
+    <div id="sdMobileDrawer" class="hidden lg:hidden pt-3 mt-3 border-t-2 border-black/40">
+      <nav class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs" aria-label="Mobile Navigation">
+        <a href="./index.html" class="sd-nav-link mc-btn text-center py-2">Home</a>
+        <a href="./features.html" class="sd-nav-link mc-btn text-center py-2">Features</a>
+        <a href="./modpacks.html" class="sd-nav-link mc-btn text-center py-2">Modpacks</a>
+        <a href="./tutorial.html" class="sd-nav-link mc-btn text-center py-2">Tutorial</a>
+        <a href="./guides.html" class="sd-nav-link mc-btn text-center py-2">Guides</a>
+        <a href="./download.html" class="sd-nav-link mc-btn-green text-center py-2">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-8 overflow-x-hidden">
+    <!-- Top Interactive Header & Progress XP -->
+    <section class="mc-panel p-5 sm:p-8 space-y-5" data-reveal>
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] text-xs font-mono">
+            <span class="w-2 h-2 bg-[#55ff55] sd-pulse-dot"></span>
+            <span>Interactive Step-by-Step App Walkthrough (~4 Mins)</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-bold mc-panel-text tracking-tight leading-tight">
+            How to Use SculkDock: 7 Easy Steps
+          </h1>
+          <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+            New to Minecraft modding? Click through each real app screen below—or switch to <strong class="mc-panel-text">View All Steps</strong> to scroll top-to-bottom cleanly.
+          </p>
+        </div>
+
+        <div class="w-full sm:w-auto flex flex-wrap items-center gap-2">
+          <button type="button" onclick="setViewMode('interactive')" id="modeInteractiveBtn" class="mc-btn-green px-3 py-2 text-xs">
+            Interactive Stepper
+          </button>
+          <button type="button" onclick="setViewMode('all')" id="modeAllBtn" class="mc-btn px-3 py-2 text-xs">
+            Show All 7 Steps
+          </button>
+        </div>
+      </div>
+
+      <!-- XP Progress Meter -->
+      <div class="mc-well p-3.5 space-y-2 text-xs font-mono">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-300">Tutorial Progress</span>
+          <span id="tutProgressLabel" class="text-[#55ff55] font-bold">Step 1 of 7 (14%)</span>
+        </div>
+        <div class="mc-xp-bar">
+          <div id="tutProgressFill" class="mc-xp-fill" style="width: 14%"></div>
+          <div class="mc-xp-notches"></div>
+        </div>
+      </div>
+
+      <!-- Step Quick Jump Buttons -->
+      <div id="stepPillsRow" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-[11px] font-mono">
+        <button type="button" onclick="goToStep(0)" id="pill-0" class="step-pill mc-btn-green px-2.5 py-2 text-left truncate">01 · Detect</button>
+        <button type="button" onclick="goToStep(1)" id="pill-1" class="step-pill mc-btn px-2.5 py-2 text-left truncate">02 · PC Fit</button>
+        <button type="button" onclick="goToStep(2)" id="pill-2" class="step-pill mc-btn px-2.5 py-2 text-left truncate">03 · Install</button>
+        <button type="button" onclick="goToStep(3)" id="pill-3" class="step-pill mc-btn px-2.5 py-2 text-left truncate">04 · Library</button>
+        <button type="button" onclick="goToStep(4)" id="pill-4" class="step-pill mc-btn px-2.5 py-2 text-left truncate">05 · Settings</button>
+        <button type="button" onclick="goToStep(5)" id="pill-5" class="step-pill mc-btn px-2.5 py-2 text-left truncate">06 · Doctor</button>
+        <button type="button" onclick="goToStep(6)" id="pill-6" class="step-pill mc-btn px-2.5 py-2 text-left truncate">07 · Migrate</button>
+      </div>
+    </section>
+
+    <!-- Mode A: Interactive Single-Step Showcase -->
+    <section id="interactiveContainer" class="mc-panel p-5 sm:p-8 space-y-6" data-reveal>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Left Instructions -->
+        <div class="lg:col-span-5 space-y-4 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span id="activeStepNum" class="px-2.5 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] font-bold">
+              STEP 01 OF 07
+            </span>
+            <span id="activeStepDuration" class="px-2 py-0.5 bg-[#121614] text-[#ffffa0] border border-[#2c3430]">
+              ~30 sec
+            </span>
+          </div>
+
+          <h2 id="activeStepTitle" class="text-xl sm:text-3xl font-bold mc-panel-text leading-tight">
+            Launch &amp; Auto-Detect Your Minecraft Folder
+          </h2>
+
+          <p id="activeStepSummary" class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+            Download SculkDock-Setup-1.0.0.exe, install it once, and launch. On the first screen, SculkDock automatically locates TL Legacy, TLauncher, Prism, CurseForge, Modrinth App, or Vanilla Minecraft.
+          </p>
+
+          <div class="mc-well p-4 space-y-2.5 text-xs font-mono">
+            <div class="text-[#55ff55] font-bold uppercase tracking-wider">What to do right now:</div>
+            <ul id="activeStepChecklist" class="space-y-2 text-slate-300">
+              <li>1. If Windows SmartScreen appears, click <strong class="text-white">More info &rarr; Run anyway</strong>.</li>
+              <li>2. Click <strong class="text-[#55ff55]">Detect Installations</strong> on the onboarding wizard.</li>
+              <li>3. Confirm your detected loader &amp; Minecraft version (e.g. Fabric 1.20.1 or 1.21.4).</li>
+            </ul>
+          </div>
+
+          <div id="activeStepTip" class="mc-slot border border-[#55ffff]/40 p-3 text-xs font-mono text-[#55ffff]">
+            Pro Tip: Using Drive D: or E: for Minecraft? Click "Switch Instance &rarr; Add Custom Folder" anytime.
+          </div>
+
+          <!-- Next / Prev Controls -->
+          <div class="flex items-center justify-between gap-3 pt-2">
+            <button type="button" onclick="prevStep()" id="prevStepBtn" disabled class="mc-btn px-4 py-2 text-xs disabled:opacity-40">
+              &larr; Prev Step
+            </button>
+            <button type="button" onclick="nextStep()" id="nextStepBtn" class="mc-btn-green px-5 py-2 text-xs font-bold">
+              Next Step &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Real Screenshot Viewer -->
+        <div class="lg:col-span-7 mc-well p-2.5 sm:p-3 space-y-2">
+          <div class="relative bg-black border-2 border-black overflow-hidden">
+            <img id="activeStepImg" src="./assets/tutorial/step1_onboarding.jpg"
+              alt="SculkDock Onboarding & Launcher Detection Screen"
+              class="w-full h-auto object-contain block">
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 px-1">
+            <span id="activeStepCaption">Screen 01 · Welcome &amp; Auto Launcher Detection</span>
+            <span class="text-[#55ff55]">Actual SculkDock v1.0 UI</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode B: Full Top-to-Bottom Checklist View (All 7 Steps rendered cleanly) -->
+    <section id="allStepsContainer" class="hidden space-y-6"></section>
+
+    <!-- Quick Bottom CTA Strip -->
+    <section class="mc-panel p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4" data-reveal>
+      <div class="space-y-1 text-center sm:text-left">
+        <h2 class="text-lg sm:text-xl font-bold mc-panel-text">Ready to try SculkDock on your PC?</h2>
+        <p class="text-xs sm:text-sm font-mono mc-panel-muted">
+          Free, MIT Open-Source, and takes under 60 seconds to set up.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <a href="./modpacks.html" class="mc-btn px-4 py-2.5 text-xs">Check My PC Fit First</a>
+        <a href="./download.html" class="mc-btn-green px-5 py-2.5 text-xs font-bold">Download Installer (.exe)</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mc-panel border-b-0 border-l-0 border-r-0 border-t-2 mt-14 px-4 sm:px-8 py-10 relative z-10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono">
+      <div class="flex items-center gap-3">
+        <img src="./logo.svg" alt="SculkDock" class="w-7 h-7">
+        <span class="mc-panel-text font-bold">SculkDock — Open-Source Minecraft Mod Engine by Saksham</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 mc-panel-muted">
+        <a href="./index.html" class="hover:text-[#55ff55]">Home</a>
+        <a href="./features.html" class="hover:text-[#55ff55]">Features</a>
+        <a href="./modpacks.html" class="hover:text-[#55ff55]">Modpacks</a>
+        <a href="./tutorial.html" class="hover:text-[#55ff55]">Tutorial</a>
+        <a href="./guides.html" class="hover:text-[#55ff55]">Guides</a>
+        <a href="./download.html" class="hover:text-[#55ff55]">Download</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/sculkdock-site.js"></script>
+  <script>
+    const TUTORIAL_STEPS = [
+      {
+        num: 'STEP 01 OF 07',
+        duration: '~30 sec',
+        title: 'Launch & Auto-Detect Your Minecraft Folder',
+        summary: 'Download SculkDock-Setup-1.0.0.exe, install it once, and open the desktop app. On the welcome wizard, SculkDock automatically locates TL Legacy, TLauncher, Prism Launcher, Modrinth App, CurseForge, or Vanilla Minecraft.',
+        bullets: [
+          '1. If Windows SmartScreen prompts on first launch, click <strong>More info &rarr; Run anyway</strong>.',
+          '2. Click <strong class="text-[#55ff55]">Detect Installations</strong> on Step 1.',
+          '3. Verify your bound <code class="text-white">mods/</code> path, Minecraft version, and active loader.'
+        ],
+        tip: 'Pro Tip: Using Drive D: or E: for Minecraft? Click "Switch Instance &rarr; Add Custom Folder" anytime.',
+        img: './assets/tutorial/step1_onboarding.jpg',
+        caption: 'Screen 01 · Welcome & Auto Launcher Detection'
+      },
+      {
+        num: 'STEP 02 OF 07',
+        duration: '~30 sec',
+        title: 'Check Your PC Specs & Equip Hardware-Tuned Modpacks',
+        summary: 'Open the Modpacks & Fit tab in the left sidebar. SculkDock scans your real RAM, CPU cores, and GPU adapter automatically, calculates a safe -Xmx Java memory cap, and highlights the best pack for your exact PC.',
+        bullets: [
+          '1. Click <strong class="text-[#55ff55]">Auto-Tune RAM</strong> to set optimal heap size without starving Windows.',
+          '2. Pick your playstyle: <strong>Max FPS</strong> (for laptops/iGPU), <strong>Vanilla+</strong>, <strong>Shaders</strong>, or <strong>Heavy Modded</strong>.',
+          '3. Click <strong class="text-[#55ff55]">Equip Recommended Stack</strong> or inspect any Fit-scored Modrinth modpack.'
+        ],
+        tip: 'Pro Tip: Potato 4 GB PCs automatically get FPS Rescue stacks instead of heavy shader lag packs.',
+        img: './assets/tutorial/step2_hardware_modpacks.jpg',
+        caption: 'Screen 02 · Live Hardware Telemetry & Fit Advisor'
+      },
+      {
+        num: 'STEP 03 OF 07',
+        duration: '~1 min',
+        title: 'Browse Discover Mods & Install With Zero Missing APIs',
+        summary: 'Switch to Discover Mods to search 50,000+ Modrinth projects filtered cleanly to your exact Minecraft version and loader. Every dependency like Fabric API, Cloth Config, or Indium installs in one click.',
+        bullets: [
+          '1. Filter between <strong>Mods</strong>, <strong>Shaders</strong>, <strong>Resource Packs</strong>, or <strong>Modpacks (.mrpack)</strong>.',
+          '2. Check live Fit Badges directly on Modpack cards before downloading.',
+          '3. Click <strong class="text-[#55ff55]">Install</strong> — SHA-512 verification protects every downloaded archive.'
+        ],
+        tip: 'Pro Tip: Press Ctrl+K from anywhere inside SculkDock to jump directly to Search.',
+        img: './assets/tutorial/step3_discover.jpg',
+        caption: 'Screen 03 · Discover Mods & Automatic Dependency Tree'
+      },
+      {
+        num: 'STEP 04 OF 07',
+        duration: '~45 sec',
+        title: 'Manage Your Library, Toggle Mods & Save Vault Profiles',
+        summary: 'Inside Installed Library, enable or disable any mod safely using non-destructive .jar.disabled toggles, manage shader/resource pack load order, or create isolated Vault Profiles and Rollback Snapshots.',
+        bullets: [
+          '1. Click <strong>ON / OFF</strong> on any row to test mods without deleting files.',
+          '2. Open <strong>Profiles &amp; Snapshots</strong> before heavy testing so you can restore anytime.',
+          '3. Use <strong>Modpacks (.mrpack)</strong> to export your setup or share an instant <code class="text-[#55ff55]">SD1:...</code> code with friends.'
+        ],
+        tip: 'Pro Tip: Press "/" inside Library to instantly filter installed JARs by name.',
+        img: './assets/tutorial/step4_library.jpg',
+        caption: 'Screen 04 · Installed Library, Profiles & Modpack Controls'
+      },
+      {
+        num: 'STEP 05 OF 07',
+        duration: '~40 sec',
+        title: 'Verify Mirror Health, Theme & Portable Runtimes',
+        summary: 'Open Preferences to inspect Modrinth v2 mirror latency, switch between Dark Deepslate and Classic Stone (#C6C6C6) GUIs, adjust concurrent downloads, and manage Fabric/NeoForge loaders + Eclipse Temurin Java.',
+        bullets: [
+          '1. Click <strong>Ping</strong> to test API responsiveness and SHA-512 enforcement.',
+          '2. Toggle <strong>Dark Deepslate</strong> or <strong>Classic Stone (#C6C6C6)</strong> menu aesthetics.',
+          '3. Install missing <strong>Fabric / Forge / NeoForge</strong> loaders or portable <strong>Java 8/17/21</strong> cleanly without Admin rights.'
+        ],
+        tip: 'Pro Tip: Keep "Check Mod Updates on Launch" active so Overview alerts you whenever mods release updates.',
+        img: './assets/tutorial/step5_runtime_java.jpg',
+        caption: 'Screen 05 · Engine Preferences, Storage Paths & Runtimes'
+      },
+      {
+        num: 'STEP 06 OF 07',
+        duration: '~30 sec',
+        title: 'Stop Exit Code 1 With Crash Doctor Diagnostics',
+        summary: 'Whenever Minecraft fails to boot or you want peace of mind, run Crash Doctor. It scans latest.log crash traces, checks duplicate rendering engines (OptiFine + Sodium), and detects missing libraries.',
+        bullets: [
+          '1. Click <strong class="text-[#55ffff]">Crash Doctor</strong> from Overview or Library.',
+          '2. Review any detected missing dependencies, loader mismatches, or conflicting JARs.',
+          '3. Click <strong class="text-[#55ff55]">Snapshot &amp; Fix</strong> — SculkDock creates an automatic backup snapshot first.'
+        ],
+        tip: 'Pro Tip: Never mix OptiFine and Sodium together—Crash Doctor automatically spots and disables duplicates.',
+        img: './assets/tutorial/step6_crash_doctor.jpg',
+        caption: 'Screen 06 · Crash Doctor Pre-Flight Verification'
+      },
+      {
+        num: 'STEP 07 OF 07',
+        duration: '~1 min',
+        title: 'Update All Mods or Upgrade MC Version Safely',
+        summary: 'When Mojang drops a new Minecraft update (like 1.21.4), use Update All / Migrate MC inside Library. SculkDock clones your mods into a fresh Vault Profile, updates ported mods, disables unported JARs safely, and binds Java 21.',
+        bullets: [
+          '1. Click <strong class="text-[#55ff55]">Update All / Migrate MC</strong> in Installed Library.',
+          '2. Switch to <strong>Upgrade MC Version</strong> and choose target loader + version (e.g. Fabric 1.21.4).',
+          '3. Keep <strong>Clone into New Vault Profile</strong> checked and click <strong class="text-[#55ff55]">Snapshot &amp; Migrate</strong>.'
+        ],
+        tip: 'Pro Tip: Any unported mod triggers a 1-click "Find Alternative" search pre-filtered for your target version!',
+        img: './assets/tutorial/step7_migrator.jpg',
+        caption: 'Screen 07 · Bulk Mod Updater & Cross-Version MC Migrator'
+      }
+    ];
+
+    let currentStep = 0;
+
+    function goToStep(idx) {
+      currentStep = Math.max(0, Math.min(TUTORIAL_STEPS.length - 1, idx));
+      const step = TUTORIAL_STEPS[currentStep];
+
+      document.getElementById('activeStepNum').textContent = step.num;
+      document.getElementById('activeStepDuration').textContent = step.duration;
+      document.getElementById('activeStepTitle').textContent = step.title;
+      document.getElementById('activeStepSummary').textContent = step.summary;
+      document.getElementById('activeStepChecklist').innerHTML = step.bullets.map((b) => `<li>${b}</li>`).join('');
+      document.getElementById('activeStepTip').textContent = step.tip;
+      const img = document.getElementById('activeStepImg');
+      img.src = step.img;
+      img.alt = step.title;
+      document.getElementById('activeStepCaption').textContent = step.caption;
+
+      const pct = Math.round(((currentStep + 1) / TUTORIAL_STEPS.length) * 100);
+      document.getElementById('tutProgressLabel').textContent = `Step ${currentStep + 1} of ${TUTORIAL_STEPS.length} (${pct}%)`;
+      document.getElementById('tutProgressFill').style.width = `${pct}%`;
+
+      document.querySelectorAll('.step-pill').forEach((p, i) => {
+        p.classList.remove('mc-btn-green', 'mc-btn');
+        p.classList.add(i === currentStep ? 'mc-btn-green' : 'mc-btn');
+      });
+
+      document.getElementById('prevStepBtn').disabled = currentStep === 0;
+      const nextBtn = document.getElementById('nextStepBtn');
+      if (currentStep === TUTORIAL_STEPS.length - 1) {
+        nextBtn.textContent = 'Go to Download ->';
+      } else {
+        nextBtn.textContent = 'Next Step ->';
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 0) goToStep(currentStep - 1);
+    }
+
+    function nextStep() {
+      if (currentStep < TUTORIAL_STEPS.length - 1) {
+        goToStep(currentStep + 1);
+      } else {
+        window.location.href = './download.html';
+      }
+    }
+
+    function setViewMode(mode) {
+      const interactiveEl = document.getElementById('interactiveContainer');
+      const allEl = document.getElementById('allStepsContainer');
+      const pillsEl = document.getElementById('stepPillsRow');
+      const btnInter = document.getElementById('modeInteractiveBtn');
+      const btnAll = document.getElementById('modeAllBtn');
+
+      if (mode === 'all') {
+        interactiveEl.classList.add('hidden');
+        pillsEl.classList.add('hidden');
+        allEl.classList.remove('hidden');
+        btnAll.classList.replace('mc-btn', 'mc-btn-green');
+        btnInter.classList.replace('mc-btn-green', 'mc-btn');
+        if (!allEl.dataset.rendered) {
+          allEl.innerHTML = TUTORIAL_STEPS.map((s) => `
+            <article class="mc-panel p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-5 space-y-3 min-w-0">
+                <div class="flex items-center gap-2 text-xs font-mono">
+                  <span class="px-2 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] font-bold">${s.num}</span>
+                  <span class="px-2 py-0.5 bg-[#121614] text-[#ffffa0] border border-[#2c3430]">${s.duration}</span>
+                </div>
+                <h2 class="text-lg sm:text-2xl font-bold mc-panel-text">${s.title}</h2>
+                <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">${s.summary}</p>
+                <ul class="space-y-1.5 text-xs font-mono text-slate-300 mc-well p-3.5">${s.bullets.map((b) => `<li>${b}</li>`).join('')}</ul>
+              </div>
+              <div class="lg:col-span-7 mc-well p-2.5">
+                <img src="${s.img}" alt="${s.title}" class="w-full h-auto border-2 border-black block">
+              </div>
+            </article>
+          `).join('');
+          allEl.dataset.rendered = '1';
+        }
+      } else {
+        allEl.classList.add('hidden');
+        interactiveEl.classList.remove('hidden');
+        pillsEl.classList.remove('hidden');
+        btnInter.classList.replace('mc-btn', 'mc-btn-green');
+        btnAll.classList.replace('mc-btn-green', 'mc-btn');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextStep();
+      if (e.key === 'ArrowLeft') prevStep();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => goToStep(0));
+  </script>
+</body>
+</html>

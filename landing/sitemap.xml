@@ -19,6 +19,12 @@
     <priority>0.95</priority>
   </url>
   <url>
+    <loc>https://sculkdock.vercel.app/tutorial</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
     <loc>https://sculkdock.vercel.app/guides</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>

@@ -39,10 +39,11 @@
         </div>
       </a>
 
-      <nav class="hidden lg:flex items-center gap-1.5 text-xs font-medium mc-panel-text" aria-label="Primary Navigation">
+      <nav class="hidden lg:flex items-center gap-1 text-xs font-medium mc-panel-text" aria-label="Primary Navigation">
         <a href="./index.html" class="sd-nav-link hover:text-[#55ff55]">Home</a>
         <a href="./features.html" class="sd-nav-link hover:text-[#55ff55]">Features</a>
-        <a href="./modpacks.html" class="sd-nav-link hover:text-[#55ff55]">Modpacks Advisor</a>
+        <a href="./modpacks.html" class="sd-nav-link hover:text-[#55ff55]">Modpacks</a>
+        <a href="./tutorial.html" class="sd-nav-link hover:text-[#55ff55]">Tutorial</a>
         <a href="./guides.html" class="sd-nav-link hover:text-[#55ff55]">Guides</a>
         <a href="./download.html" class="sd-nav-link hover:text-[#55ff55]">Download</a>
       </nav>
@@ -71,24 +72,30 @@
       <nav class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs" aria-label="Mobile Navigation">
         <a href="./index.html" class="sd-nav-link mc-btn text-center py-2">Home</a>
         <a href="./features.html" class="sd-nav-link mc-btn text-center py-2">Features</a>
-        <a href="./modpacks.html" class="sd-nav-link mc-btn text-center py-2">Modpacks Advisor</a>
+        <a href="./modpacks.html" class="sd-nav-link mc-btn text-center py-2">Modpacks</a>
+        <a href="./tutorial.html" class="sd-nav-link mc-btn text-center py-2">Tutorial</a>
         <a href="./guides.html" class="sd-nav-link mc-btn text-center py-2">Guides</a>
-        <a href="./download.html" class="sd-nav-link mc-btn-green text-center py-2 col-span-2 sm:col-span-1">Download</a>
+        <a href="./download.html" class="sd-nav-link mc-btn-green text-center py-2">Download</a>
       </nav>
     </div>
   </header>
 
   <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8 overflow-x-hidden">
-    <section class="mc-panel p-6 sm:p-10 space-y-3" data-reveal>
-      <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] text-xs font-mono">
-        <span>SculkDock Knowledge Hub</span>
+    <section class="mc-panel p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-reveal>
+      <div class="space-y-3">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] text-xs font-mono">
+          <span>SculkDock Knowledge Hub</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-bold mc-panel-text tracking-tight">
+          Field Guides for Smooth Minecraft Modding.
+        </h1>
+        <p class="text-sm font-mono mc-panel-muted max-w-2xl">
+          Step-by-step walkthroughs for low-end FPS boosting, TLauncher / TL Legacy detection, Exit Code 1 fixes, and safe version migrations.
+        </p>
       </div>
-      <h1 class="text-3xl sm:text-4xl font-bold mc-panel-text tracking-tight">
-        Field Guides for Smooth Minecraft Modding.
-      </h1>
-      <p class="text-sm font-mono mc-panel-muted max-w-2xl">
-        Step-by-step walkthroughs for low-end FPS boosting, TLauncher / TL Legacy detection, Exit Code 1 fixes, and safe version migrations.
-      </p>
+      <a href="./tutorial.html" class="mc-btn-green px-5 py-3 text-xs shrink-0">
+        Open 7-Step App Tutorial &rarr;
+      </a>
     </section>
 
     <!-- Primary Guides Cards -->
