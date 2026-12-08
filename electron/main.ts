@@ -437,7 +437,7 @@ function setupIpcHandlers() {
     if (fs.existsSync(localLanding)) {
       return shell.openPath(localLanding);
     }
-    return shell.openExternal('https://modvault-inky-nu.vercel.app/');
+    return shell.openExternal('https://sculkdock.vercel.app/');
   });
 
   // =========================================================================

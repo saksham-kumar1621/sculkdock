@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://modvault-inky-nu.vercel.app/sitemap.xml
-
+Sitemap: https://sculkdock.vercel.app/sitemap.xml

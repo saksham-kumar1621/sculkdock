@@ -56,7 +56,7 @@ export class RuntimeService {
     this.assertTrustedHttpsUrl(url);
     const res = await fetch(url, {
       headers: {
-        'User-Agent': 'SculkDock/1.0.0 (RuntimeInstaller; +https://sculkdock.com)',
+        'User-Agent': 'SculkDock/1.0.0 (RuntimeInstaller; +https://sculkdock.vercel.app)',
         Accept: 'application/json',
       },
     });

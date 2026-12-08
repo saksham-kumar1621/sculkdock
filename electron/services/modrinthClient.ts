@@ -2,7 +2,7 @@ import { ModSearchResult, ModVersion, ModSearchFilter } from '../../src/types';
 
 export class ModrinthClient {
   private baseUrl = 'https://api.modrinth.com/v2';
-  private userAgent = 'SculkDock-Desktop/1.0.0 (https://sculkdock.com)';
+  private userAgent = 'SculkDock-Desktop/1.0.0 (https://sculkdock.vercel.app)';
 
   private async fetchJson<T>(url: string): Promise<T> {
     const res = await fetch(url, {

@@ -5,7 +5,7 @@ import { shell } from 'electron';
 import { InstalledMod } from '../../src/types';
 
 export class ModManager {
-  private userAgent = 'SculkDock-Desktop/1.0.0 (https://sculkdock.com)';
+  private userAgent = 'SculkDock-Desktop/1.0.0 (https://sculkdock.vercel.app)';
 
   public async getInstalledMods(modsDir: string): Promise<InstalledMod[]> {
     if (!fs.existsSync(modsDir)) {

@@ -203,7 +203,7 @@ SculkDock follows responsible vulnerability disclosure practices. For details or
 Engineered and maintained by **Saksham**:
 - **GitHub**: [@OneSaksham](https://github.com/OneSaksham)
 - **Instagram**: [@one._saksham._](https://www.instagram.com/one._saksham._/)
-- **Live Landing Page**: [https://modvault-inky-nu.vercel.app/](https://modvault-inky-nu.vercel.app/)
+- **Live Landing Page**: [https://sculkdock.vercel.app/](https://sculkdock.vercel.app/)
 
 ---
 
