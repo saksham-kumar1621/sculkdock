@@ -7,6 +7,29 @@ import {
   ModVersion,
   InstalledMod,
   DownloadItem,
+  ModLoader,
+  HealthScanReport,
+  CompatibilityCheckResult,
+  ConflictFixAction,
+  VaultProfileState,
+  VaultSnapshot,
+  InstalledPackItem,
+  ShaderConfigStatus,
+  MrpackPreview,
+  MrpackExportOptions,
+  MrpackInstallOptions,
+  MrpackInstallResult,
+  RuntimeEnvironmentStatus,
+  LoaderVersionOption,
+  LoaderInstallOptions,
+  LoaderInstallResult,
+  JavaInstallResult,
+  MigrationPlanPreview,
+  MigrationExecuteOptions,
+  MigrationExecuteResult,
+  SystemHardwareProfile,
+  ModpackPlaystyle,
+  ModpackAdvisorResult,
 } from '../src/types';
 
 const api = {
@@ -77,7 +100,245 @@ const api = {
     onDownloadProgress: (callback: (item: DownloadItem) => void) => {
       const handler = (_event: any, item: DownloadItem) => callback(item);
       ipcRenderer.on('download:progress', handler);
-      return () => ipcRenderer.removeListener('download:progress', handler);
+      return () => {
+        ipcRenderer.removeListener('download:progress', handler);
+      };
+    },
+  },
+  doctor: {
+    scanHealth: (
+      rootPath: string,
+      loader: ModLoader,
+      gameVersion: string,
+      installedMods?: InstalledMod[]
+    ): Promise<HealthScanReport> =>
+      ipcRenderer.invoke('doctor:scanHealth', rootPath, loader, gameVersion, installedMods),
+    checkCompatibility: (
+      version: ModVersion,
+      modId: string,
+      modTitle: string,
+      targetModsDir: string,
+      loader: ModLoader,
+      gameVersion: string
+    ): Promise<CompatibilityCheckResult> =>
+      ipcRenderer.invoke(
+        'doctor:checkCompatibility',
+        version,
+        modId,
+        modTitle,
+        targetModsDir,
+        loader,
+        gameVersion
+      ),
+    applyFix: (
+      rootPath: string,
+      action: ConflictFixAction,
+      loader: ModLoader,
+      gameVersion: string
+    ): Promise<{ applied: boolean; snapshotId: string }> =>
+      ipcRenderer.invoke('doctor:applyFix', rootPath, action, loader, gameVersion),
+  },
+  profiles: {
+    getState: (
+      rootPath: string,
+      loader?: ModLoader,
+      gameVersion?: string
+    ): Promise<VaultProfileState> =>
+      ipcRenderer.invoke('profiles:getState', rootPath, loader, gameVersion),
+    create: (
+      rootPath: string,
+      name: string,
+      loader: ModLoader,
+      gameVersion: string,
+      cloneActiveMods: boolean
+    ): Promise<VaultProfileState> =>
+      ipcRenderer.invoke('profiles:create', rootPath, name, loader, gameVersion, cloneActiveMods),
+    switchProfile: (
+      rootPath: string,
+      profileId: string,
+      maxSnapshots?: number
+    ): Promise<{ state: VaultProfileState; warnings: string[] }> =>
+      ipcRenderer.invoke('profiles:switch', rootPath, profileId, maxSnapshots),
+    deleteProfile: (rootPath: string, profileId: string): Promise<VaultProfileState> =>
+      ipcRenderer.invoke('profiles:delete', rootPath, profileId),
+    createSnapshot: (
+      rootPath: string,
+      label: string,
+      reason?: VaultSnapshot['reason'],
+      maxSnapshots?: number
+    ): Promise<VaultSnapshot> =>
+      ipcRenderer.invoke('profiles:createSnapshot', rootPath, label, reason, maxSnapshots),
+    restoreSnapshot: (rootPath: string, snapshotId: string): Promise<VaultProfileState> =>
+      ipcRenderer.invoke('profiles:restoreSnapshot', rootPath, snapshotId),
+    deleteSnapshot: (rootPath: string, snapshotId: string): Promise<VaultProfileState> =>
+      ipcRenderer.invoke('profiles:deleteSnapshot', rootPath, snapshotId),
+    pruneSnapshots: (rootPath: string, keepCount?: number): Promise<VaultProfileState> =>
+      ipcRenderer.invoke('profiles:pruneSnapshots', rootPath, keepCount),
+  },
+  content: {
+    getShaderStatus: (rootPath: string): Promise<ShaderConfigStatus> =>
+      ipcRenderer.invoke('content:getShaderStatus', rootPath),
+    getInstalledPacks: (
+      rootPath: string,
+      contentType: 'shader' | 'resourcepack'
+    ): Promise<InstalledPackItem[]> =>
+      ipcRenderer.invoke('content:getInstalledPacks', rootPath, contentType),
+    installPack: (
+      version: ModVersion,
+      projectId: string,
+      projectTitle: string,
+      rootPath: string,
+      contentType: 'shader' | 'resourcepack'
+    ): Promise<string> =>
+      ipcRenderer.invoke('content:installPack', version, projectId, projectTitle, rootPath, contentType),
+    togglePack: (rootPath: string, filePath: string): Promise<boolean> =>
+      ipcRenderer.invoke('content:togglePack', rootPath, filePath),
+    setActiveShader: (rootPath: string, shaderFileName: string | null): Promise<ShaderConfigStatus> =>
+      ipcRenderer.invoke('content:setActiveShader', rootPath, shaderFileName),
+    reorderResourcePacks: (rootPath: string, orderedFilenames: string[]): Promise<string[]> =>
+      ipcRenderer.invoke('content:reorderResourcePacks', rootPath, orderedFilenames),
+    deletePack: (rootPath: string, filePath: string): Promise<boolean> =>
+      ipcRenderer.invoke('content:deletePack', rootPath, filePath),
+  },
+  modpacks: {
+    exportMrpackDialog: (
+      rootPath: string,
+      options: MrpackExportOptions,
+      loader: ModLoader,
+      gameVersion: string
+    ): Promise<{ outputPath: string; fileCount: number; overridesCount: number; skippedUnindexed: string[] } | null> =>
+      ipcRenderer.invoke('modpacks:exportMrpackDialog', rootPath, options, loader, gameVersion),
+    exportShareCode: (
+      rootPath: string,
+      options: MrpackExportOptions,
+      loader: ModLoader,
+      gameVersion: string
+    ): Promise<{ shareCode: string; fileCount: number; skippedUnindexed: string[] }> =>
+      ipcRenderer.invoke('modpacks:exportShareCode', rootPath, options, loader, gameVersion),
+    pickAndInspectMrpack: (
+      rootPath: string,
+      loader: ModLoader,
+      gameVersion: string
+    ): Promise<(MrpackPreview & { resolvedFilePath: string }) | null> =>
+      ipcRenderer.invoke('modpacks:pickAndInspectMrpack', rootPath, loader, gameVersion),
+    inspectMrpackPath: (
+      filePath: string,
+      rootPath: string,
+      loader: ModLoader,
+      gameVersion: string
+    ): Promise<MrpackPreview> =>
+      ipcRenderer.invoke('modpacks:inspectMrpackPath', filePath, rootPath, loader, gameVersion),
+    inspectShareCode: (
+      shareCode: string,
+      rootPath: string,
+      loader: ModLoader,
+      gameVersion: string
+    ): Promise<MrpackPreview> =>
+      ipcRenderer.invoke('modpacks:inspectShareCode', shareCode, rootPath, loader, gameVersion),
+    inspectModrinthVersion: (
+      version: ModVersion,
+      rootPath: string,
+      loader: ModLoader,
+      gameVersion: string
+    ): Promise<MrpackPreview & { resolvedFilePath: string }> =>
+      ipcRenderer.invoke('modpacks:inspectModrinthVersion', version, rootPath, loader, gameVersion),
+    installFromSource: (
+      sourceKeyOrPath: string,
+      rootPath: string,
+      installOptions: MrpackInstallOptions,
+      loader: ModLoader,
+      gameVersion: string
+    ): Promise<MrpackInstallResult> =>
+      ipcRenderer.invoke(
+        'modpacks:installFromSource',
+        sourceKeyOrPath,
+        rootPath,
+        installOptions,
+        loader,
+        gameVersion
+      ),
+  },
+  runtime: {
+    getEnvironmentStatus: (
+      rootPath: string,
+      activeGameVersion: string
+    ): Promise<RuntimeEnvironmentStatus> =>
+      ipcRenderer.invoke('runtime:getEnvironmentStatus', rootPath, activeGameVersion),
+    bindJava: (rootPath: string, javaExePath: string): Promise<string[]> =>
+      ipcRenderer.invoke('runtime:bindJava', rootPath, javaExePath),
+    installPortableJava: (
+      rootPath: string,
+      majorVersion: 8 | 17 | 21,
+      bindToInstance = true
+    ): Promise<JavaInstallResult> =>
+      ipcRenderer.invoke('runtime:installPortableJava', rootPath, majorVersion, bindToInstance),
+    getLoaderVersions: (
+      loader: Exclude<ModLoader, 'all'>,
+      gameVersion: string
+    ): Promise<LoaderVersionOption[]> =>
+      ipcRenderer.invoke('runtime:getLoaderVersions', loader, gameVersion),
+    installLoader: (options: LoaderInstallOptions): Promise<LoaderInstallResult> =>
+      ipcRenderer.invoke('runtime:installLoader', options),
+  },
+  updater: {
+    plan: (
+      rootPath: string,
+      sourceLoader: ModLoader,
+      sourceVersion: string,
+      targetLoader: Exclude<ModLoader, 'all'>,
+      targetVersion: string,
+      installedMods?: InstalledMod[]
+    ): Promise<MigrationPlanPreview> =>
+      ipcRenderer.invoke(
+        'updater:plan',
+        rootPath,
+        sourceLoader,
+        sourceVersion,
+        targetLoader,
+        targetVersion,
+        installedMods
+      ),
+    execute: (
+      options: MigrationExecuteOptions,
+      sourceLoader: ModLoader,
+      sourceVersion: string
+    ): Promise<MigrationExecuteResult> =>
+      ipcRenderer.invoke('updater:execute', options, sourceLoader, sourceVersion),
+  },
+  hardware: {
+    getProfile: (forceRefresh = false): Promise<SystemHardwareProfile> =>
+      ipcRenderer.invoke('hardware:getProfile', forceRefresh),
+    getModpackRecommendations: (
+      loader: ModLoader,
+      gameVersion: string,
+      playstyle?: ModpackPlaystyle,
+      forceRefreshHardware = false
+    ): Promise<ModpackAdvisorResult> =>
+      ipcRenderer.invoke(
+        'hardware:getModpackRecommendations',
+        loader,
+        gameVersion,
+        playstyle,
+        forceRefreshHardware
+      ),
+  },
+  system: {
+    openExternal: (url: string): Promise<void> => ipcRenderer.invoke('system:openExternal', url),
+    openLandingPage: (): Promise<string> => ipcRenderer.invoke('system:openLandingPage'),
+  },
+  windowControls: {
+    isElectron: true,
+    minimize: (): Promise<void> => ipcRenderer.invoke('window:minimize'),
+    toggleMaximize: (): Promise<boolean> => ipcRenderer.invoke('window:toggleMaximize'),
+    close: (): Promise<void> => ipcRenderer.invoke('window:close'),
+    isMaximized: (): Promise<boolean> => ipcRenderer.invoke('window:isMaximized'),
+    onMaximizedChange: (callback: (isMaximized: boolean) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, isMaximized: boolean) =>
+        callback(isMaximized);
+      ipcRenderer.on('window:maximized-changed', listener);
+      return () => {
+        ipcRenderer.removeListener('window:maximized-changed', listener);
+      };
     },
   },
 };
@@ -85,4 +346,3 @@ const api = {
 export type ModVaultAPI = typeof api;
 
 contextBridge.exposeInMainWorld('api', api);
-

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" data-mc-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download SculkDock v1.0.0 — Verified Windows Desktop Installer (.exe)</title>
+  <meta name="description" content="Download SculkDock v1.0.0 for Windows 10/11 x64. Free, MIT open-source Minecraft mod installer, Crash Doctor, MC version migrator, and system-aware modpack engine by Saksham.">
+  <meta name="theme-color" content="#0d1118">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/sculkdock-site.css">
+</head>
+<body class="text-slate-100 antialiased selection:bg-[#55ff55] selection:text-black">
+  <div class="mc-panorama-bg" aria-hidden="true"></div>
+
+  <header class="sticky top-0 z-50 mc-panel border-t-0 border-l-0 border-r-0 border-b-2 px-3 sm:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+      <a href="./index.html" class="flex items-center gap-2 sm:gap-3 min-w-0 shrink group" aria-label="SculkDock Home">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 mc-slot flex items-center justify-center p-1 shrink-0">
+          <img src="./logo.svg" alt="SculkDock Monogram" class="w-full h-full object-contain">
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span class="font-bold text-sm sm:text-base mc-panel-text tracking-tight leading-none truncate">SculkDock</span>
+            <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] leading-none shrink-0">v1.0</span>
+          </div>
+          <span class="text-xs font-mono mc-panel-muted block mt-0.5 truncate">by <span class="mc-panel-text font-semibold">Saksham</span></span>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-1.5 text-xs font-medium mc-panel-text" aria-label="Primary Navigation">
+        <a href="./index.html" class="sd-nav-link hover:text-[#55ff55]">Home</a>
+        <a href="./features.html" class="sd-nav-link hover:text-[#55ff55]">Features</a>
+        <a href="./modpacks.html" class="sd-nav-link hover:text-[#55ff55]">Modpacks Advisor</a>
+        <a href="./guides.html" class="sd-nav-link hover:text-[#55ff55]">Guides</a>
+        <a href="./download.html" class="sd-nav-link hover:text-[#55ff55]">Download</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="landingThemeBtn" type="button" onclick="toggleLandingTheme()"
+          class="mc-btn px-2.5 py-1.5 text-[11px] flex items-center gap-1.5"
+          aria-label="Toggle Minecraft GUI Style">
+          <span id="landingThemeSwatch" class="w-2.5 h-2.5 bg-[#2a2e38] border border-black inline-block"></span>
+          <span class="hidden sm:inline" id="landingThemeLabel">Dark GUI</span>
+        </button>
+
+        <button id="sdMobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-expanded="false" aria-label="Open menu"
+          class="lg:hidden mc-btn px-2.5 py-1.5 text-xs">
+          Menu
+        </button>
+      </div>
+    </div>
+
+    <div id="sdMobileDrawer" class="hidden lg:hidden pt-3 mt-3 border-t-2 border-black/40">
+      <nav class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs" aria-label="Mobile Navigation">
+        <a href="./index.html" class="sd-nav-link mc-btn text-center py-2">Home</a>
+        <a href="./features.html" class="sd-nav-link mc-btn text-center py-2">Features</a>
+        <a href="./modpacks.html" class="sd-nav-link mc-btn text-center py-2">Modpacks Advisor</a>
+        <a href="./guides.html" class="sd-nav-link mc-btn text-center py-2">Guides</a>
+        <a href="./download.html" class="sd-nav-link mc-btn-green text-center py-2 col-span-2 sm:col-span-1">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-8 py-10 space-y-8 overflow-x-hidden">
+    <!-- Main Installer Download Slab -->
+    <section class="mc-panel p-6 sm:p-10 space-y-6" data-reveal>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2.5 py-1 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] font-bold">v1.0.0 · Latest Stable</span>
+        <span class="px-2.5 py-1 bg-black/60 text-slate-300 border border-obsidian-750">Windows 10 / 11 x64</span>
+        <span class="px-2.5 py-1 bg-black/60 text-[#55ffff] border border-obsidian-750">MIT Open Source</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-bold mc-panel-text tracking-tight">
+        Download SculkDock for Windows.
+      </h1>
+
+      <p class="text-sm sm:text-base font-mono mc-panel-muted leading-relaxed max-w-2xl">
+        Zero adware, zero forced login accounts, context-isolated Electron IPC sandbox, and direct CDN streaming verified with SHA-512.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-4 pt-2">
+        <a href="https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.0.0/SculkDock-Setup-1.0.0.exe"
+           download="SculkDock-Setup-1.0.0.exe"
+           class="mc-btn-green inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-bold">
+          <span>Download Windows Installer (.exe · 88.0 MB)</span>
+        </a>
+        <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer"
+           class="mc-btn inline-flex items-center gap-2 px-5 py-3.5 text-xs">
+          <span>Inspect Source on GitHub</span>
+        </a>
+      </div>
+
+      <!-- Checksum / Verify Strip -->
+      <div class="mc-well p-4 space-y-2 text-xs font-mono">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[#55ff55] font-bold">PowerShell Hash Integrity Check</span>
+          <button type="button" onclick="copyHashCmd()" id="copyHashBtn" class="mc-btn px-2.5 py-1 text-[11px]">Copy Command</button>
+        </div>
+        <code id="hashCmd" class="block bg-black/70 p-2.5 border border-obsidian-800 text-slate-300 overflow-x-auto">
+          Get-FileHash .\SculkDock-Setup-1.0.0.exe -Algorithm SHA256
+        </code>
+        <p class="text-[11px] text-slate-400 break-all">
+          Expected SHA-256: <span class="text-[#55ff55]">195E4F4DBA8F974EF84C1381A58AE939D1C02569599D5E24CE128414DDAB0407</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Windows SmartScreen Notice -->
+    <section class="mc-panel p-6 sm:p-8 space-y-3" data-reveal>
+      <h2 class="text-lg font-bold mc-panel-text">Windows SmartScreen &amp; Security Note</h2>
+      <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+        Because SculkDock is an independent open-source project without a $500/year commercial EV certificate, Windows Defender SmartScreen may display an "Unknown Publisher" prompt on first execution. Click <strong class="mc-panel-text">More info &rarr; Run anyway</strong> after verifying the repository source or ScanRepo score (Low Risk 14/100).
+      </p>
+    </section>
+
+    <!-- Release Capabilities Changelog -->
+    <section class="mc-panel p-6 sm:p-8 space-y-4" data-reveal>
+      <h2 class="text-xl font-bold mc-panel-text">Included in SculkDock v1.0 Architecture</h2>
+      <div class="mc-well p-4 space-y-3 text-xs font-mono">
+        <div class="mc-slot p-3.5 flex items-start gap-3">
+          <span class="text-[#55ff55] font-bold shrink-0">01</span>
+          <div>
+            <strong class="text-white block">System-Aware Modpack &amp; Hardware Advisor</strong>
+            <span class="text-slate-300">Auto-detects PC RAM, CPU, and GPU to compute safe <code class="text-[#55ff55]">-Xmx</code> allocation and Fit Badges.</span>
+          </div>
+        </div>
+        <div class="mc-slot p-3.5 flex items-start gap-3">
+          <span class="text-[#55ffff] font-bold shrink-0">02</span>
+          <div>
+            <strong class="text-white block">Safe Bulk Mod Updater &amp; MC Version Migrator</strong>
+            <span class="text-slate-300">Upgrades instances across MC versions cleanly via cloned Vault profiles and automatic snapshot rollback.</span>
+          </div>
+        </div>
+        <div class="mc-slot p-3.5 flex items-start gap-3">
+          <span class="text-[#ffff55] font-bold shrink-0">03</span>
+          <div>
+            <strong class="text-white block">Crash Doctor + Portable Temurin Java + Loader Auto-Installer</strong>
+            <span class="text-slate-300">Detects Exit Code 1 conflicts, missing APIs, Fabric/NeoForge/Quilt loaders, and Java 8/17/21 mismatches automatically.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mc-panel border-b-0 border-l-0 border-r-0 border-t-2 mt-14 px-4 sm:px-8 py-10 relative z-10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono">
+      <div class="flex items-center gap-3">
+        <img src="./logo.svg" alt="SculkDock" class="w-7 h-7">
+        <span class="mc-panel-text font-bold">SculkDock — Open-Source Minecraft Mod Engine by Saksham</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 mc-panel-muted">
+        <a href="./index.html" class="hover:text-[#55ff55]">Home</a>
+        <a href="./features.html" class="hover:text-[#55ff55]">Features</a>
+        <a href="./modpacks.html" class="hover:text-[#55ff55]">Modpacks</a>
+        <a href="./guides.html" class="hover:text-[#55ff55]">Guides</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/sculkdock-site.js"></script>
+  <script>
+    function copyHashCmd() {
+      const cmd = document.getElementById('hashCmd')?.textContent?.trim() || '';
+      if (!cmd) return;
+      navigator.clipboard?.writeText(cmd).then(() => {
+        const btn = document.getElementById('copyHashBtn');
+        if (btn) {
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Copy Command'; }, 1600);
+        }
+      });
+    }
+  </script>
+</body>
+</html>

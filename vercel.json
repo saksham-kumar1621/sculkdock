@@ -1,0 +1,41 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": null,
+  "outputDirectory": "landing",
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/features",
+      "destination": "/features.html"
+    },
+    {
+      "source": "/modpacks",
+      "destination": "/modpacks.html"
+    },
+    {
+      "source": "/guides",
+      "destination": "/guides.html"
+    },
+    {
+      "source": "/download",
+      "destination": "/download.html"
+    },
+    {
+      "source": "/tlauncher",
+      "destination": "/tlauncher-mod-installer.html"
+    },
+    {
+      "source": "/tlauncher-mod-installer",
+      "destination": "/tlauncher-mod-installer.html"
+    },
+    {
+      "source": "/fps-booster",
+      "destination": "/fps-booster-minecraft.html"
+    },
+    {
+      "source": "/fps-booster-minecraft",
+      "destination": "/fps-booster-minecraft.html"
+    }
+  ]
+}

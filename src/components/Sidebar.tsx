@@ -1,15 +1,32 @@
 import React from 'react';
-import { Compass, Zap, Package, Settings, FolderOpen, Box } from 'lucide-react';
-import { MinecraftInstance } from '../types';
+import { ArrowLeftRight } from 'lucide-react';
+import {
+  McGrassBlockIcon,
+  McCompassIcon,
+  McChestIcon,
+  McAnvilIcon,
+  McRedstoneIcon,
+  McSwordIcon,
+  McFolderIcon,
+} from './McIcons';
+import { MinecraftInstance, DownloadStatus } from '../types';
+import { Logo } from './Logo';
+import { sanitizeMcVersion } from '../utils/format';
+import { TextShimmer } from './ui/TextShimmer';
 
-export type NavTab = 'explore' | 'presets' | 'installed' | 'settings';
+export type NavTab = 'dashboard' | 'explore' | 'installed' | 'presets' | 'settings';
 
 interface SidebarProps {
   currentTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
   installedCount: number;
   activeInstance: MinecraftInstance | null;
+  onOpenInstanceModal: () => void;
   onOpenModsFolder: () => void;
+  engineState?: DownloadStatus | 'idle' | 'searching';
+  ramAllocationMB?: number;
+  mcTheme?: 'dark' | 'classic';
+  onToggleMcTheme?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -17,65 +34,85 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectTab,
   installedCount,
   activeInstance,
+  onOpenInstanceModal,
   onOpenModsFolder,
+  engineState = 'idle',
+  ramAllocationMB = 8192,
+  mcTheme = 'dark',
+  onToggleMcTheme,
 }) => {
   const navItems = [
-    { id: 'explore', label: 'Explore Mods', icon: Compass },
-    { id: 'presets', label: 'Quick Presets', icon: Zap },
-    { id: 'installed', label: 'Installed Mods', icon: Package, badge: installedCount },
-    { id: 'settings', label: 'Launcher Settings', icon: Settings },
+    { id: 'dashboard' as NavTab, label: 'Overview', icon: McGrassBlockIcon },
+    { id: 'explore' as NavTab, label: 'Discover Mods', icon: McCompassIcon },
+    { id: 'installed' as NavTab, label: 'Installed Library', icon: McChestIcon, badge: installedCount },
+    { id: 'presets' as NavTab, label: 'Modpacks & Fit', icon: McAnvilIcon },
+    { id: 'settings' as NavTab, label: 'Preferences', icon: McRedstoneIcon },
   ];
 
+  const isWorking = engineState !== 'idle';
+  const hasCustomTitleBar =
+    typeof window !== 'undefined' &&
+    (Boolean(window.api?.windowControls?.isElectron) ||
+      Boolean((window as any).__MODVAULT_PREVIEW_TITLEBAR__));
+
   return (
-    <aside className="w-60 h-full bg-[#121820] border-r border-[#2a3646] flex flex-col justify-between p-4 flex-shrink-0 select-none">
-      <div className="space-y-6">
-        {/* Brand */}
-        <div className="flex items-center gap-3 px-2 pt-1">
-          <div className="w-9 h-9 rounded-xl bg-[#1a222d] border border-[#2a3646] flex items-center justify-center text-[#10b981] shadow-[0_0_15px_-3px_rgba(16,185,129,0.3)]">
-            <Box className="w-5 h-5 text-[#10b981]" />
+    <aside className="lg:w-64 xl:w-[276px] mc-panel border-r-2 border-t-0 border-b-0 border-l-0 hidden lg:flex flex-col justify-between p-3.5 xl:p-4 z-40 shrink-0 select-none">
+      <div className={hasCustomTitleBar ? 'space-y-3' : 'space-y-5'}>
+        {/* Brand Lockup Header (rendered in web preview when top Electron TitleBar isn't present) */}
+        {hasCustomTitleBar ? (
+          <div className="flex items-center justify-between px-1 pt-0.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider mc-panel-muted">
+              Workspace Menu
+            </span>
+            <span className="text-[10px] font-mono text-[#55ff55] bg-black/50 px-1.5 py-0.5 border border-black/40">
+              Client
+            </span>
           </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-bold text-base tracking-tight text-[#f8fafc]">ModVault</span>
-              <span className="text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30">
-                CLIENT
+        ) : (
+          <div className="flex items-center gap-3 px-1 pt-1 group">
+            <div className="w-11 h-11 mc-slot flex items-center justify-center shrink-0">
+              <Logo size={30} showText={false} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h1 className="font-bold mc-panel-text tracking-[-0.02em] text-sm leading-none">
+                  SculkDock
+                </h1>
+                <span className="text-[10px] font-mono px-1.5 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] leading-none">
+                  v1.0
+                </span>
+              </div>
+              <span className="text-xs font-mono mc-panel-muted mt-1 block leading-none">
+                by <span className="mc-panel-text font-semibold">Saksham</span>
               </span>
             </div>
-            <p className="text-[11px] text-[#64748b]">Minecraft Mod Engine</p>
           </div>
-        </div>
+        )}
 
-        {/* Navigation Items */}
-        <nav className="space-y-1.5">
+        {/* Navigation Section — Tactile Minecraft Push Buttons */}
+        <nav aria-label="Primary Navigation" className="space-y-1.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.id;
             return (
               <button
+                type="button"
                 key={item.id}
-                onClick={() => onSelectTab(item.id as NavTab)}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  isActive
-                    ? 'bg-[#1a222d] text-[#f8fafc] border-l-4 border-[#10b981] shadow-sm'
-                    : 'text-[#94a3b8] hover:text-[#f8fafc] hover:bg-[#1a222d]/50'
-                }`}
+                onClick={() => onSelectTab(item.id)}
+                className={`w-full flex items-center justify-between px-2.5 py-2.5 text-xs transition-none ${isActive ? 'mc-btn-green' : 'mc-btn'
+                  }`}
               >
-                <div className="flex items-center gap-3">
-                  <Icon
-                    className={`w-4 h-4 transition-colors ${
-                      isActive ? 'text-[#10b981]' : 'text-[#64748b]'
-                    }`}
-                  />
-                  <span>{item.label}</span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{item.label}</span>
                 </div>
 
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
-                    className={`px-2 py-0.5 rounded text-xs font-mono font-semibold ${
-                      isActive
-                        ? 'bg-[#10b981]/20 text-[#10b981] border border-[#10b981]/30'
-                        : 'bg-[#1a222d] text-[#94a3b8] border border-[#2a3646]'
-                    }`}
+                    className={`px-1.5 py-0.5 text-[10px] font-mono tabular-nums border ${isActive
+                        ? 'bg-black/35 text-white border-black/40 font-bold'
+                        : 'bg-black/45 text-[#55ff55] border-black/40'
+                      }`}
                   >
                     {item.badge}
                   </span>
@@ -86,39 +123,80 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
       </div>
 
-      {/* Bottom Launcher Status Card */}
-      <div className="space-y-3 pt-4 border-t border-[#2a3646]">
-        <div className="p-3 bg-[#1a222d] rounded-xl border border-[#2a3646]">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-[#64748b]">
-              Connected Launcher
-            </span>
-            <span className="flex items-center gap-1.5 text-[11px] font-mono text-[#10b981] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse"></span>
-              ACTIVE
-            </span>
+      {/* Bottom Bound Environment & Live Engine Telemetry */}
+      <div className="space-y-3 pt-4 border-t-2 border-black/35">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs font-mono mc-panel-muted">
+            <span>Bound Instance</span>
+            <button
+              type="button"
+              onClick={onOpenInstanceModal}
+              className="mc-btn px-2 py-0.5 text-[10px] flex items-center gap-1"
+            >
+              <ArrowLeftRight className="w-3 h-3" aria-hidden="true" />
+              <span>Switch</span>
+            </button>
           </div>
 
-          <p className="text-xs font-semibold text-[#f8fafc] truncate" title={activeInstance?.name || 'TLauncher'}>
-            {activeInstance?.name || 'TLauncher (.minecraft)'}
-          </p>
-
-          <p className="text-[11px] text-[#94a3b8] truncate font-mono mt-0.5">
-            {activeInstance?.detectedLoader
-              ? `${activeInstance.detectedLoader.toUpperCase()} ${activeInstance.detectedVersion || '1.20.1'}`
-              : 'FABRIC 1.20.1'}
-          </p>
+          <div className="mc-slot p-2.5 flex items-center gap-2.5">
+            <div className="w-8 h-8 bg-black/50 border border-obsidian-750 flex items-center justify-center shrink-0">
+              <McSwordIcon className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p
+                className="text-xs font-bold text-white truncate"
+                title={activeInstance?.name || 'Minecraft Instance'}
+              >
+                {activeInstance?.name || 'Detecting...'}
+              </p>
+              <p className="text-xs text-[#55ff55] font-mono truncate tabular-nums">
+                MC {sanitizeMcVersion(activeInstance?.detectedVersion)} ·{' '}
+                {activeInstance?.detectedLoader ? activeInstance.detectedLoader.toUpperCase() : 'FABRIC'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenModsFolder}
+              aria-label="Open mods folder"
+              title="Open instance mods folder"
+              className="mc-btn p-1.5 shrink-0"
+            >
+              <McFolderIcon className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
-        <button
-          onClick={onOpenModsFolder}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-[#1a222d]/60 hover:bg-[#1a222d] border border-[#2a3646] hover:border-[#3b4d63] rounded-lg text-xs font-medium text-[#94a3b8] hover:text-[#f8fafc] transition-colors"
-        >
-          <FolderOpen className="w-3.5 h-3.5 text-[#10b981]" />
-          <span>Open Mods Folder</span>
-        </button>
+        {/* Telemetry & Theme Switcher Strip */}
+        <div className="mc-slot px-2.5 py-2 flex items-center justify-between text-xs font-mono tabular-nums">
+          <span className="flex items-center gap-1.5 text-slate-200">
+            <span
+              className={`w-2 h-2 bg-[#55ff55] ${isWorking ? 'animate-ping' : ''}`}
+            />
+            {isWorking ? (
+              <TextShimmer>Syncing...</TextShimmer>
+            ) : (
+              <span>Modrinth v2</span>
+            )}
+          </span>
+          <span className="text-[#55ff55] font-bold">
+            {(ramAllocationMB / 1024).toFixed(0)} GB
+          </span>
+        </div>
+
+        {onToggleMcTheme && (
+          <button
+            type="button"
+            onClick={onToggleMcTheme}
+            className="mc-btn w-full py-1.5 px-2.5 text-[11px] flex items-center justify-between"
+            aria-label={`Switch GUI theme (current: ${mcTheme})`}
+          >
+            <span>GUI Style</span>
+            <span className="font-mono text-[#ffffa0] uppercase">
+              {mcTheme === 'classic' ? 'Stone #C6' : 'Deepslate'}
+            </span>
+          </button>
+        )}
       </div>
     </aside>
   );
 };
-

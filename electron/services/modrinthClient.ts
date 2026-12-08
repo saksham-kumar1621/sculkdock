@@ -2,10 +2,11 @@ import { ModSearchResult, ModVersion, ModSearchFilter } from '../../src/types';
 
 export class ModrinthClient {
   private baseUrl = 'https://api.modrinth.com/v2';
-  private userAgent = 'ModVault-Desktop/1.0.0 (https://github.com/modvault/client)';
+  private userAgent = 'SculkDock-Desktop/1.0.0 (https://sculkdock.com)';
 
   private async fetchJson<T>(url: string): Promise<T> {
     const res = await fetch(url, {
+      signal: AbortSignal.timeout(15000),
       headers: {
         'User-Agent': this.userAgent,
         'Accept': 'application/json',
@@ -20,16 +21,23 @@ export class ModrinthClient {
   }
 
   public async searchMods(filter: ModSearchFilter): Promise<{ hits: ModSearchResult[]; total_hits: number }> {
+    const projectType = filter.projectType || 'mod';
     const facets: string[][] = [
-      ['project_type:mod'],
+      [`project_type:${projectType}`],
     ];
 
-    if (filter.loader && filter.loader !== 'all') {
+    // Shaders and resource packs are loader-agnostic on Modrinth (shaders use iris/optifine tags instead of fabric/forge)
+    const loaderRelevant = projectType === 'mod' || projectType === 'modpack';
+    if (loaderRelevant && filter.loader && filter.loader !== 'all') {
       facets.push([`categories:${filter.loader}`]);
     }
 
-    if (filter.version) {
-      facets.push([`versions:${filter.version}`]);
+    if (filter.version && filter.version !== 'all') {
+      // Strip parenthetical loader tags or whitespace to satisfy Modrinth facet parser
+      const cleanVer = filter.version.replace(/\s*\(.*?\)/g, '').trim();
+      if (cleanVer) {
+        facets.push([`versions:${cleanVer}`]);
+      }
     }
 
     if (filter.category && filter.category !== 'all') {
@@ -46,6 +54,21 @@ export class ModrinthClient {
 
     const url = `${this.baseUrl}/search?${params.toString()}`;
     return this.fetchJson<{ hits: ModSearchResult[]; total_hits: number }>(url);
+  }
+
+  public async lookupVersionFilesBySha1(hashes: string[]): Promise<Record<string, any>> {
+    if (!hashes || hashes.length === 0) return {};
+    const res = await fetch(`${this.baseUrl}/version_files`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(15000),
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': this.userAgent,
+      },
+      body: JSON.stringify({ hashes, algorithm: 'sha1' }),
+    });
+    if (!res.ok) return {};
+    return (await res.json()) as Record<string, any>;
   }
 
   public async getProject(slugOrId: string): Promise<any> {
@@ -82,7 +105,9 @@ export class ModrinthClient {
     targetGameVersion: string
   ): Promise<{ projectId: string; version: ModVersion; title?: string }[]> {
     const resolved: { projectId: string; version: ModVersion; title?: string }[] = [];
-    const visited = new Set<string>();
+    const visitedVersions = new Set<string>([version.id]);
+    const visitedProjects = new Set<string>([version.project_id]);
+    const cleanVer = targetGameVersion.replace(/\s*\(.*?\)/g, '').trim();
 
     const traverse = async (currentVer: ModVersion) => {
       if (!currentVer.dependencies) return;
@@ -93,20 +118,27 @@ export class ModrinthClient {
         let depVersion: ModVersion | null = null;
         let depProjectId = dep.project_id;
 
-        if (dep.version_id && !visited.has(dep.version_id)) {
-          visited.add(dep.version_id);
+        if (depProjectId && visitedProjects.has(depProjectId)) {
+          continue;
+        }
+
+        if (dep.version_id && !visitedVersions.has(dep.version_id)) {
+          visitedVersions.add(dep.version_id);
           try {
             depVersion = await this.getVersion(dep.version_id);
-            depProjectId = depVersion.project_id;
+            depProjectId = depVersion.project_id || depProjectId;
           } catch (err) {
             console.error(`Failed resolving version id ${dep.version_id}:`, err);
           }
-        } else if (depProjectId && !visited.has(depProjectId)) {
-          visited.add(depProjectId);
+        } else if (depProjectId) {
+          visitedProjects.add(depProjectId);
           try {
-            const versions = await this.getProjectVersions(depProjectId, [targetLoader], [targetGameVersion]);
+            const loaders = targetLoader && targetLoader !== 'all' ? [targetLoader] : undefined;
+            const gameVersions = cleanVer && cleanVer !== 'all' ? [cleanVer] : undefined;
+            const versions = await this.getProjectVersions(depProjectId, loaders, gameVersions);
             if (versions.length > 0) {
               depVersion = versions[0];
+              visitedVersions.add(depVersion.id);
             }
           } catch (err) {
             console.error(`Failed resolving project id ${depProjectId}:`, err);
@@ -114,6 +146,9 @@ export class ModrinthClient {
         }
 
         if (depVersion && depProjectId) {
+          if (!visitedProjects.has(depProjectId)) {
+            visitedProjects.add(depProjectId);
+          }
           resolved.push({
             projectId: depProjectId,
             version: depVersion,

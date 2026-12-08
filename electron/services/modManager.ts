@@ -5,7 +5,7 @@ import { shell } from 'electron';
 import { InstalledMod } from '../../src/types';
 
 export class ModManager {
-  private userAgent = 'ModVault-Desktop/1.0.0 (https://github.com/modvault/client)';
+  private userAgent = 'SculkDock-Desktop/1.0.0 (https://sculkdock.com)';
 
   public async getInstalledMods(modsDir: string): Promise<InstalledMod[]> {
     if (!fs.existsSync(modsDir)) {
@@ -59,8 +59,8 @@ export class ModManager {
         const hashes = Array.from(sha1Map.keys());
         const response = await fetch('https://api.modrinth.com/v2/version_files', {
           method: 'POST',
+          signal: AbortSignal.timeout(12000),
           headers: {
-            'Content-Agent': 'application/json',
             'User-Agent': this.userAgent,
             'Content-Type': 'application/json',
           },
@@ -92,7 +92,7 @@ export class ModManager {
     return results;
   }
 
-  public toggleMod(filePath: string): InstalledMod {
+  public async toggleMod(filePath: string): Promise<InstalledMod> {
     if (!fs.existsSync(filePath)) {
       throw new Error('Mod file does not exist.');
     }
@@ -111,6 +111,7 @@ export class ModManager {
     fs.renameSync(filePath, newPath);
     const stats = fs.statSync(newPath);
     const fileName = path.basename(newPath);
+    const sha1 = await this.computeSha1(newPath).catch(() => '');
 
     return {
       fileName,
@@ -119,7 +120,7 @@ export class ModManager {
       name: fileName.replace(/\.jar(\.disabled)?$/, ''),
       enabled,
       dateModified: stats.mtime.toISOString(),
-      sha1: '',
+      sha1,
     };
   }
 
@@ -131,11 +132,14 @@ export class ModManager {
     return false;
   }
 
-  public openModsFolder(modsDir: string) {
+  public async openModsFolder(modsDir: string): Promise<void> {
     if (!fs.existsSync(modsDir)) {
       fs.mkdirSync(modsDir, { recursive: true });
     }
-    shell.openPath(modsDir);
+    const err = await shell.openPath(modsDir);
+    if (err) {
+      throw new Error(`Unable to open mods directory: ${err}`);
+    }
   }
 
   private computeSha1(filePath: string): Promise<string> {

@@ -1,5 +1,7 @@
-import React from 'react';
-import { AlertTriangle, Trash2 } from 'lucide-react';
+import React, { useRef } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { McRedstoneIcon, McTrashIcon } from './McIcons';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -22,47 +24,70 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   onCancel,
   isDestructive = true,
 }) => {
-  if (!isOpen) return null;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(isOpen, onCancel, dialogRef);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md select-none">
-      <div className="relative w-full max-w-md bg-[#121820] border border-[#2a3646] rounded-2xl shadow-2xl overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
-        <div className="flex items-start gap-3.5">
-          <div
-            className={`p-2.5 rounded-xl border flex-shrink-0 ${
-              isDestructive
-                ? 'bg-[#ef4444]/15 text-[#ef4444] border-[#ef4444]/30'
-                : 'bg-[#10b981]/15 text-[#10b981] border-[#10b981]/30'
-            }`}
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-modal-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+          onClick={onCancel}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm select-none"
+        >
+          <motion.div
+            ref={dialogRef}
+            initial={{ opacity: 0, transform: 'scale(0.96)' }}
+            animate={{ opacity: 1, transform: 'scale(1)' }}
+            exit={{ opacity: 0, transform: 'scale(0.96)' }}
+            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-md mc-panel p-6 space-y-5"
           >
-            {isDestructive ? <AlertTriangle className="w-5 h-5" /> : <Trash2 className="w-5 h-5" />}
-          </div>
+            <div className="flex items-start gap-3.5">
+              <div className="mc-slot p-2.5 flex-shrink-0">
+                {isDestructive ? (
+                  <McRedstoneIcon className="w-6 h-6" />
+                ) : (
+                  <McTrashIcon className="w-6 h-6" />
+                )}
+              </div>
 
-          <div className="space-y-1 flex-1">
-            <h3 className="font-bold text-sm text-[#f8fafc]">{title}</h3>
-            <p className="text-xs text-[#94a3b8] leading-relaxed">{message}</p>
-          </div>
-        </div>
+              <div className="space-y-1.5 flex-1">
+                <h3 id="confirm-modal-title" className="font-bold text-sm mc-panel-text">
+                  {title}
+                </h3>
+                <p className="text-sm font-mono mc-panel-muted leading-snug">{message}</p>
+              </div>
+            </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2">
-          <button
-            onClick={onCancel}
-            className="px-4 py-2 rounded-xl bg-[#242a33] hover:bg-[#2f353e] text-[#f8fafc] text-xs font-semibold border border-[#2a3646] transition-colors"
-          >
-            {cancelLabel}
-          </button>
-          <button
-            onClick={onConfirm}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-              isDestructive
-                ? 'bg-[#ef4444] hover:bg-red-600 text-white shadow-sm'
-                : 'bg-[#10b981] hover:bg-[#059669] text-[#0b0f14]'
-            }`}
-          >
-            {confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="mc-btn px-4 py-2 text-xs"
+              >
+                {cancelLabel}
+              </button>
+              <button
+                type="button"
+                onClick={onConfirm}
+                className={`px-4 py-2 text-xs font-bold ${
+                  isDestructive ? 'mc-btn-danger' : 'mc-btn-green'
+                }`}
+              >
+                {confirmLabel}
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

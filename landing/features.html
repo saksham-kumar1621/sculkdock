@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" data-mc-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SculkDock Features — Crash Doctor, MC Migrator, Vault Profiles &amp; Hardware Engine</title>
+  <meta name="description" content="Explore SculkDock's 7 desktop engineering systems: Crash Doctor compatibility guard, safe MC version migrator, Eclipse Temurin Java installer, isolated profiles, and hardware-aware modpacks.">
+  <meta name="theme-color" content="#0d1118">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/sculkdock-site.css">
+</head>
+<body class="text-slate-100 antialiased selection:bg-[#55ff55] selection:text-black">
+  <div class="mc-panorama-bg" aria-hidden="true"></div>
+
+  <!-- SHARED MULTI-PAGE HEADER -->
+  <header class="sticky top-0 z-50 mc-panel border-t-0 border-l-0 border-r-0 border-b-2 px-3 sm:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+      <a href="./index.html" class="flex items-center gap-2 sm:gap-3 min-w-0 shrink group" aria-label="SculkDock Home">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 mc-slot flex items-center justify-center p-1 shrink-0">
+          <img src="./logo.svg" alt="SculkDock Monogram" class="w-full h-full object-contain">
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span class="font-bold text-sm sm:text-base mc-panel-text tracking-tight leading-none truncate">SculkDock</span>
+            <span class="hidden sm:inline text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] leading-none shrink-0">v1.0</span>
+          </div>
+          <span class="text-xs font-mono mc-panel-muted block mt-0.5 truncate">by <span class="mc-panel-text font-semibold">Saksham</span></span>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-1.5 text-xs font-medium mc-panel-text" aria-label="Primary Navigation">
+        <a href="./index.html" class="sd-nav-link hover:text-[#55ff55]">Home</a>
+        <a href="./features.html" class="sd-nav-link hover:text-[#55ff55]">Features</a>
+        <a href="./modpacks.html" class="sd-nav-link hover:text-[#55ff55]">Modpacks Advisor</a>
+        <a href="./guides.html" class="sd-nav-link hover:text-[#55ff55]">Guides</a>
+        <a href="./download.html" class="sd-nav-link hover:text-[#55ff55]">Download</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="landingThemeBtn" type="button" onclick="toggleLandingTheme()"
+          class="mc-btn px-2.5 py-1.5 text-[11px] flex items-center gap-1.5"
+          aria-label="Toggle Minecraft GUI Style">
+          <span id="landingThemeSwatch" class="w-2.5 h-2.5 bg-[#2a2e38] border border-black inline-block"></span>
+          <span class="hidden sm:inline" id="landingThemeLabel">Dark GUI</span>
+        </button>
+
+        <a href="./download.html" class="mc-btn-green inline-flex items-center gap-1.5 text-xs px-3 py-1.5 shrink-0">
+          <span class="hidden sm:inline">Download v1.0</span>
+          <span class="sm:hidden">Get App</span>
+        </a>
+
+        <button id="sdMobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-expanded="false" aria-label="Open menu"
+          class="lg:hidden mc-btn px-2.5 py-1.5 text-xs">
+          Menu
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="sdMobileDrawer" class="hidden lg:hidden pt-3 mt-3 border-t-2 border-black/40">
+      <nav class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs" aria-label="Mobile Navigation">
+        <a href="./index.html" class="sd-nav-link mc-btn text-center py-2">Home</a>
+        <a href="./features.html" class="sd-nav-link mc-btn text-center py-2">Features</a>
+        <a href="./modpacks.html" class="sd-nav-link mc-btn text-center py-2">Modpacks Advisor</a>
+        <a href="./guides.html" class="sd-nav-link mc-btn text-center py-2">Guides</a>
+        <a href="./download.html" class="sd-nav-link mc-btn-green text-center py-2 col-span-2 sm:col-span-1">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-10 overflow-x-hidden">
+    <!-- Hero Header Slab -->
+    <section class="mc-panel p-5 sm:p-10 space-y-5" data-reveal>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-3 max-w-3xl min-w-0">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] text-xs font-mono">
+            <span class="w-2 h-2 bg-[#55ff55] sd-pulse-dot"></span>
+            <span>7 Integrated Desktop Systems · Zero Manual JAR Copying</span>
+          </div>
+          <h1 class="text-2xl sm:text-5xl font-bold mc-panel-text tracking-tight leading-tight break-words">
+            Built to stop Exit Code 1 before Minecraft even launches.
+          </h1>
+          <p class="text-sm sm:text-base font-mono mc-panel-muted leading-relaxed">
+            Every system inside SculkDock talks directly to Modrinth v2, Eclipse Temurin runtimes, and your local launcher files safely behind SHA-512 verification and atomic snapshots.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <a href="./modpacks.html" class="mc-btn px-4 py-2.5 text-xs">Try Hardware Advisor &rarr;</a>
+          <a href="./download.html" class="mc-btn-green px-5 py-2.5 text-xs">Download Installer</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 1: Crash Doctor Live Fix Simulator -->
+    <section class="mc-panel p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" data-reveal>
+      <div class="lg:col-span-5 space-y-4">
+        <span class="text-xs font-mono px-2 py-0.5 bg-[#3d1414] text-[#ff7b7b] border border-[#8b2b2b] inline-block">
+          PRIORITY 1 · CRASH DOCTOR
+        </span>
+        <h2 class="text-2xl font-bold mc-panel-text">Pre-Flight Conflict &amp; Crash Log Analyzer</h2>
+        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+          Reads <code class="text-[#55ff55]">fabric.mod.json</code>, <code class="text-[#55ff55]">mods.toml</code>, and <code class="text-[#55ffff]">latest.log</code> automatically. Test how Crash Doctor handles three real failure triggers below:
+        </p>
+
+        <div class="space-y-2">
+          <button type="button" onclick="simCrash('dep')" id="crash-btn-dep" class="crash-sim-btn mc-btn-green w-full p-3 text-left text-xs">
+            <div class="font-bold">1. Missing Dependency (Fabric API)</div>
+            <div class="font-mono opacity-85 mt-0.5">Iris/ModMenu crashes silently without matching API</div>
+          </button>
+          <button type="button" onclick="simCrash('conflict')" id="crash-btn-conflict" class="crash-sim-btn mc-btn w-full p-3 text-left text-xs">
+            <div class="font-bold">2. OptiFine + Sodium Rendering Clash</div>
+            <div class="font-mono opacity-85 mt-0.5">Duplicate OpenGL pipeline crashes on Mixin load</div>
+          </button>
+          <button type="button" onclick="simCrash('java')" id="crash-btn-java" class="crash-sim-btn mc-btn w-full p-3 text-left text-xs">
+            <div class="font-bold">3. MC 1.21.4 Running on Legacy Java 17</div>
+            <div class="font-mono opacity-85 mt-0.5">ClassFileVersion 65 mismatch at bootstrap</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 mc-well p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-obsidian-800 pb-3 text-xs font-mono">
+          <span class="text-slate-300">CrashDoctor.scanHealth() &amp; Pre-Install Gate</span>
+          <span id="crashStatusBadge" class="px-2 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] font-bold">
+            Auto-Fix Ready
+          </span>
+        </div>
+
+        <div id="crashOutput" class="font-mono text-xs space-y-2.5 min-h-[190px]">
+          <div class="mc-slot p-3 border-l-4 border-l-[#ffaa00] space-y-1">
+            <div class="text-[#ffaa00] font-bold">[DETECTED] Iris Shaders requires "fabric-api" (&gt;=0.100.0)</div>
+            <div class="text-slate-300">Snapshot Protection: Pre-fix Vault Snapshot <span class="text-[#55ffff]">snap-auto-01</span> armed cleanly.</div>
+          </div>
+          <div class="mc-slot p-3 border-l-4 border-l-[#55ff55] space-y-1">
+            <div class="text-[#55ff55] font-bold">[1-CLICK ACTION] Fetch Fabric API (MC 1.20.1 Fabric) via Modrinth v2</div>
+            <div class="text-slate-300">Verified SHA-512 hash check &rarr; Atomic commit into active <code class="text-white">mods/</code> folder.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 2: Safe MC Version Upgrade Migrator Flow -->
+    <section class="mc-panel p-6 sm:p-8 space-y-5" data-reveal>
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="space-y-2 max-w-2xl">
+          <span class="text-xs font-mono px-2 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] inline-block">
+            PRIORITY 6 · BULK UPDATER &amp; VERSION MIGRATOR
+          </span>
+          <h2 class="text-2xl font-bold mc-panel-text">Upgrade MC 1.20.1 &rarr; 1.21.4 Without Losing Mods</h2>
+          <p class="text-xs sm:text-sm font-mono mc-panel-muted">
+            Most players nuke their modpack when jumping Minecraft updates. SculkDock runs an isolated 4-stage pipeline:
+          </p>
+        </div>
+        <span class="mc-slot px-3 py-1.5 text-xs font-mono text-[#ffffa0]">Zero Data Loss</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
+        <div class="mc-slot mc-spotlight p-4 space-y-2" data-reveal data-delay="40">
+          <div class="text-[#55ff55] font-bold">01 · Auto Snapshot</div>
+          <p class="text-slate-300 leading-relaxed">Captures a full content-addressed recovery snapshot before changing any JAR.</p>
+        </div>
+        <div class="mc-slot mc-spotlight p-4 space-y-2" data-reveal data-delay="90">
+          <div class="text-[#55ffff] font-bold">02 · Cloned Vault</div>
+          <p class="text-slate-300 leading-relaxed">Creates a separate Vault profile so your working 1.20.1 setup remains untouched.</p>
+        </div>
+        <div class="mc-slot mc-spotlight p-4 space-y-2" data-reveal data-delay="140">
+          <div class="text-[#ffff55] font-bold">03 · .jar.disabled Stage</div>
+          <p class="text-slate-300 leading-relaxed">Outdated/unported mods safely stage as <code class="text-white">.jar.disabled</code> with 1-click Find Alternative.</p>
+        </div>
+        <div class="mc-slot mc-spotlight p-4 space-y-2" data-reveal data-delay="190">
+          <div class="text-[#55ff55] font-bold">04 · Runtime &amp; Rollback</div>
+          <p class="text-slate-300 leading-relaxed">Installs target Fabric/NeoForge + Temurin Java 21, and rolls back automatically on error.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Remaining 4 System Pillars Bento -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <article class="mc-panel mc-spotlight p-6 space-y-3" data-reveal>
+        <div class="flex items-center justify-between text-xs font-mono">
+          <span class="text-[#55ff55] font-bold">Hardware-Matched Modpacks</span>
+          <a href="./modpacks.html" class="text-[#55ffff] hover:underline">Open Advisor &rarr;</a>
+        </div>
+        <h3 class="text-lg font-bold mc-panel-text">Per-PC Spec Profiling &amp; Fit Badges</h3>
+        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+          Reads your exact RAM, CPU threads, and GPU adapter via Windows WMI. Recommends safe <code class="text-[#55ff55]">-Xmx</code> heap bounds and badges every modpack as Ideal, Playable, or Too Heavy before downloading.
+        </p>
+      </article>
+
+      <article class="mc-panel mc-spotlight p-6 space-y-3" data-reveal data-delay="70">
+        <div class="flex items-center justify-between text-xs font-mono">
+          <span class="text-[#55ffff] font-bold">Loader &amp; Temurin Java Setup</span>
+          <span class="text-slate-400">Zero Admin Required</span>
+        </div>
+        <h3 class="text-lg font-bold mc-panel-text">Fabric, Forge, NeoForge, Quilt + Java 8/17/21</h3>
+        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+          Downloads SHA-256 verified portable Eclipse Temurin JREs directly inside your instance and writes launcher JSON profiles cleanly with automated config backups.
+        </p>
+      </article>
+
+      <article class="mc-panel mc-spotlight p-6 space-y-3" data-reveal data-delay="110">
+        <div class="flex items-center justify-between text-xs font-mono">
+          <span class="text-[#ffff55] font-bold">Shaders &amp; Resource Packs Engine</span>
+          <span class="text-slate-400">Iris · Oculus · Ordering</span>
+        </div>
+        <h3 class="text-lg font-bold mc-panel-text">No Manual Shader Zip Hunting</h3>
+        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+          Auto-pairs Iris + Sodium for shaders, writes <code class="text-white">iris.properties</code> active shader selections, and reorders Resource Pack priority in <code class="text-white">options.txt</code> cleanly.
+        </p>
+      </article>
+
+      <article class="mc-panel mc-spotlight p-6 space-y-3" data-reveal data-delay="150">
+        <div class="flex items-center justify-between text-xs font-mono">
+          <span class="text-[#55ff55] font-bold">Shareable .mrpack &amp; SD1 Codes</span>
+          <span class="text-slate-400">Zero Server Backend</span>
+        </div>
+        <h3 class="text-lg font-bold mc-panel-text">Send Exact Modpacks Over Discord</h3>
+        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+          Exports official Modrinth v1 <code class="text-white">.mrpack</code> archives (plus optional safe config overrides) or compact gzipped <code class="text-[#55ff55]">SD1:...</code> share strings compatible with legacy <code class="text-slate-300">MV1:</code> codes.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <!-- SHARED FOOTER -->
+  <footer class="mc-panel border-b-0 border-l-0 border-r-0 border-t-2 mt-14 px-4 sm:px-8 py-10 relative z-10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono">
+      <div class="flex items-center gap-3">
+        <img src="./logo.svg" alt="SculkDock" class="w-7 h-7">
+        <span class="mc-panel-text font-bold">SculkDock — Open-Source Minecraft Mod Engine by Saksham</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 mc-panel-muted">
+        <a href="./index.html" class="hover:text-[#55ff55]">Home</a>
+        <a href="./modpacks.html" class="hover:text-[#55ff55]">Modpacks</a>
+        <a href="./guides.html" class="hover:text-[#55ff55]">Guides</a>
+        <a href="./download.html" class="hover:text-[#55ff55]">Download</a>
+        <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="hover:text-[#55ff55]">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/sculkdock-site.js"></script>
+  <script>
+    const crashCases = {
+      dep: {
+        badge: '1 Missing Dep Found',
+        badgeCls: 'px-2 py-0.5 bg-[#3b3314] text-[#ffff55] border border-[#78651e] font-bold',
+        html: `
+          <div class="mc-slot p-3 border-l-4 border-l-[#ffaa00] space-y-1">
+            <div class="text-[#ffaa00] font-bold">[DETECTED] Iris Shaders requires "fabric-api" (&gt;=0.100.0)</div>
+            <div class="text-slate-300">Snapshot Protection: Pre-fix Vault Snapshot <span class="text-[#55ffff]">snap-auto-01</span> armed cleanly.</div>
+          </div>
+          <div class="mc-slot p-3 border-l-4 border-l-[#55ff55] space-y-1">
+            <div class="text-[#55ff55] font-bold">[1-CLICK ACTION] Fetch Fabric API (MC 1.20.1 Fabric) via Modrinth v2</div>
+            <div class="text-slate-300">Verified SHA-512 hash check &rarr; Atomic commit into active <code class="text-white">mods/</code> folder.</div>
+          </div>`
+      },
+      conflict: {
+        badge: 'Duplicate Engine Blocked',
+        badgeCls: 'px-2 py-0.5 bg-[#3d1414] text-[#ff7b7b] border border-[#8b2b2b] font-bold',
+        html: `
+          <div class="mc-slot p-3 border-l-4 border-l-[#ff5555] space-y-1">
+            <div class="text-[#ff7b7b] font-bold">[CRITICAL] OptiFine_1.20.1.jar clashes with Sodium 0.5.8 rendering engine</div>
+            <div class="text-slate-300">Launching together causes immediate OpenGL Mixin crash (Exit Code 1).</div>
+          </div>
+          <div class="mc-slot p-3 border-l-4 border-l-[#55ff55] space-y-1">
+            <div class="text-[#55ff55] font-bold">[1-CLICK ACTION] Isolate OptiFine safely as .jar.disabled</div>
+            <div class="text-slate-300">Preserves Iris + Sodium shader support with 0 deleted files and instant rollback.</div>
+          </div>`
+      },
+      java: {
+        badge: 'JVM Mismatch Detected',
+        badgeCls: 'px-2 py-0.5 bg-[#102935] text-[#55ffff] border border-[#266075] font-bold',
+        html: `
+          <div class="mc-slot p-3 border-l-4 border-l-[#55ffff] space-y-1">
+            <div class="text-[#55ffff] font-bold">[RUNTIME] MC 1.21.4 requires Java 21 (Current launcher bound: Java 17)</div>
+            <div class="text-slate-300">Zero-Admin fix ready using official Adoptium Eclipse Temurin API.</div>
+          </div>
+          <div class="mc-slot p-3 border-l-4 border-l-[#55ff55] space-y-1">
+            <div class="text-[#55ff55] font-bold">[1-CLICK ACTION] Provision Portable Temurin JRE 21 &amp; Bind Config</div>
+            <div class="text-slate-300">SHA-256 verified unpack into <code class="text-white">.modvault/runtimes/java-21</code> + config backup.</div>
+          </div>`
+      }
+    };
+
+    function simCrash(key) {
+      document.querySelectorAll('.crash-sim-btn').forEach((b) => {
+        b.classList.remove('mc-btn-green');
+        b.classList.add('mc-btn');
+      });
+      const active = document.getElementById('crash-btn-' + key);
+      if (active) {
+        active.classList.remove('mc-btn');
+        active.classList.add('mc-btn-green');
+      }
+      const data = crashCases[key];
+      if (!data) return;
+      const badge = document.getElementById('crashStatusBadge');
+      const out = document.getElementById('crashOutput');
+      badge.textContent = data.badge;
+      badge.className = data.badgeCls;
+      out.innerHTML = data.html;
+    }
+  </script>
+</body>
+</html>

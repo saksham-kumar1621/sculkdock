@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
-import { Box, CheckCircle2, ArrowRight, FolderCheck, Compass } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, ArrowLeft, X } from 'lucide-react';
+import { McCheckIcon, McFolderIcon, McCompassIcon } from './McIcons';
 import { MinecraftInstance } from '../types';
+import { Logo } from './Logo';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface OnboardingModalProps {
   isOpen: boolean;
@@ -8,6 +12,7 @@ interface OnboardingModalProps {
   instances: MinecraftInstance[];
   activeInstance: MinecraftInstance | null;
   onSelectInstance: (instance: MinecraftInstance) => void;
+  onAddCustomFolder?: () => void;
 }
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({
@@ -16,135 +21,207 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   instances,
   activeInstance,
   onSelectInstance,
+  onAddCustomFolder,
 }) => {
   const [step, setStep] = useState<number>(1);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (isOpen) setStep(1);
+  }, [isOpen]);
+
+  useDialogA11y(isOpen, onFinish, dialogRef);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md select-none">
-      <div className="relative w-full max-w-xl bg-[#121820] border border-[#2a3646] rounded-2xl shadow-2xl p-6 overflow-hidden space-y-6 animate-in fade-in zoom-in-95 duration-200">
-        {/* Progress indicator */}
-        <div className="flex items-center justify-between pb-3 border-b border-[#2a3646]">
-          <span className="text-xs font-mono font-bold text-[#10b981] uppercase tracking-wider">
-            STEP {step} OF 3
-          </span>
-          <div className="flex items-center gap-1.5">
-            {[1, 2, 3].map((s) => (
-              <div
-                key={s}
-                className={`w-6 h-1.5 rounded-full transition-colors ${
-                  s <= step ? 'bg-[#10b981]' : 'bg-[#242a33]'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Step 1: Welcome */}
-        {step === 1 && (
-          <div className="space-y-4 text-center py-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#1a222d] border border-[#10b981]/40 flex items-center justify-center text-[#10b981] mx-auto shadow-[0_0_20px_-3px_rgba(16,185,129,0.3)]">
-              <Box className="w-8 h-8" />
-            </div>
-            <div className="space-y-1">
-              <h2 className="text-xl font-bold text-[#f8fafc]">Welcome to ModVault</h2>
-              <p className="text-xs text-[#94a3b8] max-w-md mx-auto leading-relaxed">
-                ModVault is your centralized client for installing, updating, and managing Minecraft mods
-                directly from Modrinth without manual file dragging or version guesswork.
-              </p>
-            </div>
-            <div className="pt-2">
-              <button
-                onClick={() => setStep(2)}
-                className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#10b981] hover:bg-[#059669] text-[#0b0f14] font-bold text-xs mx-auto transition-all shadow-sm"
-              >
-                <span>Detect Installations</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Step 2: Instance Selection */}
-        {step === 2 && (
-          <div className="space-y-4">
-            <div className="space-y-1">
-              <h3 className="text-base font-bold text-[#f8fafc]">Select Target Game Instance</h3>
-              <p className="text-xs text-[#94a3b8]">
-                We automatically scanned your system for TLauncher, Official Launcher, and Prism instances.
-              </p>
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="onboarding-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm select-none"
+        >
+          <motion.div
+            ref={dialogRef}
+            initial={{ opacity: 0, transform: 'scale(0.96)' }}
+            animate={{ opacity: 1, transform: 'scale(1)' }}
+            exit={{ opacity: 0, transform: 'scale(0.96)' }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            className="relative w-full max-w-xl mc-panel p-6 overflow-hidden space-y-6"
+          >
+            {/* Progress indicator */}
+            <div className="flex items-center justify-between pb-3 border-b-2 border-black/40">
+              <span className="text-xs font-bold text-[#55ff55] uppercase tracking-wider font-mono">
+                Step {step} of 3
+              </span>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  {[1, 2, 3].map((s) => (
+                    <div
+                      key={s}
+                      className={`w-6 h-2 border border-black transition-colors ${s <= step ? 'bg-[#55ff55]' : 'bg-black/40'
+                        }`}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  aria-label="Skip onboarding"
+                  onClick={onFinish}
+                  className="mc-btn p-1"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
-            <div className="space-y-2 max-h-56 overflow-y-auto">
-              {instances.map((inst) => {
-                const isSelected = activeInstance?.id === inst.id;
-                return (
-                  <div
-                    key={inst.id}
-                    onClick={() => onSelectInstance(inst)}
-                    className={`p-3.5 rounded-xl border flex items-center justify-between cursor-pointer transition-colors ${
-                      isSelected
-                        ? 'bg-[#1a222d] border-[#10b981]'
-                        : 'bg-[#161c24] border-[#2a3646] hover:bg-[#1a222d]'
-                    }`}
+            {/* Step 1: Welcome */}
+            {step === 1 && (
+              <div className="space-y-4 text-center py-4">
+                <div className="flex justify-center mx-auto">
+                  <Logo size={72} />
+                </div>
+                <div className="space-y-2">
+                  <h2 id="onboarding-title" className="text-lg font-bold mc-panel-text">
+                    Welcome to SculkDock
+                  </h2>
+                  <p className="text-sm font-mono mc-panel-muted max-w-md mx-auto leading-snug">
+                    SculkDock is your desktop engine for installing, toggling, and resolving
+                    Minecraft mods directly from Modrinth without manual JAR dragging.
+                  </p>
+                </div>
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setStep(2)}
+                    className="mc-btn-green flex items-center justify-center gap-2 px-6 py-2.5 text-xs mx-auto"
                   >
-                    <div>
-                      <p className="text-xs font-bold text-[#f8fafc]">{inst.name}</p>
-                      <p className="text-[11px] font-mono text-[#64748b] truncate">{inst.rootPath}</p>
+                    <span>Detect Installations</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Step 2: Instance Selection */}
+            {step === 2 && (
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <h3 id="onboarding-title" className="text-base font-bold mc-panel-text">
+                    Select Target Game Instance
+                  </h3>
+                  <p className="text-sm font-mono mc-panel-muted">
+                    Scanned system directories for Legacy Launcher, Official Minecraft, Prism, Modrinth App, and custom folders.
+                  </p>
+                </div>
+
+                <div className="space-y-2 max-h-56 overflow-y-auto mc-well p-3">
+                  {instances.length === 0 ? (
+                    <div className="p-4 mc-slot text-center space-y-2">
+                      <p className="text-xs font-mono text-slate-300">No launchers auto-detected on default paths.</p>
+                      {onAddCustomFolder && (
+                        <button
+                          type="button"
+                          onClick={onAddCustomFolder}
+                          className="mc-btn px-3 py-1.5 text-xs"
+                        >
+                          Browse for Minecraft folder
+                        </button>
+                      )}
                     </div>
-                    {isSelected && <CheckCircle2 className="w-4 h-4 text-[#10b981]" />}
-                  </div>
-                );
-              })}
-            </div>
+                  ) : (
+                    instances.map((inst) => {
+                      const isSelected = activeInstance?.id === inst.id;
+                      return (
+                        <button
+                          type="button"
+                          key={inst.id}
+                          onClick={() => onSelectInstance(inst)}
+                          className={`w-full text-left p-3.5 mc-slot flex items-center justify-between transition-colors ${isSelected ? 'ring-2 ring-[#55ff55]' : 'hover:brightness-110'
+                            }`}
+                        >
+                          <div className="min-w-0 pr-3">
+                            <p className="text-xs font-bold text-white truncate">{inst.name}</p>
+                            <p className="text-xs text-slate-400 font-mono truncate">{inst.rootPath}</p>
+                          </div>
+                          {isSelected && <McCheckIcon className="w-4 h-4 shrink-0" />}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
 
-            <div className="pt-2 flex justify-end">
-              <button
-                onClick={() => setStep(3)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#10b981] hover:bg-[#059669] text-[#0b0f14] font-bold text-xs transition-all"
-              >
-                <span>Confirm Target</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        )}
+                <div className="pt-2 flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="mc-btn flex items-center gap-1.5 px-4 py-2 text-xs"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Back</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStep(3)}
+                    className="mc-btn-green flex items-center gap-2 px-5 py-2.5 text-xs"
+                  >
+                    <span>Confirm Target</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
 
-        {/* Step 3: Ready to Launch */}
-        {step === 3 && (
-          <div className="space-y-4 text-center py-2">
-            <div className="w-14 h-14 rounded-2xl bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30 flex items-center justify-center mx-auto">
-              <FolderCheck className="w-7 h-7" />
-            </div>
+            {/* Step 3: Ready to Launch */}
+            {step === 3 && (
+              <div className="space-y-4 text-center py-2">
+                <div className="w-14 h-14 mc-slot flex items-center justify-center mx-auto">
+                  <McFolderIcon className="w-7 h-7" />
+                </div>
 
-            <div className="space-y-1">
-              <h3 className="text-base font-bold text-[#f8fafc]">Configuration Complete</h3>
-              <p className="text-xs text-[#94a3b8] max-w-sm mx-auto">
-                ModVault is locked to:
-              </p>
-              <code className="text-xs font-mono text-[#10b981] bg-[#1a222d] px-3 py-1 rounded-lg border border-[#2a3646] inline-block mt-1">
-                {activeInstance?.modsPath || '%APPDATA%\\.minecraft\\mods'}
-              </code>
-            </div>
+                <div className="space-y-1.5">
+                  <h3 id="onboarding-title" className="text-base font-bold mc-panel-text">
+                    Configuration Complete
+                  </h3>
+                  <p className="text-sm font-mono mc-panel-muted max-w-sm mx-auto">
+                    SculkDock is bound to:
+                  </p>
+                  <code className="text-xs font-mono text-[#55ff55] mc-well px-3 py-1.5 inline-block max-w-full truncate">
+                    {activeInstance?.modsPath || '%APPDATA%\\.minecraft\\mods'}
+                  </code>
+                </div>
 
-            <p className="text-xs text-[#64748b]">
-              All mod installs and dependency resolutions will automatically sync to this directory.
-            </p>
+                <p className="text-xs font-mono mc-panel-muted">
+                  All mod installs and dependency resolutions will sync to this directory.
+                </p>
 
-            <div className="pt-2">
-              <button
-                onClick={onFinish}
-                className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#10b981] hover:bg-[#059669] text-[#0b0f14] font-bold text-xs mx-auto transition-all shadow-md active:scale-95"
-              >
-                <Compass className="w-4 h-4" />
-                <span>Start Discovering Mods</span>
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+                <div className="pt-2 flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => setStep(2)}
+                    className="mc-btn flex items-center gap-1.5 px-4 py-2 text-xs"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Back</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onFinish}
+                    className="mc-btn-green flex items-center justify-center gap-2 px-6 py-2.5 text-xs"
+                  >
+                    <McCompassIcon className="w-4 h-4" />
+                    <span>Start Discovering Mods</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
-

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://modvault-inky-nu.vercel.app/sitemap.xml
+

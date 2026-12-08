@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en" data-mc-theme="dark" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TLauncher Mod Installer (2026) — 1-Click Fabric & Forge Mods Without Crashing | SculkDock</title>
+  <meta name="description" content="Install Minecraft mods in TLauncher and TL Legacy in 1 click without Game Crash Exit Code 1. SculkDock auto-detects your game path and recursively installs Fabric API and dependencies.">
+  <meta name="keywords" content="tlauncher mod installer, how to install mods in tlauncher, tl legacy mod installer, minecraft exit code 1 fix tlauncher, tlauncher fabric mods, tlauncher sodium iris installer, minecraft tlauncher crash fix">
+  <meta name="author" content="Saksham">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://modvault-inky-nu.vercel.app/tlauncher-mod-installer">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="TLauncher Mod Installer — 1-Click Fabric & Forge Mods Without Crashing">
+  <meta property="og:description" content="Fix TLauncher mod crashes forever. Automatic path detection for TL Legacy and TLauncher with recursive Modrinth v2 dependency resolution.">
+  <meta property="og:image" content="./logo.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TLauncher Mod Installer — SculkDock">
+  <meta name="twitter:description" content="1-Click Fabric & Forge mod installer for TLauncher and TL Legacy. Zero crashes guaranteed.">
+  <meta name="twitter:image" content="./logo.png">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="alternate icon" type="image/png" href="./logo.png">
+
+  <!-- Minecraft Pixel Typography: Silkscreen + VT323 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="./assets/sculkdock-site.css">
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            vault: {
+              void: '#0b0e14',
+              base: '#12161f',
+              surface: '#1f242f',
+              surfaceCard: '#262b36',
+              emerald: '#55ff55',
+              cyan: '#55ffff',
+              amber: '#ffff55',
+              error: '#ff5555',
+            }
+          },
+          fontFamily: {
+            sans: ['"Silkscreen"', 'monospace'],
+            mono: ['"VT323"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --mc-panel-bg: #1e222b;
+      --mc-panel-hi: #343a47;
+      --mc-panel-lo: #0f1217;
+      --mc-panel-border: #07080a;
+      --mc-panel-text: #f3f4f6;
+      --mc-panel-muted: #b4bcd0;
+      --mc-well-bg: rgba(12, 14, 19, 0.92);
+      --mc-slot-bg: #14171f;
+      --mc-slot-hi: #2b303c;
+      --mc-slot-lo: #07080c;
+      --mc-btn-bg: #2e3440;
+      --mc-btn-hover: #3b4252;
+      --mc-btn-hi: #4b5466;
+      --mc-btn-lo: #161920;
+      --mc-btn-text: #f8fafc;
+    }
+
+    [data-mc-theme="classic"] {
+      --mc-panel-bg: #c6c6c6;
+      --mc-panel-hi: #ffffff;
+      --mc-panel-lo: #555555;
+      --mc-panel-border: #000000;
+      --mc-panel-text: #1e1e1e;
+      --mc-panel-muted: #404040;
+      --mc-well-bg: rgba(20, 22, 26, 0.94);
+      --mc-slot-bg: #1a1d23;
+      --mc-slot-hi: #373c46;
+      --mc-slot-lo: #090b0f;
+      --mc-btn-bg: #787878;
+      --mc-btn-hover: #898989;
+      --mc-btn-hi: #aeaeae;
+      --mc-btn-lo: #444444;
+      --mc-btn-text: #ffffff;
+    }
+
+    body {
+      background-color: #0b0e14;
+      color: #f3f4f6;
+      font-family: 'Silkscreen', monospace;
+    }
+
+    .mc-panorama-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background-color: #0d1118;
+    }
+    .mc-panorama-bg::before {
+      content: '';
+      position: absolute;
+      inset: -4%;
+      background-image: url('./assets/minecraft-lush-caves.jpg');
+      background-size: cover;
+      background-position: center;
+      filter: blur(5px) brightness(0.38) saturate(1.1);
+      animation: mcPanoramaPan 65s ease-in-out infinite alternate;
+    }
+    .mc-panorama-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 25%, rgba(12, 16, 24, 0.15) 0%, rgba(9, 11, 16, 0.72) 100%);
+    }
+    @keyframes mcPanoramaPan {
+      from { transform: scale(1.06) translate3d(-1.5%, -0.5%, 0); }
+      to   { transform: scale(1.1)  translate3d(1.5%, 0.5%, 0); }
+    }
+
+    .mc-panel {
+      background: var(--mc-panel-bg);
+      border: 2px solid var(--mc-panel-border);
+      box-shadow: inset 2px 2px 0 var(--mc-panel-hi), inset -2px -2px 0 var(--mc-panel-lo), 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .mc-well {
+      background: var(--mc-well-bg);
+      border: 2px solid #000000;
+      box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.85), inset -2px -2px 0 rgba(255, 255, 255, 0.12);
+    }
+    .mc-slot {
+      background: var(--mc-slot-bg);
+      border: 2px solid var(--mc-slot-lo);
+      box-shadow: inset 2px 2px 0 var(--mc-slot-lo), inset -2px -2px 0 var(--mc-slot-hi);
+    }
+    .mc-panel-text { color: var(--mc-panel-text); }
+    .mc-panel-muted { color: var(--mc-panel-muted); }
+
+    .mc-btn {
+      background: var(--mc-btn-bg);
+      color: var(--mc-btn-text);
+      border: 2px solid #000000;
+      box-shadow: inset 2px 2px 0 var(--mc-btn-hi), inset -2px -2px 0 var(--mc-btn-lo);
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.65);
+      transition: background-color 80ms ease, color 80ms ease, transform 60ms ease;
+    }
+    .mc-btn:hover { background: var(--mc-btn-hover); color: #ffffa0; }
+    .mc-btn:active { transform: translateY(2px); }
+
+    .mc-btn-green {
+      background: #3c8527;
+      color: #ffffff;
+      border: 2px solid #000000;
+      box-shadow: inset 2px 2px 0 #63b549, inset -2px -2px 0 #235714;
+      text-shadow: 1px 1px 0 #14360c;
+      transition: background-color 80ms ease, color 80ms ease, transform 60ms ease;
+    }
+    .mc-btn-green:hover { background: #489e30; color: #ffffa0; }
+    .mc-btn-green:active { transform: translateY(2px); }
+
+    details summary::-webkit-details-marker { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mc-panorama-bg::before { animation: none !important; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+
+  <!-- Schema.org Structured Data: HowTo + FAQPage + SoftwareApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "SculkDock TLauncher Mod Engine",
+        "operatingSystem": "Windows 10, Windows 11",
+        "applicationCategory": "GameApplication",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Saksham",
+          "url": "https://github.com/OneSaksham"
+        }
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to Install Mods in TLauncher and TL Legacy Without Crashing",
+        "description": "Step-by-step guide to installing Minecraft mods in TLauncher or TL Legacy using the automated SculkDock engine.",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Launch SculkDock",
+            "text": "Open SculkDock on your Windows PC. It instantly inspects your %APPDATA% directory and detects whether you are using TL Legacy (.tlauncher/legacy/Minecraft/game) or standard TLauncher."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Search Any Mod or Choose an Optimization Pack",
+            "text": "Browse verified mods from Modrinth v2 API such as Sodium, Iris Shaders, or AppleSkin, or click Install Bundle for the Low-End PC FPS Booster."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Click Install",
+            "text": "SculkDock downloads the exact version for your loader, automatically resolves and downloads dependencies like Fabric API and Cloth Config, and places them into your mods directory."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does TLauncher crash with Exit Code 1 when installing mods manually?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Exit Code 1 is typically caused by missing required dependencies (such as Fabric API or Cloth Config), mixing Forge and Fabric JAR files, or placing mods into the wrong folder path. SculkDock completely resolves this by automatically fetching matching dependencies."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does SculkDock work with TL Legacy?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. TL Legacy uses a custom path at %APPDATA%\\.tlauncher\\legacy\\Minecraft\\game\\mods. SculkDock automatically detects this path without requiring manual configuration."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I install shaders like BSL or Complementary on TLauncher with SculkDock?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. SculkDock provides a 1-click Shaders Ready Pack containing Iris Shaders, Sodium, and Indium, allowing you to run modern shaderpacks on TLauncher with up to 3x higher FPS than OptiFine."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Vercel Web Analytics & Speed Insights -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+</head>
+
+<body class="text-slate-100 font-sans antialiased overflow-x-clip selection:bg-[#55ff55] selection:text-black min-h-screen">
+  <div class="mc-panorama-bg" aria-hidden="true"></div>
+
+  <!-- TOP BAR -->
+  <aside class="relative z-40 bg-black/80 text-slate-300 font-mono text-xs px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-black select-none">
+    <div class="flex items-center gap-3">
+      <a href="./index.html" class="inline-flex items-center gap-1.5 text-[#55ff55] font-bold hover:underline">
+        &larr; SCULKDOCK HOME
+      </a>
+      <span class="text-slate-600">|</span>
+      <span>TLAUNCHER &amp; TL LEGACY OPTIMIZATION HUB</span>
+    </div>
+    <div class="font-mono text-xs text-[#55ffff]">
+      ZERO EXIT CODE 1 GUARANTEE
+    </div>
+  </aside>
+
+  <!-- STICKY HEADER -->
+  <header class="sticky top-0 z-50 mc-panel border-t-0 border-l-0 border-r-0 border-b-2">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <a href="./index.html" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 mc-slot p-1 shrink-0 flex items-center justify-center">
+          <img src="./logo.svg" alt="SculkDock Logo" class="w-full h-full object-contain">
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-bold text-sm sm:text-base mc-panel-text truncate">SculkDock</span>
+          <span class="hidden sm:inline bg-[#193b14] border border-[#3d7a31] text-[#55ff55] font-mono text-xs px-2 py-0.5">TLauncher Edition</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="guideThemeBtn" type="button" onclick="toggleGuideTheme()" class="mc-btn px-2.5 py-1.5 text-[11px] flex items-center gap-1.5" aria-label="Toggle Minecraft GUI style">
+          <span id="guideThemeSwatch" class="w-2.5 h-2.5 bg-[#2a2e38] border border-black inline-block"></span>
+          <span class="hidden sm:inline" id="guideThemeLabel">Dark GUI</span>
+        </button>
+
+        <a href="./modpacks.html" class="hidden md:inline-block mc-btn text-xs px-3 py-1.5">
+          Modpacks Advisor
+        </a>
+        <a href="./fps-booster-minecraft.html" class="hidden md:inline-block mc-btn text-xs px-3 py-1.5">
+          FPS Booster Guide
+        </a>
+        <a href="./download.html" class="mc-btn-green text-xs px-3 sm:px-4 py-1.5 flex items-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="none"><rect x="7" y="2" width="2" height="7" fill="currentColor"/><rect x="4" y="6" width="2" height="2" fill="currentColor"/><rect x="10" y="6" width="2" height="2" fill="currentColor"/><rect x="6" y="8" width="4" height="2" fill="currentColor"/><rect x="3" y="12" width="10" height="2" fill="currentColor"/></svg>
+          <span class="hidden sm:inline">Download Free</span>
+          <span class="sm:hidden">Get</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 py-10 px-4 sm:px-6 space-y-10 max-w-5xl mx-auto">
+    <!-- HERO SECTION -->
+    <section class="mc-panel p-6 sm:p-10 text-center space-y-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 bg-[#193b14] border border-[#3d7a31] text-[#55ff55] font-mono text-xs uppercase font-bold">
+        <span class="w-2 h-2 bg-[#55ff55]"></span>
+        <span>TLAUNCHER &amp; TL LEGACY VERIFIED ENGINE</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-bold mc-panel-text tracking-tight leading-tight">
+        How to Install Mods in TLauncher<br class="hidden sm:inline">
+        <span class="text-[#55ff55] bg-black/75 px-2 py-0.5 inline-block mt-1">Without Game Crash Exit Code 1</span>
+      </h1>
+
+      <p class="text-base sm:text-lg font-mono mc-panel-muted max-w-3xl mx-auto leading-snug">
+        Stop struggling with manual <code class="font-mono text-[#55ff55] bg-black/75 px-1.5 py-0.5">.jar</code> copying, missing Fabric API libraries, and mysterious launch crashes. SculkDock auto-detects your exact TLauncher or TL Legacy directory and installs mods with all required dependencies in 1 click.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+        <a href="https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.0.0/SculkDock-Setup-1.0.0.exe" download
+           class="w-full sm:w-auto mc-btn-green text-xs sm:text-sm px-6 py-3 flex items-center justify-center gap-2">
+          <span>Download SculkDock for TLauncher (.exe)</span>
+        </a>
+        <a href="#how-it-works" class="w-full sm:w-auto mc-btn px-5 py-3 text-xs flex items-center justify-center gap-2">
+          <span>Read 3-Step Guide &darr;</span>
+        </a>
+      </div>
+
+      <div class="mc-well p-3 font-mono text-xs flex flex-wrap justify-center gap-4">
+        <span class="text-[#55ff55]">[OK] TL Legacy Support</span>
+        <span class="text-[#55ff55]">[OK] Standard TLauncher Support</span>
+        <span class="text-[#55ffff]">[OK] Modrinth v2 Verified</span>
+        <span class="text-[#ffff55]">[OK] 100% Free &amp; Open Source</span>
+      </div>
+    </section>
+
+    <!-- SECTION 1: ROOT CAUSE -->
+    <section class="mc-panel p-6 sm:p-8 space-y-6">
+      <div class="text-center max-w-3xl mx-auto space-y-2">
+        <h2 class="text-xl sm:text-2xl font-bold mc-panel-text">Why TLauncher Always Crashes With Manual Mods</h2>
+        <p class="text-sm font-mono mc-panel-muted">
+          If you have ever dragged a <code class="font-mono text-[#55ff55] bg-black/75 px-1.5">.jar</code> file into your folder and Minecraft refused to launch with "Exit Code 1", here is why:
+        </p>
+      </div>
+
+      <div class="mc-well p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="mc-slot p-4 space-y-2">
+          <h3 class="text-sm font-bold text-[#ff5555]">The Dual Path Trap</h3>
+          <p class="text-sm font-mono text-slate-300 leading-snug">
+            Standard TLauncher uses <code class="text-[#55ffff]">%APPDATA%\.minecraft\mods</code>. But TL Legacy uses <code class="text-[#55ffff]">%APPDATA%\.tlauncher\legacy\Minecraft\game\mods</code>. Putting mods in the wrong folder ignores them completely.
+          </p>
+        </div>
+
+        <div class="mc-slot p-4 space-y-2">
+          <h3 class="text-sm font-bold text-[#ff5555]">Missing Secondary Libraries</h3>
+          <p class="text-sm font-mono text-slate-300 leading-snug">
+            Modern mods rely on secondary APIs. For example, Iris Shaders requires Sodium, Indium, and Cloth Config. If even one library is missing or mismatched, the JVM crashes before reaching the title screen.
+          </p>
+        </div>
+
+        <div class="mc-slot p-4 space-y-2">
+          <h3 class="text-sm font-bold text-[#ff5555]">Loader Cross-Contamination</h3>
+          <p class="text-sm font-mono text-slate-300 leading-snug">
+            TLauncher allows multiple version profiles (Fabric, Forge, NeoForge), yet they can share a single <code class="text-[#55ffff]">mods</code> folder. Loading a Forge JAR under Fabric triggers fatal classloader crashes.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 3-STEP SOLUTION -->
+    <section class="mc-panel p-6 sm:p-8 space-y-6" id="how-it-works">
+      <div class="text-center max-w-3xl mx-auto space-y-2">
+        <span class="font-mono text-xs bg-[#193b14] text-[#55ff55] px-2.5 py-0.5 border border-[#3d7a31] inline-block">The Easy Solution</span>
+        <h2 class="text-xl sm:text-3xl font-bold mc-panel-text">How SculkDock Solves TLauncher Modding in 3 Steps</h2>
+        <p class="text-sm font-mono mc-panel-muted">Zero manual folder digging. Zero missing libraries. 100% automated.</p>
+      </div>
+
+      <div class="mc-well p-4 space-y-4">
+        <div class="mc-slot p-5 flex flex-col md:flex-row items-start md:items-center gap-5">
+          <div class="w-12 h-12 bg-[#193b14] border-2 border-[#3d7a31] text-[#55ff55] flex items-center justify-center text-lg font-bold font-mono shrink-0">01</div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold text-white">Launch SculkDock</h3>
+              <span class="bg-black/60 text-[#55ff55] border border-slate-700 font-mono text-xs px-2 py-0.5">AUTO-DISCOVERY</span>
+            </div>
+            <p class="text-sm font-mono text-slate-300 leading-snug">
+              Open SculkDock. The background scanner automatically detects whether you have TL Legacy or standard TLauncher installed, finds your active profile versions, and hooks into the correct game directory.
+            </p>
+          </div>
+        </div>
+
+        <div class="mc-slot p-5 flex flex-col md:flex-row items-start md:items-center gap-5">
+          <div class="w-12 h-12 bg-black/60 border-2 border-[#295472] text-[#55ffff] flex items-center justify-center text-lg font-bold font-mono shrink-0">02</div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold text-white">Select Mods or Choose a 1-Click Pack</h3>
+              <span class="bg-black/60 text-[#55ffff] border border-slate-700 font-mono text-xs px-2 py-0.5">MODRINTH V2 API</span>
+            </div>
+            <p class="text-sm font-mono text-slate-300 leading-snug">
+              Search through verified mods from the Modrinth ecosystem, or click "FPS Booster Pack" to install Sodium, Lithium, FerriteCore, and Entity Culling together.
+            </p>
+          </div>
+        </div>
+
+        <div class="mc-slot p-5 flex flex-col md:flex-row items-start md:items-center gap-5">
+          <div class="w-12 h-12 bg-[#193b14] border-2 border-[#3d7a31] text-[#55ff55] flex items-center justify-center text-lg font-bold font-mono shrink-0">03</div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold text-white">Click Install &amp; Launch Your Game</h3>
+              <span class="bg-black/60 text-[#55ff55] border border-slate-700 font-mono text-xs px-2 py-0.5">ZERO CRASHES</span>
+            </div>
+            <p class="text-sm font-mono text-slate-300 leading-snug">
+              SculkDock fetches required libraries (like Fabric API) in the exact matching build, verifies SHA-512 checksums, and stages them atomically. Open TLauncher and hit Enter Game cleanly.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: COMPARISON TABLE -->
+    <section class="mc-panel p-6 sm:p-8 space-y-6">
+      <div class="text-center">
+        <h2 class="text-xl sm:text-2xl font-bold mc-panel-text">Comparison: Manual TLauncher Modding vs SculkDock</h2>
+      </div>
+
+      <div class="mc-well p-3 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b-2 border-black text-slate-300 font-mono text-xs">
+              <th class="py-3.5 px-4">Feature</th>
+              <th class="py-3.5 px-4 text-[#ff5555] font-bold">Manual Drag-and-Drop</th>
+              <th class="py-3.5 px-4 text-[#55ff55] font-bold">SculkDock 1-Click Engine</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 text-xs sm:text-sm font-mono">
+            <tr>
+              <td class="py-3.5 px-4 font-bold text-white font-sans">Path Discovery</td>
+              <td class="py-3.5 px-4 text-slate-300">Manual %appdata% hunting</td>
+              <td class="py-3.5 px-4 text-[#55ff55] font-bold">Automatic scanner across launchers</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-bold text-white font-sans">Dependency Resolution</td>
+              <td class="py-3.5 px-4 text-[#ff5555]">None. Crashes with Exit Code 1</td>
+              <td class="py-3.5 px-4 text-[#55ff55] font-bold">Recursive Modrinth v2 API resolver</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-bold text-white font-sans">TL Legacy Support</td>
+              <td class="py-3.5 px-4 text-slate-300">Breaks with nested game folders</td>
+              <td class="py-3.5 px-4 text-[#55ff55] font-bold">Dedicated parser for TL Legacy</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-bold text-white font-sans">Disabling Conflicting Mods</td>
+              <td class="py-3.5 px-4 text-slate-300">Permanent .jar deletion</td>
+              <td class="py-3.5 px-4 text-[#55ff55] font-bold">Non-destructive .jar.disabled toggle</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-bold text-white font-sans">Security &amp; Safety</td>
+              <td class="py-3.5 px-4 text-[#ff5555]">Risk of untrusted repost sites</td>
+              <td class="py-3.5 px-4 text-[#55ff55] font-bold">Verified Modrinth official CDN + SHA-512</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 4: TLAUNCHER FAQ -->
+    <section class="mc-panel p-6 sm:p-8 space-y-6 max-w-4xl mx-auto">
+      <div class="text-center space-y-2">
+        <span class="font-mono text-xs bg-black/75 text-[#55ffff] px-2.5 py-0.5 border border-slate-700 inline-block">Common Questions</span>
+        <h2 class="text-xl sm:text-2xl font-bold mc-panel-text">Frequently Asked TLauncher Questions</h2>
+      </div>
+
+      <div class="mc-well p-3 space-y-2">
+        <details class="mc-slot p-4 cursor-pointer group">
+          <summary class="font-bold text-xs sm:text-sm text-white group-hover:text-[#ffffa0] transition-colors list-none flex justify-between items-center gap-4">
+            <span>Will SculkDock interfere with my TLauncher skins or accounts?</span>
+            <span class="font-mono text-slate-300 text-lg">+</span>
+          </summary>
+          <p class="text-sm font-mono text-slate-300 mt-3 pt-3 border-t border-slate-800 leading-snug">
+            No. SculkDock only manages your <code class="text-[#55ff55]">mods</code> folder and does not touch TLauncher skin libraries, user tokens, or account credentials.
+          </p>
+        </details>
+
+        <details class="mc-slot p-4 cursor-pointer group">
+          <summary class="font-bold text-xs sm:text-sm text-white group-hover:text-[#ffffa0] transition-colors list-none flex justify-between items-center gap-4">
+            <span>Can I use SculkDock if I have TL Legacy installed on drive D: or E:?</span>
+            <span class="font-mono text-slate-300 text-lg">+</span>
+          </summary>
+          <p class="text-sm font-mono text-slate-300 mt-3 pt-3 border-t border-slate-800 leading-snug">
+            Yes. SculkDock scans default AppData and standard roots, and lets you click "Switch Instance" -> "Add Custom Minecraft Folder" to bind any drive path in one click.
+          </p>
+        </details>
+
+        <details class="mc-slot p-4 cursor-pointer group">
+          <summary class="font-bold text-xs sm:text-sm text-white group-hover:text-[#ffffa0] transition-colors list-none flex justify-between items-center gap-4">
+            <span>Why should I switch from OptiFine to Sodium on TLauncher?</span>
+            <span class="font-mono text-slate-300 text-lg">+</span>
+          </summary>
+          <p class="text-sm font-mono text-slate-300 mt-3 pt-3 border-t border-slate-800 leading-snug">
+            OptiFine uses legacy OpenGL code that conflicts with many modern 1.20+ mods. Sodium replaces the rendering engine cleanly, delivering much higher FPS and fewer frame-time spikes alongside Iris Shaders.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD BANNER -->
+    <section class="mc-panel p-6 sm:p-10 text-center space-y-5">
+      <h2 class="text-2xl sm:text-3xl font-bold mc-panel-text">Fix Your TLauncher Mods Today</h2>
+      <p class="text-sm sm:text-base font-mono mc-panel-muted max-w-xl mx-auto">
+        Download SculkDock for free and never experience Exit Code 1 again. Engineered by Saksham.
+      </p>
+      <div class="flex justify-center">
+        <a href="https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.0.0/SculkDock-Setup-1.0.0.exe" download="SculkDock-Setup-1.0.0.exe"
+           class="mc-btn-green text-xs sm:text-sm px-6 py-3 flex items-center gap-2">
+          <span>Download SculkDock Installer (Windows .exe)</span>
+        </a>
+      </div>
+      <div class="text-xs font-mono mc-panel-muted">
+        <span>Author: Saksham</span> · <a href="https://github.com/OneSaksham" class="text-[#55ff55] bg-black/75 px-1.5 py-0.5 hover:underline">GitHub</a> · <a href="https://www.instagram.com/one._saksham._/" class="text-[#55ffff] bg-black/75 px-1.5 py-0.5 hover:underline">Instagram</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 mc-panel border-b-0 border-l-0 border-r-0 border-t-2 py-8 text-xs font-mono text-center">
+    <div class="max-w-7xl mx-auto px-4 space-y-2">
+      <p class="mc-panel-text">SculkDock — High Performance Minecraft Mod Engine by <a href="https://github.com/OneSaksham" class="text-[#55ff55] bg-black/75 px-1.5 py-0.5 hover:underline font-bold">Saksham</a></p>
+      <div class="flex flex-wrap justify-center gap-4 mc-panel-muted">
+        <a href="./index.html" class="hover:text-[#55ff55]">Home</a>
+        <a href="./features.html" class="hover:text-[#55ff55]">Features</a>
+        <a href="./modpacks.html" class="hover:text-[#55ff55]">Modpacks Advisor</a>
+        <a href="./guides.html" class="hover:text-[#55ff55]">Guides Hub</a>
+        <a href="./fps-booster-minecraft.html" class="hover:text-[#55ff55]">FPS Booster Guide</a>
+        <a href="./download.html" class="hover:text-[#55ff55]">Download</a>
+        <a href="https://github.com/OneSaksham" class="hover:text-[#55ff55]">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function initGuideTheme() {
+      try {
+        const saved = (window.localStorage.getItem('sculkdock-mc-theme') || window.localStorage.getItem('modvault-mc-theme')) === 'classic' ? 'classic' : 'dark';
+        document.documentElement.setAttribute('data-mc-theme', saved);
+        syncGuideThemeBtn(saved);
+      } catch {}
+    })();
+
+    function syncGuideThemeBtn(theme) {
+      const label = document.getElementById('guideThemeLabel');
+      const swatch = document.getElementById('guideThemeSwatch');
+      if (label) label.textContent = theme === 'classic' ? 'Classic GUI' : 'Dark GUI';
+      if (swatch) {
+        swatch.className = theme === 'classic'
+          ? 'w-2.5 h-2.5 bg-[#c6c6c6] border border-black inline-block'
+          : 'w-2.5 h-2.5 bg-[#2a2e38] border border-black inline-block';
+      }
+    }
+
+    function toggleGuideTheme() {
+      const current = document.documentElement.getAttribute('data-mc-theme') === 'classic' ? 'classic' : 'dark';
+      const next = current === 'classic' ? 'dark' : 'classic';
+      document.documentElement.setAttribute('data-mc-theme', next);
+      try { window.localStorage.setItem('sculkdock-mc-theme', next); } catch {}
+      syncGuideThemeBtn(next);
+    }
+
+    if (window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost')) {
+      document.querySelectorAll('a[download]').forEach(el => {
+        el.href = 'https://github.com/saksham-kumar1621/sculkdock/releases';
+        el.removeAttribute('download');
+        el.setAttribute('target', '_blank');
+      });
+    }
+  </script>
+  <script src="./assets/sculkdock-site.js"></script>
+</body>
+</html>

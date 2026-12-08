@@ -1,10 +1,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import electron from 'vite-plugin-electron';
-import renderer from 'vite-plugin-electron-renderer';
 import path from 'path';
 
+// Clear ELECTRON_RUN_AS_NODE so that Electron launches as a desktop GUI app,
+// preventing IDE shells from forcing Electron to execute as a headless Node.js process.
+delete process.env.ELECTRON_RUN_AS_NODE;
+
 export default defineConfig({
+  base: './',
   plugins: [
     react(),
     electron([
@@ -15,7 +19,7 @@ export default defineConfig({
             outDir: 'dist-electron',
             minify: false,
             rollupOptions: {
-              external: ['electron', 'crypto', 'fs', 'fs/promises', 'path', 'os', 'https', 'http', 'stream', 'url'],
+              external: ['electron', 'crypto', 'fs', 'fs/promises', 'path', 'os', 'https', 'http', 'stream', 'url', 'child_process', 'util'],
             },
           },
         },
@@ -36,8 +40,18 @@ export default defineConfig({
         },
       },
     ]),
-    renderer(),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'motion-vendor': ['framer-motion'],
+          'icons-vendor': ['lucide-react'],
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -47,4 +61,3 @@ export default defineConfig({
     port: 5173,
   },
 });
-

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SculkDock — YouTube-Style Loading Interactive Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              950: '#0b0f10',
+              900: '#0f1416',
+              850: '#171c1e',
+              800: '#1b2022',
+              750: '#262b2d',
+              700: '#303638',
+            },
+            primary: {
+              DEFAULT: '#00dc82',
+              hover: '#45f99c',
+            }
+          },
+          fontFamily: {
+            sans: ['Geist', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          animation: {
+            'shimmer': 'shimmer 1.8s infinite linear',
+          },
+          keyframes: {
+            shimmer: {
+              '0%': { transform: 'translateX(-100%)' },
+              '100%': { transform: 'translateX(100%)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .shimmer-mask {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-mask::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      transform: translateX(-100%);
+      background-image: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0,
+        rgba(255, 255, 255, 0.04) 20%,
+        rgba(0, 220, 130, 0.08) 50%,
+        rgba(255, 255, 255, 0.04) 80%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      animation: shimmer 1.6s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-obsidian-950 text-slate-200 font-sans min-h-screen select-none antialiased">
+
+  <!-- Top YouTube-Style Glowing Neon Buffer Progress Bar -->
+  <div id="ytProgressBar" class="fixed top-0 left-0 h-[3px] bg-primary z-50 transition-all duration-300 opacity-0 shadow-[0_0_12px_#00dc82,0_0_4px_#45f99c]" style="width: 0%;"></div>
+
+  <!-- Interactive Demo Control Toolbar -->
+  <header class="sticky top-0 z-40 bg-obsidian-900/90 backdrop-blur-md border-b border-obsidian-750 px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-lg bg-primary/20 border border-primary/40 flex items-center justify-center font-bold text-primary text-sm font-mono">
+          MV
+        </div>
+        <div>
+          <h1 class="text-sm font-bold text-white flex items-center gap-2">
+            <span>YouTube-Style Loading Prototype</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30">Interactive Demo</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 font-mono">Preview how the load-more button and shimmer cards behave</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-4 text-xs font-mono">
+        <div class="flex items-center space-x-2 bg-obsidian-850 px-3 py-1.5 rounded-lg border border-obsidian-750">
+          <span class="text-slate-400">Latency:</span>
+          <select id="latencySelect" class="bg-obsidian-900 text-primary border border-obsidian-700 rounded px-2 py-0.5 focus:outline-none text-xs">
+            <option value="600">Fast (600ms)</option>
+            <option value="1200" selected>Normal (1.2s)</option>
+            <option value="2500">Slow 3G (2.5s)</option>
+          </select>
+        </div>
+
+        <label class="flex items-center space-x-2 bg-obsidian-850 px-3 py-1.5 rounded-lg border border-obsidian-750 cursor-pointer">
+          <input type="checkbox" id="autoScrollToggle" checked class="accent-[#00dc82] w-3.5 h-3.5">
+          <span class="text-primary font-semibold">Auto-Scroll (YouTube Mode)</span>
+        </label>
+
+        <button onclick="resetDemo()" class="px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 text-slate-300 hover:text-white border border-obsidian-750 transition">
+          Reset Demo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Grid -->
+  <main class="max-w-7xl mx-auto p-6 space-y-6">
+
+    <!-- Information Banner -->
+    <div class="bg-obsidian-900/60 border border-obsidian-800 rounded-xl p-4 flex items-start space-x-3.5">
+      <div class="w-2 h-2 rounded-full bg-primary mt-1.5 animate-ping"></div>
+      <div class="text-xs space-y-1">
+        <h2 class="font-bold text-white">How YouTube-Style Progressive Loading Works:</h2>
+        <p class="text-slate-400 leading-relaxed">
+          1. <strong>Deliberate User Trigger</strong>: The user clicks the high-tech <em>"Load More Mods"</em> action button below.<br>
+          2. <strong>Instant Visual Feedback</strong>: A neon green YouTube progress line streaks across the top of the window, and the button transitions into a live loading indicator.<br>
+          3. <strong>Shimmer Placeholders</strong>: Instead of a blank space or static spinner, 4 animated skeleton cards appear immediately in the exact 4-column bento geometry.<br>
+          4. <strong>Seamless Content Swap</strong>: When Modrinth data arrives, skeleton cards smoothly cross-fade into rich mod cards with zero layout jumping.
+        </p>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+      <div class="flex items-center space-x-2">
+        <span class="text-white font-bold">DISCOVER MODS</span>
+        <span class="text-obsidian-700">|</span>
+        <span id="modsCounter" class="text-primary">Showing 4 of 12 Mods</span>
+      </div>
+      <span class="text-slate-500">Modrinth v2 API Simulated Stream</span>
+    </div>
+
+    <!-- 4-Column Responsive Grid -->
+    <div id="modsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+      <!-- Mod 1: Iris Shaders -->
+      <div class="bg-obsidian-850 rounded-xl overflow-hidden border border-obsidian-800 shadow-md flex flex-col justify-between">
+        <div>
+          <div class="relative w-full h-32 bg-obsidian-900 overflow-hidden">
+            <img src="https://cdn.modrinth.com/data/YL57xq9U/images/f47cea26f135d74c2d69df0a1806751818d705d3_350.webp" alt="Iris Shaders" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian-850 via-obsidian-850/40 to-transparent"></div>
+            <div class="absolute bottom-2 left-2.5 z-10 w-8 h-8 rounded-lg bg-obsidian-950/90 border border-obsidian-750 p-0.5 shadow-lg flex items-center justify-center overflow-hidden">
+              <img src="https://cdn.modrinth.com/data/YL57xq9U/icon.png" class="w-full h-full object-contain">
+            </div>
+            <div class="absolute top-2 left-2 z-10">
+              <span class="px-2 py-0.5 rounded text-[10px] bg-obsidian-950/85 backdrop-blur-md text-primary font-mono font-semibold border border-obsidian-750">SHADERS</span>
+            </div>
+            <div class="absolute top-2 right-2 z-10 px-1.5 py-0.5 rounded text-[10px] bg-obsidian-950/85 backdrop-blur-md text-amber-300 border border-obsidian-750 font-mono">5.0</div>
+          </div>
+          <div class="p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-white truncate">Iris Shaders</h3>
+              <span class="text-[10px] font-mono text-slate-400">v1.7.0</span>
+            </div>
+            <p class="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">A modern shaders mod for Minecraft intended to be compatible with existing OptiFine shader packs.</p>
+          </div>
+        </div>
+        <div class="p-3.5 pt-0">
+          <button class="w-full py-1.5 px-3 rounded-lg bg-primary hover:bg-primary-hover text-obsidian-950 font-bold text-xs shadow-sm transition">Install</button>
+        </div>
+      </div>
+
+      <!-- Mod 2: Sodium -->
+      <div class="bg-obsidian-850 rounded-xl overflow-hidden border border-obsidian-800 shadow-md flex flex-col justify-between">
+        <div>
+          <div class="relative w-full h-32 bg-obsidian-900 overflow-hidden">
+            <img src="https://cdn.modrinth.com/data/AANobbMI/images/d84313e6f57dc9e7896961dbd2dfc2689d482758_350.webp" alt="Sodium" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian-850 via-obsidian-850/40 to-transparent"></div>
+            <div class="absolute bottom-2 left-2.5 z-10 w-8 h-8 rounded-lg bg-obsidian-950/90 border border-obsidian-750 p-0.5 shadow-lg flex items-center justify-center overflow-hidden">
+              <img src="https://cdn.modrinth.com/data/AANobbMI/icon.png" class="w-full h-full object-contain">
+            </div>
+            <div class="absolute top-2 left-2 z-10">
+              <span class="px-2 py-0.5 rounded text-[10px] bg-obsidian-950/85 backdrop-blur-md text-primary font-mono font-semibold border border-obsidian-750">OPTIMIZATION</span>
+            </div>
+            <div class="absolute top-2 right-2 z-10 px-1.5 py-0.5 rounded text-[10px] bg-obsidian-950/85 backdrop-blur-md text-amber-300 border border-obsidian-750 font-mono">5.0</div>
+          </div>
+          <div class="p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-white truncate">Sodium</h3>
+              <span class="text-[10px] font-mono text-slate-400">v0.5.8</span>
+            </div>
+            <p class="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">A modern rendering engine for Minecraft which greatly improves frame rates and reduces micro-stutter.</p>
+          </div>
+        </div>
+        <div class="p-3.5 pt-0">
+          <button class="w-full py-1.5 px-3 rounded-lg bg-primary hover:bg-primary-hover text-obsidian-950 font-bold text-xs shadow-sm transition">Install</button>
+        </div>
+      </div>
+
+      <!-- Mod 3: Lithium (Generative Card) -->
+      <div class="bg-obsidian-850 rounded-xl overflow-hidden border border-obsidian-800 shadow-md flex flex-col justify-between">
+        <div>
+          <div class="relative w-full h-32 bg-obsidian-900 overflow-hidden flex items-center justify-center" style="background: radial-gradient(circle at 50% 40%, rgba(188, 180, 156, 0.25) 0%, #0d1214 85%);">
+            <div class="absolute inset-0 bg-[radial-gradient(#262b2d_1px,transparent_1px)] [background-size:16px_16px] opacity-40"></div>
+            <div class="relative z-10 w-12 h-12 rounded-2xl bg-obsidian-950/90 border border-purple-500/30 p-1.5 shadow-xl flex items-center justify-center">
+              <img src="https://cdn.modrinth.com/data/gvQqBUqZ/bcc8686c13af0143adf4285d741256af824f70b7_96.webp" class="w-full h-full object-contain">
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian-850 via-transparent to-transparent"></div>
+            <div class="absolute top-2 left-2 z-10">
+              <span class="px-2 py-0.5 rounded text-[10px] bg-obsidian-950/85 backdrop-blur-md text-primary font-mono font-semibold border border-obsidian-750">OPTIMIZATION</span>
+            </div>
+            <div class="absolute top-2 right-2 z-10 px-1.5 py-0.5 rounded text-[10px] bg-obsidian-950/85 backdrop-blur-md text-amber-300 border border-obsidian-750 font-mono">5.0</div>
+          </div>
+          <div class="p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-white truncate">Lithium</h3>
+              <span class="text-[10px] font-mono text-slate-400">v0.12.1</span>
+            </div>
+            <p class="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">No-compromises game logic optimization mod, improving physics, mob AI, and chunk ticks.</p>
+          </div>
+        </div>
+        <div class="p-3.5 pt-0">
+          <button class="w-full py-1.5 px-3 rounded-lg bg-primary hover:bg-primary-hover text-obsidian-950 font-bold text-xs shadow-sm transition">Install</button>
+        </div>
+      </div>
+
+      <!-- Mod 4: Fabric API -->
+      <div class="bg-obsidian-850 rounded-xl overflow-hidden border border-obsidian-800 shadow-md flex flex-col justify-between">
+        <div>
+          <div class="relative w-full h-32 bg-obsidian-900 overflow-hidden flex items-center justify-center" style="background: radial-gradient(circle at 50% 40%, rgba(0, 220, 130, 0.25) 0%, #0d1214 85%);">
+            <div class="absolute inset-0 bg-[radial-gradient(#262b2d_1px,transparent_1px)] [background-size:16px_16px] opacity-40"></div>
+            <div class="relative z-10 w-12 h-12 rounded-2xl bg-obsidian-950/90 border border-primary/30 p-1.5 shadow-xl flex items-center justify-center">
+              <img src="https://cdn.modrinth.com/data/P7dR8mSH/icon.png" class="w-full h-full object-contain">
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian-850 via-transparent to-transparent"></div>
+            <div class="absolute top-2 left-2 z-10">
+              <span class="px-2 py-0.5 rounded text-[10px] bg-obsidian-950/85 backdrop-blur-md text-primary font-mono font-semibold border border-obsidian-750">LIBRARY</span>
+            </div>
+            <div class="absolute top-2 right-2 z-10 px-1.5 py-0.5 rounded text-[10px] bg-obsidian-950/85 backdrop-blur-md text-amber-300 border border-obsidian-750 font-mono">5.0</div>
+          </div>
+          <div class="p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-white truncate">Fabric API</h3>
+              <span class="text-[10px] font-mono text-slate-400">v0.92.0</span>
+            </div>
+            <p class="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">Essential core library interop layer for Minecraft mods utilizing the Fabric toolchain.</p>
+          </div>
+        </div>
+        <div class="p-3.5 pt-0">
+          <button class="w-full py-1.5 px-3 rounded-lg bg-primary hover:bg-primary-hover text-obsidian-950 font-bold text-xs shadow-sm transition">Install</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- YouTube-Style Skeleton Container (Injected here dynamically when loading) -->
+    <div id="skeletonContainer" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+      <!-- 4 Shimmer Bento Cards will be cloned here -->
+    </div>
+
+    <!-- High-Tech Load More Trigger Section -->
+    <div id="loadMoreSection" class="pt-8 pb-12 flex flex-col items-center justify-center space-y-3">
+      <button 
+        id="loadMoreBtn"
+        onclick="triggerYouTubeLoad()"
+        class="group relative inline-flex items-center space-x-2.5 px-8 py-3 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 text-white font-semibold text-xs border border-obsidian-750 hover:border-primary/50 shadow-lg hover:shadow-primary/10 transition-all duration-200 active:scale-95"
+      >
+        <span id="btnIcon" class="w-4 h-4 rounded-full border-2 border-primary/40 border-t-primary inline-block transition-transform group-hover:rotate-180"></span>
+        <span id="btnText">Load More Mods</span>
+        <span id="btnBatch" class="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian-950 text-primary border border-obsidian-700">+4</span>
+      </button>
+
+      <p class="text-[11px] font-mono text-slate-500 flex items-center space-x-2">
+        <span id="triggerStatus">Auto-scroll active: scroll down to trigger next batch automatically</span>
+      </p>
+    </div>
+
+    <!-- Intersection Observer Sentinel for Auto Infinite Scroll -->
+    <div id="scrollSentinel" class="h-12 w-full flex items-center justify-center pointer-events-none opacity-0"></div>
+
+  </main>
+
+  <script>
+    let currentBatch = 1;
+    const maxBatches = 3;
+    let isFetching = false;
+
+    const batches = [
+      // Batch 2
+      [
+        {
+          title: "ImmediatelyFast",
+          version: "v1.2.18",
+          category: "OPTIMIZATION",
+          desc: "Speed up immediate mode rendering in Minecraft GUI, HUD, and font buffers.",
+          icon: "https://cdn.modrinth.com/data/3MP9UR23/icon.png",
+          color: "rgba(6, 182, 212, 0.25)"
+        },
+        {
+          title: "Fabric Language Kotlin",
+          version: "v1.10.19",
+          category: "LIBRARY",
+          desc: "Kotlin language support and standard libraries for modern Fabric mods.",
+          icon: "https://cdn.modrinth.com/data/SKW1BTL3/icon.png",
+          color: "rgba(168, 85, 247, 0.25)"
+        },
+        {
+          title: "Xaero's Minimap",
+          version: "v24.1.1",
+          category: "ADVENTURE",
+          desc: "Displays a fluid, rotating minimap of the surrounding world and cave systems.",
+          icon: "https://cdn.modrinth.com/data/1bokaNcj/354080f65407e49f486fcf9c4580e82c45ae63b8_96.webp",
+          color: "rgba(16, 185, 129, 0.25)"
+        },
+        {
+          title: "FerriteCore",
+          version: "v6.0.1",
+          category: "MEMORY",
+          desc: "Memory usage optimizations reducing Minecraft RAM footprint by up to 30%.",
+          icon: "https://cdn.modrinth.com/data/uXXizFIs/icon.png",
+          color: "rgba(245, 158, 11, 0.25)"
+        }
+      ],
+      // Batch 3
+      [
+        {
+          title: "Entity Culling",
+          version: "v1.6.4",
+          category: "OPTIMIZATION",
+          desc: "Uses async raytracing to skip rendering tiles and entities hidden behind blocks.",
+          icon: "https://cdn.modrinth.com/data/NNAgCjsB/icon.png",
+          color: "rgba(59, 130, 246, 0.25)"
+        },
+        {
+          title: "Cloth Config v13",
+          version: "v13.0.121",
+          category: "CONFIG",
+          desc: "Advanced config screen generator utilized across the Fabric ecosystem.",
+          icon: "https://cdn.modrinth.com/data/9s6osm5g/icon.png",
+          color: "rgba(236, 72, 153, 0.25)"
+        },
+        {
+          title: "Indium",
+          version: "v1.0.30",
+          category: "RENDERING",
+          desc: "Sodium addon providing support for the Fabric Rendering API (FREX).",
+          icon: "https://cdn.modrinth.com/data/Orvt0mRa/icon.png",
+          color: "rgba(16, 185, 129, 0.25)"
+        },
+        {
+          title: "Mod Menu",
+          version: "v9.0.0",
+          category: "UTILITY",
+          desc: "Adds a comprehensive mod list and in-game configuration menu to Minecraft.",
+          icon: "https://cdn.modrinth.com/data/mOgUt4GM/icon.png",
+          color: "rgba(244, 63, 94, 0.25)"
+        }
+      ]
+    ];
+
+    function createSkeletonCard() {
+      return `
+        <div class="bg-obsidian-850 rounded-xl overflow-hidden border border-obsidian-800 shadow-md flex flex-col justify-between shimmer-mask">
+          <div>
+            <!-- Shimmer 16:9 Banner -->
+            <div class="relative w-full h-32 bg-obsidian-800/80 overflow-hidden">
+              <div class="absolute bottom-2 left-2.5 w-8 h-8 rounded-lg bg-obsidian-750"></div>
+              <div class="absolute top-2 left-2 w-16 h-4 rounded bg-obsidian-750"></div>
+              <div class="absolute top-2 right-2 w-8 h-4 rounded bg-obsidian-750"></div>
+            </div>
+            <!-- Shimmer Text Body -->
+            <div class="p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="w-28 h-4 rounded bg-obsidian-750"></div>
+                <div class="w-10 h-3 rounded bg-obsidian-800"></div>
+              </div>
+              <div class="space-y-1.5 pt-1">
+                <div class="w-full h-2.5 rounded bg-obsidian-800"></div>
+                <div class="w-4/5 h-2.5 rounded bg-obsidian-800"></div>
+              </div>
+            </div>
+          </div>
+          <!-- Shimmer Button Footer -->
+          <div class="p-3.5 pt-0">
+            <div class="w-full h-7 rounded-lg bg-obsidian-800"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function triggerYouTubeLoad() {
+      if (isFetching || currentBatch >= maxBatches) return;
+      isFetching = true;
+
+      const btn = document.getElementById('loadMoreBtn');
+      const btnText = document.getElementById('btnText');
+      const btnIcon = document.getElementById('btnIcon');
+      const btnBatch = document.getElementById('btnBatch');
+      const progressBar = document.getElementById('ytProgressBar');
+      const skeletonContainer = document.getElementById('skeletonContainer');
+      const latency = parseInt(document.getElementById('latencySelect').value) || 1200;
+
+      // Step 1: Lock Button & Switch to Live Loading State
+      btn.disabled = true;
+      btn.classList.add('opacity-80', 'cursor-not-allowed', 'border-primary/40');
+      btnText.textContent = "Streaming from Modrinth...";
+      btnIcon.className = "w-4 h-4 rounded-full border-2 border-primary/20 border-t-primary inline-block animate-spin";
+      btnBatch.style.display = "none";
+
+      // Step 2: Trigger YouTube Neon Progress Bar across top
+      progressBar.style.opacity = '1';
+      progressBar.style.width = '25%';
+      setTimeout(() => { progressBar.style.width = '70%'; }, latency * 0.35);
+
+      // Step 3: Reveal 4 YouTube Shimmer Skeleton Bento Cards
+      skeletonContainer.innerHTML = Array(4).fill(createSkeletonCard()).join('');
+      skeletonContainer.classList.remove('hidden');
+
+      // Step 4: Simulate network response completion
+      setTimeout(() => {
+        // Shoot progress bar to 100% and fade out
+        progressBar.style.width = '100%';
+        setTimeout(() => {
+          progressBar.style.opacity = '0';
+          progressBar.style.width = '0%';
+        }, 300);
+
+        // Append new real cards
+        const newMods = batches[currentBatch - 1];
+        const grid = document.getElementById('modsGrid');
+
+        newMods.forEach(mod => {
+          const cardHtml = `
+            <div class="bg-obsidian-850 rounded-xl overflow-hidden border border-obsidian-800 shadow-md flex flex-col justify-between animate-in fade-in duration-300">
+              <div>
+                <div class="relative w-full h-32 bg-obsidian-900 overflow-hidden flex items-center justify-center" style="background: radial-gradient(circle at 50% 40%, ${mod.color} 0%, #0d1214 85%);">
+                  <div class="absolute inset-0 bg-[radial-gradient(#262b2d_1px,transparent_1px)] [background-size:16px_16px] opacity-40"></div>
+                  <div class="relative z-10 w-12 h-12 rounded-2xl bg-obsidian-950/90 border border-primary/30 p-1.5 shadow-xl flex items-center justify-center">
+                    <img src="${mod.icon}" class="w-full h-full object-contain">
+                  </div>
+                  <div class="absolute inset-0 bg-gradient-to-t from-obsidian-850 via-transparent to-transparent"></div>
+                  <div class="absolute top-2 left-2 z-10">
+                    <span class="px-2 py-0.5 rounded text-[10px] bg-obsidian-950/85 backdrop-blur-md text-primary font-mono font-semibold border border-obsidian-750">${mod.category}</span>
+                  </div>
+                  <div class="absolute top-2 right-2 z-10 px-1.5 py-0.5 rounded text-[10px] bg-obsidian-950/85 backdrop-blur-md text-amber-300 border border-obsidian-750 font-mono">5.0</div>
+                </div>
+                <div class="p-3.5 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold text-white truncate">${mod.title}</h3>
+                    <span class="text-[10px] font-mono text-slate-400">${mod.version}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">${mod.desc}</p>
+                </div>
+              </div>
+              <div class="p-3.5 pt-0">
+                <button class="w-full py-1.5 px-3 rounded-lg bg-primary hover:bg-primary-hover text-obsidian-950 font-bold text-xs shadow-sm transition">Install</button>
+              </div>
+            </div>
+          `;
+          grid.insertAdjacentHTML('beforeend', cardHtml);
+        });
+
+        // Hide skeletons
+        skeletonContainer.classList.add('hidden');
+        skeletonContainer.innerHTML = '';
+
+        currentBatch++;
+        isFetching = false;
+        const totalShowing = 4 * currentBatch;
+        document.getElementById('modsCounter').textContent = `Showing ${totalShowing} of 12 Mods`;
+
+        // Reset button
+        btn.disabled = false;
+        btn.classList.remove('opacity-80', 'cursor-not-allowed', 'border-primary/40');
+        btnIcon.className = "w-4 h-4 rounded-full border-2 border-primary/40 border-t-primary inline-block transition-transform group-hover:rotate-180";
+        btnBatch.style.display = "inline-block";
+
+        if (currentBatch >= maxBatches) {
+          btnText.textContent = "All Mods Loaded";
+          btn.disabled = true;
+          btnBatch.textContent = "MAX";
+          document.getElementById('triggerStatus').textContent = "End of catalog reached (12 of 12 mods loaded)";
+        } else {
+          btnText.textContent = "Load More Mods";
+        }
+
+      }, latency);
+    }
+
+    // YouTube Auto-Scroll Observer
+    const sentinel = document.getElementById('scrollSentinel');
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries[0];
+      const isAuto = document.getElementById('autoScrollToggle')?.checked;
+      if (entry.isIntersecting && isAuto && !isFetching && currentBatch < maxBatches) {
+        triggerYouTubeLoad();
+      }
+    }, {
+      rootMargin: '250px',
+    });
+
+    if (sentinel) {
+      observer.observe(sentinel);
+    }
+
+    document.getElementById('autoScrollToggle')?.addEventListener('change', (e) => {
+      const status = document.getElementById('triggerStatus');
+      if (e.target.checked) {
+        status.textContent = 'Auto-scroll active: scroll down to trigger next batch automatically';
+      } else {
+        status.textContent = 'Manual mode: click button to stream next batch';
+      }
+    });
+
+    function resetDemo() {
+      location.reload();
+    }
+  </script>
+</body>
+</html>
+

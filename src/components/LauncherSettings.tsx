@@ -1,164 +1,569 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { Copy, Activity } from 'lucide-react';
 import {
-  Settings,
-  HardDrive,
-  DownloadCloud,
-  Shield,
-  FolderOpen,
-  CheckCircle2,
-} from 'lucide-react';
-import { AppSettings, MinecraftInstance } from '../types';
+  McRedstoneIcon,
+  McFolderIcon,
+  McCheckIcon,
+  McAnvilIcon,
+  McChestIcon,
+  McSwordIcon,
+} from './McIcons';
+import { AppSettings, InstalledMod, MinecraftInstance, ModLoader } from '../types';
+import { formatBytes } from '../utils/format';
+import { RuntimeSetupPanel } from './RuntimeSetupPanel';
 
 interface LauncherSettingsProps {
   settings: AppSettings;
   activeInstance: MinecraftInstance | null;
-  instances?: MinecraftInstance[];
+  installedMods?: InstalledMod[];
   onSaveSettings: (settings: Partial<AppSettings>) => void;
   onOpenFolder: (path: string) => void;
   onOpenInstanceModal: () => void;
+  mcTheme?: 'dark' | 'classic';
+  onToggleMcTheme?: () => void;
+  activeLoader?: ModLoader;
+  activeVersion?: string;
+  onRequestInstallLoader?: (
+    loader: Exclude<ModLoader, 'all'>,
+    gameVersion: string,
+    loaderVersion?: string
+  ) => void;
+  onRequestInstallJava?: (major: 8 | 17 | 21) => void;
+  onRequestBindJava?: (javaExePath: string) => void;
+  isRuntimeBusy?: boolean;
+  runtimeRefreshTrigger?: number;
 }
+
+type SettingsTabId = 'general' | 'jvm' | 'network' | 'storage' | 'privacy';
 
 export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
   settings,
   activeInstance,
+  installedMods = [],
   onSaveSettings,
   onOpenFolder,
   onOpenInstanceModal,
+  mcTheme = 'dark',
+  onToggleMcTheme,
+  activeLoader = 'fabric',
+  activeVersion = '1.20.1',
+  onRequestInstallLoader,
+  onRequestInstallJava,
+  onRequestBindJava,
+  isRuntimeBusy = false,
+  runtimeRefreshTrigger = 0,
 }) => {
-  return (
-    <div className="p-6 space-y-6 max-w-4xl mx-auto select-none">
-      <div className="space-y-1">
-        <div className="flex items-center gap-2">
-          <Settings className="w-5 h-5 text-[#10b981]" />
-          <h2 className="text-xl font-bold text-[#f8fafc]">Launcher & Application Settings</h2>
-        </div>
-        <p className="text-sm text-[#94a3b8]">
-          Manage directory targets, instance overrides, download concurrency, and network integration.
-        </p>
-      </div>
+  const [activeSubTab, setActiveSubTab] = useState<SettingsTabId>('general');
+  const [ramAllocation, setRamAllocation] = useState<number>(settings.ramAllocationMB || 8192);
+  const [autoResolve, setAutoResolve] = useState<boolean>(settings.autoResolveDependencies ?? true);
+  const [keepOpen, setKeepOpen] = useState<boolean>(settings.keepLauncherOpen ?? true);
+  const [checkUpdates, setCheckUpdates] = useState<boolean>(settings.checkUpdatesOnLaunch ?? true);
+  const [maxDownloads, setMaxDownloads] = useState<number>(settings.maxConcurrentDownloads || 3);
+  const [maxSnapshots, setMaxSnapshots] = useState<number>(settings.maxSnapshots || 12);
+  const [savedFeedback, setSavedFeedback] = useState<boolean>(false);
+  const [copiedFlags, setCopiedFlags] = useState<boolean>(false);
+  const [apiPingMs, setApiPingMs] = useState<number | null>(null);
+  const [isPinging, setIsPinging] = useState<boolean>(false);
 
-      <div className="space-y-5">
-        {/* Minecraft Instance Target */}
-        <div className="bg-[#1a222d] border border-[#2a3646] rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <HardDrive className="w-4 h-4 text-[#10b981]" />
-              <h3 className="font-bold text-sm text-[#f8fafc]">Active Minecraft Instance</h3>
-            </div>
+  useEffect(() => {
+    setRamAllocation(settings.ramAllocationMB || 8192);
+    setAutoResolve(settings.autoResolveDependencies ?? true);
+    setKeepOpen(settings.keepLauncherOpen ?? true);
+    setCheckUpdates(settings.checkUpdatesOnLaunch ?? true);
+    setMaxDownloads(settings.maxConcurrentDownloads || 3);
+    setMaxSnapshots(settings.maxSnapshots || 12);
+  }, [settings]);
+
+  const measureModrinthLatency = async () => {
+    setIsPinging(true);
+    const t0 = performance.now();
+    try {
+      const res = await fetch('https://api.modrinth.com/');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setApiPingMs(Math.round(performance.now() - t0));
+    } catch {
+      setApiPingMs(null);
+    } finally {
+      setIsPinging(false);
+    }
+  };
+
+  useEffect(() => {
+    measureModrinthLatency();
+  }, []);
+
+  const handleSave = () => {
+    onSaveSettings({
+      autoResolveDependencies: autoResolve,
+      checkUpdatesOnLaunch: checkUpdates,
+      maxConcurrentDownloads: maxDownloads,
+      ramAllocationMB: ramAllocation,
+      keepLauncherOpen: keepOpen,
+      maxSnapshots,
+    });
+    setSavedFeedback(true);
+    setTimeout(() => setSavedFeedback(false), 2000);
+  };
+
+  const jvmFlags = `-Xmx${ramAllocation}M -Xms2048M`;
+
+  const handleCopyFlags = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(jvmFlags);
+        setCopiedFlags(true);
+        setTimeout(() => setCopiedFlags(false), 1800);
+      }
+    } catch {
+      // Clipboard restricted
+    }
+  };
+
+  const ramGB = (ramAllocation / 1024).toFixed(1);
+  const ramRatio = Math.min(100, Math.round((ramAllocation / 16384) * 100));
+  const totalModBytes = installedMods.reduce((sum, m) => sum + (m.fileSize || 0), 0);
+
+  const subTabs: {
+    id: SettingsTabId;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: string;
+  }[] = [
+    { id: 'general', label: 'General', icon: McRedstoneIcon },
+    { id: 'jvm', label: 'Launcher & JVM', icon: McAnvilIcon, badge: `${ramGB} GB` },
+    { id: 'network', label: 'Downloads', icon: McChestIcon },
+    { id: 'storage', label: 'Storage Paths', icon: McFolderIcon },
+    { id: 'privacy', label: 'Security', icon: McSwordIcon },
+  ];
+
+  const activeTabMeta = subTabs.find((t) => t.id === activeSubTab) || subTabs[0];
+  const showAllOr = (tab: SettingsTabId) => activeSubTab === 'general' || activeSubTab === tab;
+
+  const ramPresets = [
+    { mb: 4096, label: '4 GB' },
+    { mb: 6144, label: '6 GB' },
+    { mb: 8192, label: '8 GB' },
+    { mb: 12288, label: '12 GB' },
+    { mb: 16384, label: '16 GB' },
+  ];
+
+  return (
+    <div className="flex flex-col xl:flex-row gap-6 w-full max-w-6xl mx-auto select-none pb-8">
+      {/* Left Navigation Panel */}
+      <div className="w-full xl:w-64 flex-shrink-0 mc-panel p-4 space-y-5 self-start">
+        <div className="space-y-1">
+          <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] text-xs font-mono">
+            <McRedstoneIcon className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Options</span>
+          </div>
+          <h2 className="text-xl font-bold mc-panel-text tracking-[-0.02em]">Settings</h2>
+          <p className="text-xs font-mono mc-panel-muted leading-snug">
+            Runtime flags, JVM allocation, and target directories.
+          </p>
+        </div>
+
+        <nav aria-label="Settings sections" className="space-y-1.5">
+          {subTabs.map((tab) => {
+            const Icon = tab.icon;
+            const isSelected = activeSubTab === tab.id;
+            return (
+              <button
+                type="button"
+                key={tab.id}
+                onClick={() => setActiveSubTab(tab.id)}
+                className={`w-full flex items-center justify-between px-3 py-2 text-xs ${
+                  isSelected ? 'mc-btn-green' : 'mc-btn'
+                }`}
+              >
+                <div className="flex items-center space-x-2.5">
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{tab.label}</span>
+                </div>
+                {tab.badge && (
+                  <span className="text-[11px] font-mono tabular-nums text-[#ffffa0]">
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Compact Diagnostics Slot */}
+        <div className="pt-3 border-t-2 border-black/35 space-y-2">
+          <div className="flex items-center justify-between text-xs font-mono">
+            <span className="mc-panel-text font-bold">Engine Health</span>
             <button
-              onClick={onOpenInstanceModal}
-              className="px-3 py-1.5 rounded-lg bg-[#242a33] hover:bg-[#2f353e] text-[#f8fafc] text-xs font-semibold border border-[#2a3646] transition-colors"
+              type="button"
+              onClick={measureModrinthLatency}
+              disabled={isPinging}
+              className="mc-btn px-2 py-0.5 text-[10px] flex items-center gap-1"
             >
-              Browse & Switch
+              <Activity className="w-3 h-3" aria-hidden="true" />
+              <span>{isPinging ? '...' : 'Ping'}</span>
             </button>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <label className="text-[11px] font-mono uppercase text-[#64748b] block">
-                Selected Profile
-              </label>
-              <div className="p-3 bg-[#121820] border border-[#2a3646] rounded-xl text-xs font-semibold text-[#f8fafc] truncate">
-                {activeInstance?.name || 'TLauncher (.minecraft)'}
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-mono uppercase text-[#64748b] block">
-                Launcher Engine Type
-              </label>
-              <div className="p-3 bg-[#121820] border border-[#2a3646] rounded-xl text-xs font-mono text-[#06b6d4] uppercase">
-                {activeInstance?.launcherType || 'TLauncher'}
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-[11px] font-mono uppercase text-[#64748b] block">
-              Mods Installation Folder
-            </label>
-            <div className="flex items-center gap-2">
-              <div className="flex-1 p-3 bg-[#121820] border border-[#2a3646] rounded-xl text-xs font-mono text-[#94a3b8] truncate">
-                {activeInstance?.modsPath || '%APPDATA%\\.minecraft\\mods'}
-              </div>
-              <button
-                onClick={() => activeInstance?.modsPath && onOpenFolder(activeInstance.modsPath)}
-                className="p-3 bg-[#242a33] hover:bg-[#2f353e] text-[#f8fafc] border border-[#2a3646] rounded-xl transition-colors"
-                title="Open in Windows Explorer"
-              >
-                <FolderOpen className="w-4 h-4 text-[#10b981]" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Downloads & Concurrency */}
-        <div className="bg-[#1a222d] border border-[#2a3646] rounded-2xl p-5 space-y-4">
-          <div className="flex items-center gap-2">
-            <DownloadCloud className="w-4 h-4 text-[#10b981]" />
-            <h3 className="font-bold text-sm text-[#f8fafc]">Download & Resolution Pipeline</h3>
-          </div>
-
-          <div className="space-y-4">
-            {/* Auto-resolve Dependencies Switch */}
-            <div className="flex items-center justify-between p-3.5 bg-[#121820] border border-[#2a3646] rounded-xl">
-              <div>
-                <p className="text-xs font-bold text-[#f8fafc]">Auto-Resolve Dependencies</p>
-                <p className="text-[11px] text-[#94a3b8]">
-                  Automatically download required APIs (Fabric API, Architectury, Cloth Config) when installing mods.
-                </p>
-              </div>
-              <input
-                type="checkbox"
-                checked={settings.autoResolveDependencies}
-                onChange={(e) => onSaveSettings({ autoResolveDependencies: e.target.checked })}
-                className="w-4 h-4 accent-[#10b981] rounded cursor-pointer"
-              />
-            </div>
-
-            {/* Concurrent Downloads Limit */}
-            <div className="flex items-center justify-between p-3.5 bg-[#121820] border border-[#2a3646] rounded-xl">
-              <div>
-                <p className="text-xs font-bold text-[#f8fafc]">Max Concurrent Downloads</p>
-                <p className="text-[11px] text-[#94a3b8]">
-                  Limits parallel network streams during bundle or multi-dependency downloads.
-                </p>
-              </div>
-              <select
-                value={settings.maxConcurrentDownloads}
-                onChange={(e) => onSaveSettings({ maxConcurrentDownloads: Number(e.target.value) })}
-                className="bg-[#1a222d] border border-[#2a3646] text-[#f8fafc] text-xs font-mono px-3 py-1.5 rounded-lg outline-none cursor-pointer"
-              >
-                <option value={1}>1 stream</option>
-                <option value={2}>2 streams</option>
-                <option value={3}>3 streams (Default)</option>
-                <option value={5}>5 streams (High Speed)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Security & System Status */}
-        <div className="bg-[#1a222d] border border-[#2a3646] rounded-2xl p-5 space-y-4">
-          <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-[#10b981]" />
-            <h3 className="font-bold text-sm text-[#f8fafc]">Integrity & Security</h3>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 bg-[#121820] border border-[#2a3646] rounded-xl text-xs">
-              <span className="text-[#94a3b8]">Modrinth API Connection:</span>
-              <span className="flex items-center gap-1.5 text-[#10b981] font-mono font-bold">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                ONLINE (REST v2)
+          <div className="mc-slot p-2.5 space-y-1.5 text-xs font-mono tabular-nums">
+            <div className="flex justify-between text-slate-300">
+              <span>Mirror</span>
+              <span className="text-[#55ff55]">
+                {apiPingMs !== null ? 'Online' : isPinging ? 'Checking' : 'Offline'}
               </span>
             </div>
-
-            <div className="flex items-center justify-between p-3 bg-[#121820] border border-[#2a3646] rounded-xl text-xs">
-              <span className="text-[#94a3b8]">Hash Checksum Verification:</span>
-              <span className="text-[#f8fafc] font-mono font-bold">SHA-1 / SHA-512 STRICT</span>
+            <div className="flex justify-between text-slate-300">
+              <span>Hash</span>
+              <span className="text-[#55ff55]">SHA-512</span>
+            </div>
+            <div className="flex justify-between text-slate-300">
+              <span>Latency</span>
+              <span className="text-[#ffffa0]">
+                {apiPingMs !== null ? `${apiPingMs}ms` : '—'}
+              </span>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Right Preferences Slab */}
+      <div className="flex-1 min-w-0 mc-panel p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-black/35">
+          <div>
+            <p className="text-xs font-mono text-[#55ff55] bg-black/55 px-2 py-0.5 border border-black inline-block">
+              Options / {activeTabMeta.label}
+            </p>
+            <h3 className="text-lg font-bold mc-panel-text tracking-tight mt-1">
+              {activeTabMeta.label} Settings
+            </h3>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSave}
+            className="mc-btn-green px-4 py-2 text-xs flex items-center gap-1.5"
+          >
+            <McCheckIcon className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{savedFeedback ? 'Settings Saved' : 'Save Settings'}</span>
+          </button>
+        </div>
+
+        <div className="mc-well p-4 sm:p-5 space-y-6">
+          {/* GUI Style Selector */}
+          {activeSubTab === 'general' && onToggleMcTheme && (
+            <section className="mc-slot p-4 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h4 className="text-xs font-bold text-white">Minecraft GUI Palette</h4>
+                <p className="text-xs font-mono text-slate-300 mt-0.5">
+                  Switch between Dark Deepslate UI and Classic Minecraft Stone (#C6C6C6) menus.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onToggleMcTheme}
+                className="mc-btn px-3.5 py-2 text-xs font-mono"
+              >
+                Active: {mcTheme === 'classic' ? 'Classic Stone #C6C6C6' : 'Dark Deepslate'}
+              </button>
+            </section>
+          )}
+
+          {/* SECTION 1: Directories & Storage */}
+          {showAllOr('storage') && (
+            <section className="space-y-3 border-b border-obsidian-800 pb-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="text-sm font-bold text-white">Target Directories</h4>
+                  <p className="text-xs font-mono text-slate-400">
+                    Storage destination for bound Minecraft instances and mod archives.
+                  </p>
+                </div>
+                <span className="text-xs font-mono text-[#55ff55]">Userland Safe</span>
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="active-mods-dir" className="text-xs font-mono text-slate-300 block">
+                  Active Instance Mods Directory
+                </label>
+                <div className="flex items-center gap-2 mc-slot p-1.5">
+                  <McFolderIcon className="w-4 h-4 ml-2 shrink-0" aria-hidden="true" />
+                  <input
+                    id="active-mods-dir"
+                    type="text"
+                    readOnly
+                    value={activeInstance?.modsPath || '%APPDATA%\\.minecraft\\mods'}
+                    className="bg-transparent text-white font-mono text-xs flex-1 focus:outline-none px-1 py-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => onOpenFolder(activeInstance?.modsPath || '')}
+                    className="mc-btn px-3 py-1.5 text-xs font-mono flex items-center gap-1.5"
+                  >
+                    <McFolderIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Open</span>
+                  </button>
+                </div>
+                <div className="flex items-center justify-between text-xs pt-1 font-mono">
+                  <span className="text-slate-300 tabular-nums">
+                    Footprint: <strong className="text-[#ffffa0]">{formatBytes(totalModBytes)}</strong> across {installedMods.length} files
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onOpenInstanceModal}
+                    className="mc-btn px-2.5 py-1 text-xs"
+                  >
+                    Switch Instance
+                  </button>
+                </div>
+              </div>
+
+              <div className="mc-slot p-3.5 flex items-center justify-between gap-4">
+                <div>
+                  <label htmlFor="snapshot-retention-select" className="text-xs font-bold text-white block">
+                    Vault Snapshot Retention Limit
+                  </label>
+                  <p className="text-xs font-mono text-slate-400">
+                    Oldest automatic pre-switch/pre-fix snapshots prune cleanly above this count.
+                  </p>
+                </div>
+                <select
+                  id="snapshot-retention-select"
+                  value={maxSnapshots}
+                  onChange={(e) => setMaxSnapshots(Number(e.target.value))}
+                  className="mc-slot text-white text-xs font-mono px-3 py-1.5"
+                >
+                  {[5, 8, 12, 20, 30].map((n) => (
+                    <option key={n} value={n}>
+                      {n} snapshots
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </section>
+          )}
+
+          {/* SECTION 2: Orchestration & JVM Allocation */}
+          {showAllOr('jvm') && (
+            <section className="space-y-4 border-b border-obsidian-800 pb-5">
+              <div>
+                <h4 className="text-sm font-bold text-white">Orchestration &amp; JVM Heap</h4>
+                <p className="text-xs font-mono text-slate-400">
+                  Dependency automation and target Java memory ceiling preferences.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <div className="mc-slot p-3.5 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-bold text-white">Auto-Resolve Dependencies</p>
+                    <p className="text-xs font-mono text-slate-400">
+                      Automatically stages required APIs (Fabric API, Cloth Config, Indium) alongside mods.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAutoResolve(!autoResolve)}
+                    aria-label="Toggle auto-resolve dependencies"
+                    className={`px-3 py-1 text-xs font-mono shrink-0 ${
+                      autoResolve ? 'mc-btn-green' : 'mc-btn'
+                    }`}
+                  >
+                    {autoResolve ? 'ON' : 'OFF'}
+                  </button>
+                </div>
+
+                <div className="mc-slot p-3.5 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-bold text-white">Keep Client Active in Background</p>
+                    <p className="text-xs font-mono text-slate-400">
+                      Preserves background verification queue after mods are staged.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setKeepOpen(!keepOpen)}
+                    aria-label="Toggle keep client active"
+                    className={`px-3 py-1 text-xs font-mono shrink-0 ${
+                      keepOpen ? 'mc-btn-green' : 'mc-btn'
+                    }`}
+                  >
+                    {keepOpen ? 'ON' : 'OFF'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Visual JVM Memory Allocation XP Widget */}
+              <div className="mc-slot p-4 space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <label htmlFor="jvm-ram-range" className="text-xs font-bold text-white block">
+                      Target JVM Heap (-Xmx)
+                    </label>
+                    <p className="text-xs font-mono text-slate-400">
+                      Recommended for shaders &amp; 60+ Fabric mods: 6 GB - 10 GB
+                    </p>
+                  </div>
+                  <div className="text-right tabular-nums">
+                    <span className="text-lg font-bold text-[#55ff55] font-mono">{ramAllocation} MB</span>
+                    <span className="text-xs text-[#ffffa0] block font-mono">({ramGB} GB)</span>
+                  </div>
+                </div>
+
+                {/* Preset Quick Chips */}
+                <div className="flex flex-wrap gap-1.5">
+                  {ramPresets.map((preset) => (
+                    <button
+                      type="button"
+                      key={preset.mb}
+                      onClick={() => setRamAllocation(preset.mb)}
+                      className={`px-3 py-1 text-xs font-mono ${
+                        ramAllocation === preset.mb ? 'mc-btn-green' : 'mc-btn'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Minecraft XP Bar */}
+                <div className="mc-xp-bar">
+                  <div className="mc-xp-fill" style={{ width: `${ramRatio}%` }} />
+                  <div className="mc-xp-notches" />
+                </div>
+
+                <input
+                  id="jvm-ram-range"
+                  type="range"
+                  min="2048"
+                  max="16384"
+                  step="512"
+                  value={ramAllocation}
+                  onChange={(e) => setRamAllocation(Number(e.target.value))}
+                  className="w-full h-2 appearance-none cursor-pointer bg-black border border-obsidian-750 accent-[#55ff55]"
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 font-mono pt-2 border-t border-obsidian-800">
+                  <span>Exportable JVM Flags:</span>
+                  <div className="flex items-center gap-2">
+                    <code className="text-[#55ff55]">{jvmFlags}</code>
+                    <button
+                      type="button"
+                      onClick={handleCopyFlags}
+                      aria-label="Copy JVM arguments"
+                      className="mc-btn inline-flex items-center space-x-1 px-2.5 py-1 text-xs"
+                    >
+                      {copiedFlags ? (
+                        <>
+                          <McCheckIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3 h-3" aria-hidden="true" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {onRequestInstallJava && onRequestBindJava && (
+                <RuntimeSetupPanel
+                  activeInstance={activeInstance}
+                  activeLoader={activeLoader}
+                  activeVersion={activeVersion}
+                  mode="java-only"
+                  onRequestInstallLoader={onRequestInstallLoader}
+                  onRequestInstallJava={onRequestInstallJava}
+                  onRequestBindJava={onRequestBindJava}
+                  isBusy={isRuntimeBusy}
+                  refreshTrigger={runtimeRefreshTrigger}
+                />
+              )}
+            </section>
+          )}
+
+          {/* SECTION 3: Network & Concurrent Streams */}
+          {showAllOr('network') && (
+            <section className="space-y-4 border-b border-obsidian-800 pb-5">
+              <div>
+                <h4 className="text-sm font-bold text-white">Network &amp; Concurrent Streams</h4>
+                <p className="text-xs font-mono text-slate-400">
+                  Configure simultaneous Modrinth CDN transfers and launch update checks.
+                </p>
+              </div>
+
+              <div className="mc-slot p-3.5 flex items-center justify-between gap-4">
+                <div>
+                  <label htmlFor="concurrent-dl-select" className="text-xs font-bold text-white block">
+                    Max Concurrent Downloads
+                  </label>
+                  <p className="text-xs font-mono text-slate-400">
+                    Controls parallel streams when installing multi-mod preset bundles.
+                  </p>
+                </div>
+                <select
+                  id="concurrent-dl-select"
+                  value={maxDownloads}
+                  onChange={(e) => setMaxDownloads(Number(e.target.value))}
+                  className="mc-slot text-white text-xs font-mono px-3 py-1.5"
+                >
+                  {[1, 2, 3, 4, 6].map((n) => (
+                    <option key={n} value={n}>
+                      {n} streams
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="mc-slot p-3.5 flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs font-bold text-white">Check Mod Updates on Launch</p>
+                  <p className="text-xs font-mono text-slate-400">
+                    Queries Modrinth version_files by local hash on startup.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCheckUpdates(!checkUpdates)}
+                  aria-label="Toggle update checks on launch"
+                  className={`px-3 py-1 text-xs font-mono shrink-0 ${
+                    checkUpdates ? 'mc-btn-green' : 'mc-btn'
+                  }`}
+                >
+                  {checkUpdates ? 'ON' : 'OFF'}
+                </button>
+              </div>
+            </section>
+          )}
+
+          {/* SECTION 4: Privacy & Cryptographic Enforcement */}
+          {showAllOr('privacy') && (
+            <section className="space-y-4">
+              <div>
+                <h4 className="text-sm font-bold text-white">
+                  Sandbox &amp; Cryptographic Enforcement
+                </h4>
+                <p className="text-xs font-mono text-slate-400">
+                  Security boundaries enforced across every Electron IPC and download call.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div className="mc-slot p-4 space-y-1.5">
+                  <p className="font-bold text-[#55ff55]">SHA-512 Verification</p>
+                  <p className="text-xs font-mono text-slate-300 leading-snug">
+                    Downloaded archives are verified atomically before entering your mods folder.
+                  </p>
+                </div>
+                <div className="mc-slot p-4 space-y-1.5">
+                  <p className="font-bold text-[#ffffa0]">Zero Telemetry</p>
+                  <p className="text-xs font-mono text-slate-300 leading-snug">
+                    Outbound connections are restricted to official Modrinth API/CDN endpoints.
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </div>

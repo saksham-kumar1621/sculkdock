@@ -1,10 +1,11 @@
 @echo off
-title ModVault - Windows Setup Builder
+title SculkDock - Windows Setup Builder
 echo =======================================================
-echo     MODVAULT: Minecraft Mod Installer & Manager
+echo     SCULKDOCK: Minecraft Mod Installer & Manager
 echo           Packaging Windows Setup.exe
 echo =======================================================
 echo.
+set ELECTRON_RUN_AS_NODE=
 
 echo [1/2] Compiling TypeScript and Vite Production Bundles...
 call npm run build
@@ -26,7 +27,7 @@ if %ERRORLEVEL% neq 0 (
 echo.
 echo =======================================================
 echo   BUILD COMPLETED SUCCESSFULLY!
-echo   Installer location: .\release\ModVault Setup 1.0.0.exe
+echo   Installer location: .\release\SculkDock Setup 1.0.0.exe
 echo =======================================================
 echo.
 pause

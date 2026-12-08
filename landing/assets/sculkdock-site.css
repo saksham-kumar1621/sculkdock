@@ -1,0 +1,322 @@
+/* SculkDock Multi-Page Website Shared Theme & GPU Animation System */
+:root,
+[data-mc-theme="dark"] {
+  --mc-panel-bg: #20242c;
+  --mc-panel-hi: #3a404f;
+  --mc-panel-lo: #12151b;
+  --mc-panel-border: #000000;
+  --mc-panel-text: #f3f4f6;
+  --mc-panel-muted: #9ca3af;
+  --mc-well-bg: #12141a;
+  --mc-slot-bg: #181a21;
+  --mc-slot-hi: #313644;
+  --mc-slot-lo: #0b0d11;
+  --mc-btn-bg: #2f3542;
+  --mc-btn-hover: #3e4657;
+  --mc-btn-hi: #4b5466;
+  --mc-btn-lo: #161920;
+  --mc-btn-text: #f8fafc;
+}
+
+[data-mc-theme="classic"] {
+  --mc-panel-bg: #c6c6c6;
+  --mc-panel-hi: #ffffff;
+  --mc-panel-lo: #555555;
+  --mc-panel-border: #000000;
+  --mc-panel-text: #1e1e1e;
+  --mc-panel-muted: #404040;
+  --mc-well-bg: rgba(20, 22, 26, 0.94);
+  --mc-slot-bg: #1a1d23;
+  --mc-slot-hi: #373c46;
+  --mc-slot-lo: #090b0f;
+  --mc-btn-bg: #787878;
+  --mc-btn-hover: #898989;
+  --mc-btn-hi: #aeaeae;
+  --mc-btn-lo: #444444;
+  --mc-btn-text: #ffffff;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #0b0e14;
+  color: #f3f4f6;
+  font-family: 'Silkscreen', monospace;
+  overflow-x: clip;
+}
+
+/* Top Scroll XP Bar */
+.sd-scroll-xp-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.sd-scroll-xp-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #34d399 0%, #55ff55 55%, #55ffff 100%);
+  box-shadow: 0 0 10px rgba(85, 255, 85, 0.65);
+  transition: width 60ms linear;
+}
+
+/* Minecraft Blurred Panorama Title Wallpaper */
+.mc-panorama-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: #0d1118;
+}
+
+.mc-panorama-bg::before {
+  content: '';
+  position: absolute;
+  inset: -4%;
+  background-image: url('./minecraft-lush-caves.jpg');
+  background-size: cover;
+  background-position: center;
+  filter: blur(5px) brightness(0.38) saturate(1.1);
+  animation: mcPanoramaPan 65s ease-in-out infinite alternate;
+}
+
+.mc-panorama-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 25%, rgba(12, 16, 24, 0.16) 0%, rgba(9, 11, 16, 0.78) 100%);
+}
+
+@keyframes mcPanoramaPan {
+  from { transform: scale(1.06) translate3d(-1.5%, -0.5%, 0); }
+  to   { transform: scale(1.1) translate3d(1.5%, 0.5%, 0); }
+}
+
+/* Ambient Sculk Spores Canvas */
+#sculkSporesCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* Core Tactile Minecraft Bevels */
+.mc-panel {
+  background: var(--mc-panel-bg);
+  border: 2px solid var(--mc-panel-border);
+  box-shadow:
+    inset 2px 2px 0 var(--mc-panel-hi),
+    inset -2px -2px 0 var(--mc-panel-lo),
+    0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.mc-well {
+  background: var(--mc-well-bg);
+  border: 2px solid #000000;
+  box-shadow:
+    inset 2px 2px 0 rgba(0, 0, 0, 0.85),
+    inset -2px -2px 0 rgba(255, 255, 255, 0.12);
+}
+
+.mc-slot {
+  background: var(--mc-slot-bg);
+  border: 2px solid var(--mc-slot-lo);
+  box-shadow:
+    inset 2px 2px 0 var(--mc-slot-lo),
+    inset -2px -2px 0 var(--mc-slot-hi);
+}
+
+.mc-panel-text { color: var(--mc-panel-text); }
+.mc-panel-muted { color: var(--mc-panel-muted); }
+
+.mc-btn {
+  background: var(--mc-btn-bg);
+  color: var(--mc-btn-text);
+  border: 2px solid #000000;
+  box-shadow:
+    inset 2px 2px 0 var(--mc-btn-hi),
+    inset -2px -2px 0 var(--mc-btn-lo);
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.65);
+  transition: background-color 120ms ease, color 120ms ease, transform 90ms ease;
+}
+.mc-btn:hover {
+  background: var(--mc-btn-hover);
+  color: #ffffa0;
+}
+.mc-btn:active {
+  transform: translateY(2px);
+  box-shadow: inset 2px 2px 0 var(--mc-btn-lo), inset -1px -1px 0 var(--mc-btn-hi);
+}
+
+.mc-btn-green {
+  background: #3c8527;
+  color: #ffffff;
+  border: 2px solid #000000;
+  box-shadow:
+    inset 2px 2px 0 #63b549,
+    inset -2px -2px 0 #235714;
+  text-shadow: 1px 1px 0 #14360c;
+  transition: background-color 120ms ease, color 120ms ease, transform 90ms ease, box-shadow 160ms ease;
+}
+.mc-btn-green:hover {
+  background: #489e30;
+  color: #ffffa0;
+  box-shadow:
+    inset 2px 2px 0 #7ae25d,
+    inset -2px -2px 0 #235714,
+    0 0 18px rgba(85, 255, 85, 0.28);
+}
+.mc-btn-green:active {
+  transform: translateY(2px);
+  box-shadow: inset 2px 2px 0 #235714, inset -1px -1px 0 #63b549;
+}
+
+.mc-xp-bar {
+  position: relative;
+  height: 12px;
+  background: #0a0c10;
+  border: 2px solid #000000;
+  overflow: hidden;
+}
+.mc-xp-fill {
+  height: 100%;
+  background: linear-gradient(to bottom, #80ff20 0%, #55d410 55%, #2f9600 100%);
+  transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mc-xp-notches {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(10% - 1px),
+    rgba(0, 0, 0, 0.72) calc(10% - 1px),
+    rgba(0, 0, 0, 0.72) 10%
+  );
+}
+
+/* Interactive Cursor Spotlight Card */
+.mc-spotlight {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mc-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(85, 255, 85, 0.14),
+    rgba(85, 255, 255, 0.05) 45%,
+    transparent 70%
+  );
+  transition: opacity 220ms ease;
+}
+.mc-spotlight:hover::before {
+  opacity: 1;
+}
+.mc-spotlight:hover {
+  transform: translateY(-3px);
+}
+
+/* Animated Nav Link Indicator */
+.sd-nav-link {
+  position: relative;
+  padding: 6px 10px;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+.sd-nav-link.is-active {
+  color: #55ff55 !important;
+  background: rgba(25, 59, 20, 0.85);
+  border: 1px solid #3d7a31;
+}
+
+/* Scroll Reveal Keyframes */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-reveal="scale"] {
+  transform: scale(0.96) translateY(14px);
+}
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* Gentle Float & Pulse Animations */
+@keyframes sdFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+.sd-float {
+  animation: sdFloat 4.2s ease-in-out infinite;
+}
+
+@keyframes sdPulseDot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(85, 255, 85, 0.7); }
+  50% { opacity: 0.85; box-shadow: 0 0 0 6px rgba(85, 255, 85, 0); }
+}
+.sd-pulse-dot {
+  animation: sdPulseDot 2.2s infinite;
+}
+
+.landing-beam-flow {
+  animation: landingBeamDash 1.4s linear infinite;
+}
+@keyframes landingBeamDash {
+  to { stroke-dashoffset: -30; }
+}
+
+summary::-webkit-details-marker { display: none; }
+.faq-plus {
+  display: inline-block;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease;
+}
+details[open] .faq-plus {
+  transform: rotate(45deg);
+  color: #55ff55;
+}
+
+/* Page Entrance Animation */
+@keyframes sdPageEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+main {
+  animation: sdPageEnter 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-panorama-bg::before,
+  .sd-float,
+  .sd-pulse-dot,
+  .landing-beam-flow,
+  main {
+    animation: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  #sculkSporesCanvas {
+    display: none !important;
+  }
+}

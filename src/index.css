@@ -2,29 +2,354 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ease-out-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Dark Deepslate Lobby Theme (Default) */
+  --mc-surface-panel: rgba(31, 34, 43, 0.94);
+  --mc-surface-panel-solid: #1f222b;
+  --mc-surface-card: #262a35;
+  --mc-surface-well: rgba(14, 16, 21, 0.9);
+  --mc-slot-bg: #171920;
+  --mc-bevel-light: #434859;
+  --mc-bevel-dark: #101217;
+  --mc-slot-shadow: #090b0e;
+  --mc-slot-light: #353947;
+  --mc-border-outer: #08090c;
+  --mc-ink: #f8fafc;
+  --mc-ink-muted: #9aa5b5;
+  --mc-ink-shadow: 1px 1px 0px #090b0f;
+
+  /* Lobby Stone Button (Idle) */
+  --mc-btn-bg: #4c5060;
+  --mc-btn-hover: #5e6375;
+  --mc-btn-light: #787e94;
+  --mc-btn-dark: #2a2d36;
+  --mc-btn-ink: #ffffff;
+}
+
+[data-mc-theme="classic"] {
+  /* Classic #C6C6C6 Stone Inventory Theme */
+  --mc-surface-panel: rgba(198, 198, 198, 0.96);
+  --mc-surface-panel-solid: #c6c6c6;
+  --mc-surface-card: #b3b3b3;
+  --mc-surface-well: rgba(20, 22, 26, 0.92);
+  --mc-slot-bg: #3f424b;
+  --mc-bevel-light: #ffffff;
+  --mc-bevel-dark: #555555;
+  --mc-slot-shadow: #373737;
+  --mc-slot-light: #ffffff;
+  --mc-border-outer: #000000;
+  --mc-ink: #242424;
+  --mc-ink-muted: #454545;
+  --mc-ink-shadow: none;
+
+  /* Classic Mojang Grey Stone Button */
+  --mc-btn-bg: #757575;
+  --mc-btn-hover: #898989;
+  --mc-btn-light: #ababab;
+  --mc-btn-dark: #454545;
+  --mc-btn-ink: #ffffff;
+}
+
 @layer base {
+  html {
+    overscroll-behavior: none;
+    background-color: #090b0e;
+  }
+
   body {
-    @apply bg-[#0b0f14] text-[#f8fafc] font-sans overflow-hidden select-none antialiased;
+    @apply font-sans overflow-hidden select-none antialiased;
+    color: #f8fafc;
+    background-color: #090b0e;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  ::selection {
+    background-color: #3c8527;
+    color: #ffffff;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #ffffa0;
+    outline-offset: 2px;
   }
 }
 
-/* Custom Sleek Dark Scrollbar */
+/* Minecraft Biome Panorama Backdrop */
+.mc-panorama-bg {
+  background-image: url('/panorama-bg.jpg');
+  background-size: 120% 120%;
+  background-position: 0% 50%;
+  filter: blur(5px) brightness(0.62);
+  transform: scale(1.06);
+  animation: mcPanoramaDrift 48s linear infinite alternate;
+}
+
+[data-mc-theme="classic"] .mc-panorama-bg {
+  filter: blur(5px) brightness(0.75);
+}
+
+@keyframes mcPanoramaDrift {
+  0% {
+    background-position: 0% 45%;
+  }
+
+  100% {
+    background-position: 100% 55%;
+  }
+}
+
+/* Authentic 3D Minecraft Panel Slab */
+.mc-panel {
+  background-color: var(--mc-surface-panel);
+  border: 2px solid var(--mc-border-outer);
+  box-shadow:
+    inset 2px 2px 0 var(--mc-bevel-light),
+    inset -2px -2px 0 var(--mc-bevel-dark);
+  color: var(--mc-ink);
+}
+
+/* Sunken Minecraft Inventory Slot */
+.mc-slot {
+  background-color: var(--mc-slot-bg);
+  border: 2px solid var(--mc-border-outer);
+  box-shadow:
+    inset 2px 2px 0 var(--mc-slot-shadow),
+    inset -2px -2px 0 var(--mc-slot-light);
+}
+
+/* Deep Inset List/Catalog Recess (Always High-Contrast Dark Scrim like Java Mods Screen) */
+.mc-well {
+  background-color: var(--mc-surface-well);
+  border: 2px solid var(--mc-border-outer);
+  box-shadow:
+    inset 2px 2px 0 #07080b,
+    inset -2px -2px 0 var(--mc-bevel-light);
+  color: #f8fafc;
+}
+
+.mc-panel-text {
+  color: var(--mc-ink);
+  text-shadow: var(--mc-ink-shadow);
+}
+
+.mc-panel-muted {
+  color: var(--mc-ink-muted);
+}
+
+/* Classic 3D Extruded Minecraft Lobby Push Button */
+.mc-btn {
+  background-color: var(--mc-btn-bg);
+  color: var(--mc-btn-ink);
+  border: 2px solid var(--mc-border-outer);
+  box-shadow:
+    inset 2px 2px 0 var(--mc-btn-light),
+    inset -2px -4px 0 var(--mc-btn-dark);
+  padding-bottom: calc(0.45rem + 2px);
+  text-shadow: 1px 1px 0 #1f1f1f;
+  transition: background-color 110ms ease, transform 75ms ease, box-shadow 75ms ease, color 110ms ease;
+}
+
+.mc-btn:hover:not(:disabled) {
+  background-color: var(--mc-btn-hover);
+  color: #ffffa0;
+}
+
+.mc-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0 var(--mc-btn-dark),
+    inset -2px -2px 0 var(--mc-btn-light);
+}
+
+.mc-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Primary Mojang Green Action Lobby Button */
+.mc-btn-green {
+  background-color: #3c8527;
+  color: #ffffff;
+  border: 2px solid #091306;
+  box-shadow:
+    inset 2px 2px 0 #63b549,
+    inset -2px -4px 0 #214f14;
+  text-shadow: 1px 1px 0 #1b3d12;
+  transition: background-color 110ms ease, transform 75ms ease, box-shadow 75ms ease, color 110ms ease;
+}
+
+.mc-btn-green:hover:not(:disabled) {
+  background-color: #499c31;
+  color: #ffffa0;
+}
+
+.mc-btn-green:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0 #214f14,
+    inset -2px -2px 0 #63b549;
+}
+
+.mc-btn-green:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Crimson Redstone Danger Button */
+.mc-btn-danger {
+  background-color: #9e2a2b;
+  color: #ffffff;
+  border: 2px solid #1a0606;
+  box-shadow:
+    inset 2px 2px 0 #cf5354,
+    inset -2px -4px 0 #5b1415;
+  text-shadow: 1px 1px 0 #3f0c0c;
+  transition: background-color 110ms ease, transform 75ms ease, box-shadow 75ms ease;
+}
+
+.mc-btn-danger:hover:not(:disabled) {
+  background-color: #b53536;
+  color: #ffffa0;
+}
+
+.mc-btn-danger:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0 #5b1415,
+    inset -2px -2px 0 #cf5354;
+}
+
+/* Segmented Minecraft XP Progress Bar */
+.mc-xp-bar {
+  position: relative;
+  height: 10px;
+  background-color: #161b14;
+  border: 2px solid #090b09;
+  overflow: hidden;
+}
+
+.mc-xp-fill {
+  height: 100%;
+  background: linear-gradient(to bottom, #80ff20 0%, #52b82b 55%, #3c8527 100%);
+  transition: width 220ms var(--ease-out-ui), transform 220ms var(--ease-out-ui);
+}
+
+.mc-xp-notches {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(to right,
+      transparent,
+      transparent calc(10% - 1px),
+      rgba(0, 0, 0, 0.55) calc(10% - 1px),
+      rgba(0, 0, 0, 0.55) 10%);
+  pointer-events: none;
+}
+
+/* Tactile Framer Motion helper classes */
+.mc-drag-region {
+  -webkit-app-region: drag;
+}
+.mc-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Keep smooth card hover subtle */
+.mod-card-surface {
+  transition: transform 160ms var(--ease-out-ui), border-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mod-card-surface:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.btn-tactile {
+  transition: transform 90ms var(--ease-out-ui), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* TextShimmer sweep adapted from ibelick/motion-primitives (MIT) */
+.mv-text-shimmer {
+  background: linear-gradient(90deg, #94a3b8 0%, #80ff20 45%, #ffffff 50%, #52b82b 55%, #94a3b8 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mvShimmerSweep 2.4s linear infinite;
+}
+
+@keyframes mvShimmerSweep {
+  0% {
+    background-position: 110% 0;
+  }
+
+  100% {
+    background-position: -110% 0;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+  .mc-panorama-bg,
+  .mv-text-shimmer,
+  .shimmer-mask::after,
+  .animate-yt-progress,
+  .animate-ping,
+  .animate-pulse,
+  .animate-bounce {
+    animation: none !important;
+  }
+
+  .mv-text-shimmer {
+    background: none;
+    color: #52b82b;
+  }
+
+  .mod-card-surface:hover,
+  .btn-tactile:active,
+  .mc-btn:active,
+  .mc-btn-green:active,
+  .mc-btn-danger:active {
+    transform: none !important;
+  }
+}
+
+/* Custom Pixel-Style Dark Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090f16;
+  background: #0d0f13;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #242a33;
-  border-radius: 3px;
+  background: #3a3e4d;
+  border: 1px solid #08090c;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3c4a42;
+  background: #52586c;
 }
 
 .text-truncate-2 {
@@ -34,3 +359,182 @@
   overflow: hidden;
 }
 
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes yt-progress {
+  0% {
+    left: -40%;
+    width: 30%;
+  }
+
+  50% {
+    left: 20%;
+    width: 60%;
+  }
+
+  100% {
+    left: 100%;
+    width: 40%;
+  }
+}
+
+.animate-yt-progress {
+  animation: yt-progress 1.2s infinite ease-in-out;
+}
+
+.shimmer-mask {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-mask::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.04) 20%, rgba(128, 255, 32, 0.1) 50%, rgba(255, 255, 255, 0.04) 80%, rgba(255, 255, 255, 0) 100%);
+  animation: shimmer-sweep 1.6s infinite ease-in-out;
+}
+
+/* Markdown content styling for Mod Details */
+.mod-markdown-body {
+  word-break: break-word;
+}
+
+.mod-markdown-body h1 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid #2b2f3a;
+}
+
+.mod-markdown-body h2 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #80ff20;
+  margin-top: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.mod-markdown-body h3 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.mod-markdown-body p {
+  margin-bottom: 0.75rem;
+  line-height: 1.6;
+  font-family: 'VT323', monospace;
+  font-size: 1.05rem;
+}
+
+.mod-markdown-body p:last-child {
+  margin-bottom: 0;
+}
+
+.mod-markdown-body a {
+  color: #80ff20;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.mod-markdown-body a:hover {
+  color: #ffffa0;
+}
+
+.mod-markdown-body img {
+  max-width: 100%;
+  height: auto;
+  margin: 0.75rem 0;
+  border: 2px solid #08090c;
+  display: block;
+}
+
+.mod-markdown-body ul {
+  list-style-type: square;
+  margin-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.mod-markdown-body ol {
+  list-style-type: decimal;
+  margin-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.mod-markdown-body li {
+  margin-bottom: 0.25rem;
+  line-height: 1.5;
+  font-family: 'VT323', monospace;
+  font-size: 1.05rem;
+}
+
+.mod-markdown-body code {
+  background: #121419;
+  color: #80ff20;
+  padding: 0.125rem 0.375rem;
+  font-family: 'VT323', monospace;
+  font-size: 0.95rem;
+  border: 1px solid #2b2f3a;
+}
+
+.mod-markdown-body pre {
+  background: #0b0d11;
+  border: 2px solid #08090c;
+  padding: 0.75rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.mod-markdown-body pre code {
+  background: transparent;
+  padding: 0;
+  border: none;
+}
+
+.mod-markdown-body blockquote {
+  border-left: 3px solid #52b82b;
+  padding-left: 0.75rem;
+  color: #cbd5e1;
+  margin: 0.75rem 0;
+}
+
+.mod-markdown-body hr {
+  border: 0;
+  border-top: 2px solid #2b2f3a;
+  margin: 1.25rem 0;
+}
+
+.mod-markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.95rem;
+}
+
+.mod-markdown-body th,
+.mod-markdown-body td {
+  border: 2px solid #08090c;
+  padding: 0.5rem;
+  text-align: left;
+}
+
+.mod-markdown-body th {
+  background: #1a1d24;
+  font-weight: 700;
+  color: #fff;
+}

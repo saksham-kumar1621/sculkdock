@@ -1,11 +1,35 @@
-import { app, BrowserWindow, ipcMain, dialog } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell, session, IpcMainInvokeEvent } from 'electron';
 import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { LauncherDetector } from './services/launcherDetector';
+
+const currentDir = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 import { SettingsManager } from './services/settingsManager';
 import { ModrinthClient } from './services/modrinthClient';
 import { ModInstaller } from './services/modInstaller';
 import { ModManager } from './services/modManager';
-import { ModSearchFilter, ModVersion } from '../src/types';
+import { CrashDoctorService } from './services/crashDoctor';
+import { ContentManagerService } from './services/contentManager';
+import { VaultProfileService } from './services/vaultProfiles';
+import { ModpackService } from './services/modpackService';
+import { RuntimeService } from './services/runtimeService';
+import { UpdaterMigratorService } from './services/updaterMigrator';
+import { HardwareProfilerService } from './services/hardwareProfiler';
+import {
+  AppSettings,
+  ModSearchFilter,
+  ModVersion,
+  ModLoader,
+  InstalledMod,
+  ConflictFixAction,
+  VaultSnapshot,
+  MrpackExportOptions,
+  MrpackInstallOptions,
+  LoaderInstallOptions,
+  MigrationExecuteOptions,
+  ModpackPlaystyle,
+} from '../src/types';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -14,33 +38,143 @@ const settingsManager = new SettingsManager();
 const modrinthClient = new ModrinthClient();
 const modInstaller = new ModInstaller(modrinthClient);
 const modManager = new ModManager();
+const crashDoctor = new CrashDoctorService(modrinthClient);
+const contentManager = new ContentManagerService(launcherDetector);
+const vaultProfiles = new VaultProfileService(launcherDetector, crashDoctor, modManager);
+const modpackService = new ModpackService(
+  modrinthClient,
+  modInstaller,
+  modManager,
+  vaultProfiles,
+  launcherDetector
+);
+const runtimeService = new RuntimeService(launcherDetector);
+const updaterMigrator = new UpdaterMigratorService(
+  modrinthClient,
+  modInstaller,
+  modManager,
+  vaultProfiles,
+  runtimeService,
+  launcherDetector
+);
+const hardwareProfiler = new HardwareProfilerService(modrinthClient);
+
+// Authorized directory roots (detected instances, saved custom instances, and explicit file dialog selections)
+const authorizedRoots = new Set<string>();
+
+function registerAuthorizedInstancePaths(rootPath?: string, modsPath?: string) {
+  if (rootPath) authorizedRoots.add(path.resolve(rootPath).toLowerCase());
+  if (modsPath) authorizedRoots.add(path.resolve(modsPath).toLowerCase());
+}
+
+function isPathWithinAuthorizedRoots(targetPath: string): boolean {
+  if (!targetPath || typeof targetPath !== 'string') return false;
+  const resolved = path.resolve(targetPath).toLowerCase();
+  for (const root of authorizedRoots) {
+    if (resolved === root || resolved.startsWith(root + path.sep)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function assertValidSender(event: IpcMainInvokeEvent) {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    throw new Error('Application window is unavailable');
+  }
+  const senderUrl = event.senderFrame?.url || '';
+  if (process.env.VITE_DEV_SERVER_URL) {
+    const devOrigin = new URL(process.env.VITE_DEV_SERVER_URL).origin;
+    if (!senderUrl.startsWith(devOrigin)) {
+      throw new Error('Unauthorized IPC sender origin');
+    }
+  } else if (!senderUrl.startsWith('file://')) {
+    throw new Error('Unauthorized IPC sender frame');
+  }
+}
+
+function isSafeExternalUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
-    minWidth: 1024,
-    minHeight: 640,
-    backgroundColor: '#0b0f14',
-    title: 'ModVault - Minecraft Mod Installer & Manager',
+    minWidth: 420,
+    minHeight: 540,
+    frame: false,
+    backgroundColor: '#070a0e',
+    title: 'SculkDock - Minecraft Mod Installer & Manager',
+    icon: path.join(currentDir, '../public/icon.png'),
     show: false,
     autoHideMenuBar: true,
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
+      preload: path.join(currentDir, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
     },
+  });
+
+  // Strict CSP for packaged builds (allows Modrinth API/CDN + fonts cleanly)
+  if (!process.env.VITE_DEV_SERVER_URL) {
+    session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+      callback({
+        responseHeaders: {
+          ...details.responseHeaders,
+          'Content-Security-Policy': [
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://cdn.modrinth.com https://*.modrinth.com https://raw.githubusercontent.com https://i.imgur.com; connect-src 'self' https://api.modrinth.com https://cdn.modrinth.com; object-src 'none'; base-uri 'self';",
+          ],
+        },
+      });
+    });
+  }
+
+  // Block unexpected popup windows and safely delegate HTTP(S) external URLs
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (isSafeExternalUrl(url)) {
+      shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
+
+  // Guard top-level navigation to prevent navigation away from app bundle
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    const allowedPrefix = process.env.VITE_DEV_SERVER_URL
+      ? new URL(process.env.VITE_DEV_SERVER_URL).origin
+      : 'file://';
+    if (!url.startsWith(allowedPrefix)) {
+      event.preventDefault();
+      if (isSafeExternalUrl(url)) {
+        shell.openExternal(url);
+      }
+    }
   });
 
   mainWindow.once('ready-to-show', () => {
     mainWindow?.show();
   });
 
+  mainWindow.on('maximize', () => {
+    mainWindow?.webContents.send('window:maximized-changed', true);
+  });
+
+  mainWindow.on('unmaximize', () => {
+    mainWindow?.webContents.send('window:maximized-changed', false);
+  });
+
   if (process.env.VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL);
   } else {
-    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+    mainWindow.loadFile(path.join(currentDir, '../dist/index.html'));
   }
 
   mainWindow.on('closed', () => {
@@ -48,7 +182,13 @@ function createWindow() {
   });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  // Pre-seed authorized roots with saved custom instances & detected instances
+  const initialSettings = settingsManager.getSettings();
+  for (const inst of initialSettings.customInstances || []) {
+    registerAuthorizedInstancePaths(inst.rootPath, inst.modsPath);
+  }
+
   setupIpcHandlers();
   createWindow();
 
@@ -67,13 +207,19 @@ app.on('window-all-closed', () => {
 
 function setupIpcHandlers() {
   // Instances
-  ipcMain.handle('instances:getAll', async () => {
+  ipcMain.handle('instances:getAll', async (event) => {
+    assertValidSender(event);
     const settings = settingsManager.getSettings();
-    const detected = launcherDetector.detectAllInstances();
+    const detected = await launcherDetector.detectAllInstances();
     const all = [...detected, ...(settings.customInstances || [])];
 
-    // Ensure at least one is selected
-    if (all.length > 0 && !settings.selectedInstanceId) {
+    for (const inst of all) {
+      registerAuthorizedInstancePaths(inst.rootPath, inst.modsPath);
+    }
+
+    // Ensure a valid active instance is selected (replace old fallback IDs)
+    const exists = all.find((i) => i.id === settings.selectedInstanceId && i.id !== 'fallback-default');
+    if (!exists && all.length > 0) {
       const defaultInst = all.find((i) => i.isDefault) || all[0];
       settingsManager.saveSettings({ selectedInstanceId: defaultInst.id });
     }
@@ -81,11 +227,17 @@ function setupIpcHandlers() {
     return all;
   });
 
-  ipcMain.handle('instances:scan', async () => {
-    return launcherDetector.detectAllInstances();
+  ipcMain.handle('instances:scan', async (event) => {
+    assertValidSender(event);
+    const detected = await launcherDetector.detectAllInstances();
+    for (const inst of detected) {
+      registerAuthorizedInstancePaths(inst.rootPath, inst.modsPath);
+    }
+    return detected;
   });
 
-  ipcMain.handle('instances:selectFolder', async () => {
+  ipcMain.handle('instances:selectFolder', async (event) => {
+    assertValidSender(event);
     if (!mainWindow) return null;
     const result = await dialog.showOpenDialog(mainWindow, {
       title: 'Select Minecraft Directory or Instance Folder',
@@ -96,71 +248,150 @@ function setupIpcHandlers() {
       return null;
     }
 
-    return result.filePaths[0];
+    const chosen = result.filePaths[0];
+    registerAuthorizedInstancePaths(chosen, path.join(chosen, 'mods'));
+    return chosen;
   });
 
-  ipcMain.handle('instances:analyzeFolder', async (_event, folderPath: string) => {
-    return launcherDetector.analyzeMinecraftDir(folderPath, path.basename(folderPath), 'custom');
+  ipcMain.handle('instances:analyzeFolder', async (event, folderPath: string) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(folderPath)) {
+      throw new Error('Access denied: folder was not authorized via instance scan or file dialog.');
+    }
+    const inst = launcherDetector.analyzeMinecraftDir(folderPath, path.basename(folderPath), 'custom');
+    if (inst) {
+      registerAuthorizedInstancePaths(inst.rootPath, inst.modsPath);
+    }
+    return inst;
   });
 
   // Settings
-  ipcMain.handle('settings:get', async () => {
+  ipcMain.handle('settings:get', async (event) => {
+    assertValidSender(event);
     return settingsManager.getSettings();
   });
 
-  ipcMain.handle('settings:save', async (_event, newSettings) => {
-    return settingsManager.saveSettings(newSettings);
+  ipcMain.handle('settings:save', async (event, newSettings: Partial<AppSettings>) => {
+    assertValidSender(event);
+    if (!newSettings || typeof newSettings !== 'object') {
+      throw new Error('Invalid settings payload');
+    }
+    const sanitized: Partial<AppSettings> = {};
+    if (typeof newSettings.selectedInstanceId === 'string' || newSettings.selectedInstanceId === null) {
+      sanitized.selectedInstanceId = newSettings.selectedInstanceId;
+    }
+    if (Array.isArray(newSettings.customInstances)) {
+      sanitized.customInstances = newSettings.customInstances;
+      for (const inst of newSettings.customInstances) {
+        registerAuthorizedInstancePaths(inst.rootPath, inst.modsPath);
+      }
+    }
+    if (typeof newSettings.maxConcurrentDownloads === 'number') {
+      sanitized.maxConcurrentDownloads = Math.min(8, Math.max(1, Math.round(newSettings.maxConcurrentDownloads)));
+    }
+    if (typeof newSettings.autoResolveDependencies === 'boolean') {
+      sanitized.autoResolveDependencies = newSettings.autoResolveDependencies;
+    }
+    if (typeof newSettings.checkUpdatesOnLaunch === 'boolean') {
+      sanitized.checkUpdatesOnLaunch = newSettings.checkUpdatesOnLaunch;
+    }
+    if (typeof newSettings.activeGameVersion === 'string') {
+      sanitized.activeGameVersion = newSettings.activeGameVersion;
+    }
+    if (typeof newSettings.activeLoader === 'string') {
+      sanitized.activeLoader = newSettings.activeLoader;
+    }
+    if (typeof newSettings.firstLaunchDone === 'boolean') {
+      sanitized.firstLaunchDone = newSettings.firstLaunchDone;
+    }
+    if (typeof newSettings.ramAllocationMB === 'number') {
+      sanitized.ramAllocationMB = Math.min(32768, Math.max(1024, Math.round(newSettings.ramAllocationMB)));
+    }
+    if (typeof newSettings.keepLauncherOpen === 'boolean') {
+      sanitized.keepLauncherOpen = newSettings.keepLauncherOpen;
+    }
+    if (typeof newSettings.maxSnapshots === 'number') {
+      sanitized.maxSnapshots = Math.min(50, Math.max(2, Math.round(newSettings.maxSnapshots)));
+    }
+    return settingsManager.saveSettings(sanitized);
   });
 
   // Modrinth API
-  ipcMain.handle('modrinth:search', async (_event, filter: ModSearchFilter) => {
+  ipcMain.handle('modrinth:search', async (event, filter: ModSearchFilter) => {
+    assertValidSender(event);
     return modrinthClient.searchMods(filter);
   });
 
-  ipcMain.handle('modrinth:getProject', async (_event, slugOrId: string) => {
+  ipcMain.handle('modrinth:getProject', async (event, slugOrId: string) => {
+    assertValidSender(event);
     return modrinthClient.getProject(slugOrId);
   });
 
   ipcMain.handle(
     'modrinth:getVersions',
-    async (_event, projectId: string, loaders?: string[], gameVersions?: string[]) => {
+    async (event, projectId: string, loaders?: string[], gameVersions?: string[]) => {
+      assertValidSender(event);
       return modrinthClient.getProjectVersions(projectId, loaders, gameVersions);
     }
   );
 
-  ipcMain.handle('modrinth:getVersion', async (_event, versionId: string) => {
+  ipcMain.handle('modrinth:getVersion', async (event, versionId: string) => {
+    assertValidSender(event);
     return modrinthClient.getVersion(versionId);
   });
 
   ipcMain.handle(
     'modrinth:resolveDependencies',
-    async (_event, version: ModVersion, loader: string, gameVersion: string) => {
+    async (event, version: ModVersion, loader: string, gameVersion: string) => {
+      assertValidSender(event);
       return modrinthClient.resolveDependencies(version, loader, gameVersion);
     }
   );
 
-  // Installed Mods Management
-  ipcMain.handle('mods:getInstalled', async (_event, modsDir: string) => {
+  // Installed Mods Management (Strict Instance Root Containment)
+  ipcMain.handle('mods:getInstalled', async (event, modsDir: string) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(modsDir)) {
+      throw new Error('Access denied: target mods directory is outside detected instance roots.');
+    }
     return modManager.getInstalledMods(modsDir);
   });
 
-  ipcMain.handle('mods:toggle', async (_event, filePath: string) => {
+  ipcMain.handle('mods:toggle', async (event, filePath: string) => {
+    assertValidSender(event);
+    if (
+      !isPathWithinAuthorizedRoots(filePath) ||
+      (!filePath.endsWith('.jar') && !filePath.endsWith('.jar.disabled'))
+    ) {
+      throw new Error('Access denied: invalid or unauthorized mod archive path.');
+    }
     return modManager.toggleMod(filePath);
   });
 
-  ipcMain.handle('mods:uninstall', async (_event, filePath: string) => {
+  ipcMain.handle('mods:uninstall', async (event, filePath: string) => {
+    assertValidSender(event);
+    if (
+      !isPathWithinAuthorizedRoots(filePath) ||
+      (!filePath.endsWith('.jar') && !filePath.endsWith('.jar.disabled'))
+    ) {
+      throw new Error('Access denied: invalid or unauthorized mod archive path.');
+    }
     return modManager.uninstallMod(filePath);
   });
 
-  ipcMain.handle('mods:openFolder', async (_event, modsDir: string) => {
-    modManager.openModsFolder(modsDir);
+  ipcMain.handle('mods:openFolder', async (event, modsDir: string) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(modsDir)) {
+      throw new Error('Access denied: target directory is outside authorized instance roots.');
+    }
+    return modManager.openModsFolder(modsDir);
   });
 
   // Installation Engine
   ipcMain.handle(
     'installer:installMod',
     async (
-      _event,
+      event,
       version: ModVersion,
       modId: string,
       modName: string,
@@ -169,6 +400,10 @@ function setupIpcHandlers() {
       targetGameVersion: string,
       autoDependencies: boolean
     ) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(targetModsDir)) {
+        throw new Error('Access denied: target installation path is outside authorized instance roots.');
+      }
       return modInstaller.installModWithDependencies(
         version,
         modId,
@@ -182,8 +417,595 @@ function setupIpcHandlers() {
     }
   );
 
-  ipcMain.handle('installer:cancelDownload', async (_event, downloadId: string) => {
+  ipcMain.handle('installer:cancelDownload', async (event, downloadId: string) => {
+    assertValidSender(event);
     modInstaller.cancelDownload(downloadId);
   });
-}
 
+  // System & External Links (Protocol-Restricted)
+  ipcMain.handle('system:openExternal', async (event, url: string) => {
+    assertValidSender(event);
+    if (!isSafeExternalUrl(url)) {
+      throw new Error('Blocked unsafe external URI scheme.');
+    }
+    return shell.openExternal(url);
+  });
+
+  ipcMain.handle('system:openLandingPage', async (event) => {
+    assertValidSender(event);
+    const localLanding = path.resolve(currentDir, '../landing/index.html');
+    if (fs.existsSync(localLanding)) {
+      return shell.openPath(localLanding);
+    }
+    return shell.openExternal('https://modvault-inky-nu.vercel.app/');
+  });
+
+  // =========================================================================
+  // PRIORITY 1: Crash Doctor & Pre-Install Compatibility IPC
+  // =========================================================================
+  ipcMain.handle(
+    'doctor:scanHealth',
+    async (
+      event,
+      rootPath: string,
+      loader: ModLoader,
+      gameVersion: string,
+      installedMods?: InstalledMod[]
+    ) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return crashDoctor.runHealthScan(rootPath, loader, gameVersion, installedMods);
+    }
+  );
+
+  ipcMain.handle(
+    'doctor:checkCompatibility',
+    async (
+      event,
+      version: ModVersion,
+      modId: string,
+      modTitle: string,
+      targetModsDir: string,
+      loader: ModLoader,
+      gameVersion: string
+    ) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(targetModsDir)) {
+        throw new Error('Access denied: target mods dir outside authorized boundaries.');
+      }
+      return crashDoctor.checkModCompatibility(
+        version,
+        modId,
+        modTitle,
+        targetModsDir,
+        loader,
+        gameVersion
+      );
+    }
+  );
+
+  ipcMain.handle(
+    'doctor:applyFix',
+    async (
+      event,
+      rootPath: string,
+      action: ConflictFixAction,
+      loader: ModLoader,
+      gameVersion: string
+    ) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      if (await launcherDetector.isGameRunningForRoot(rootPath)) {
+        throw new Error('Close Minecraft before applying automated Crash Doctor repairs.');
+      }
+
+      const maxSnapshots = settingsManager.getSettings().maxSnapshots || 12;
+      const snap = await vaultProfiles.createSnapshot(
+        rootPath,
+        `Before fix: ${action.label}`,
+        'pre-fix',
+        maxSnapshots
+      );
+
+      if (action.kind === 'disable_file' && action.targetFilePath) {
+        if (!isPathWithinAuthorizedRoots(action.targetFilePath)) {
+          throw new Error('Access denied: target file outside authorized boundaries.');
+        }
+        if (fs.existsSync(action.targetFilePath)) {
+          await modManager.toggleMod(action.targetFilePath);
+        }
+      } else if (action.kind === 'delete_file' && action.targetFilePath) {
+        if (!isPathWithinAuthorizedRoots(action.targetFilePath)) {
+          throw new Error('Access denied: target file outside authorized boundaries.');
+        }
+        if (fs.existsSync(action.targetFilePath)) {
+          await modManager.uninstallMod(action.targetFilePath);
+        }
+      } else if (action.kind === 'install_mod' && action.suggestedVersion) {
+        const modsDir = path.join(rootPath, 'mods');
+        await modInstaller.installModWithDependencies(
+          action.suggestedVersion,
+          action.projectId || action.suggestedVersion.project_id,
+          action.projectName || action.suggestedVersion.name,
+          modsDir,
+          loader,
+          gameVersion,
+          true,
+          mainWindow
+        );
+      } else if (action.kind === 'install_java') {
+        const targetJava = action.javaMajor || runtimeService.getRecommendedJavaMajor(gameVersion);
+        await runtimeService.installPortableJava(rootPath, targetJava, true);
+      } else if (action.kind === 'install_loader' && action.loaderTarget) {
+        await runtimeService.installModLoader({
+          rootPath,
+          loader: action.loaderTarget,
+          gameVersion: action.gameVersion || gameVersion,
+        });
+      }
+
+      return { applied: true, snapshotId: snap.id };
+    }
+  );
+
+  // =========================================================================
+  // PRIORITY 2: Vault Profiles & Snapshots IPC
+  // =========================================================================
+  ipcMain.handle(
+    'profiles:getState',
+    async (event, rootPath: string, loader?: ModLoader, gameVersion?: string) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return vaultProfiles.getState(rootPath, loader, gameVersion);
+    }
+  );
+
+  ipcMain.handle(
+    'profiles:create',
+    async (
+      event,
+      rootPath: string,
+      name: string,
+      loader: ModLoader,
+      gameVersion: string,
+      cloneActiveMods: boolean
+    ) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return vaultProfiles.createProfile(rootPath, name, loader, gameVersion, cloneActiveMods);
+    }
+  );
+
+  ipcMain.handle(
+    'profiles:switch',
+    async (event, rootPath: string, profileId: string, maxSnapshots?: number) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return vaultProfiles.switchProfile(rootPath, profileId, maxSnapshots || 12);
+    }
+  );
+
+  ipcMain.handle('profiles:delete', async (event, rootPath: string, profileId: string) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(rootPath)) {
+      throw new Error('Access denied: instance root outside authorized boundaries.');
+    }
+    return vaultProfiles.deleteProfile(rootPath, profileId);
+  });
+
+  ipcMain.handle(
+    'profiles:createSnapshot',
+    async (
+      event,
+      rootPath: string,
+      label: string,
+      reason?: VaultSnapshot['reason'],
+      maxSnapshots?: number
+    ) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return vaultProfiles.createSnapshot(rootPath, label, reason || 'manual', maxSnapshots || 12);
+    }
+  );
+
+  ipcMain.handle('profiles:restoreSnapshot', async (event, rootPath: string, snapshotId: string) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(rootPath)) {
+      throw new Error('Access denied: instance root outside authorized boundaries.');
+    }
+    return vaultProfiles.restoreSnapshot(rootPath, snapshotId);
+  });
+
+  ipcMain.handle('profiles:deleteSnapshot', async (event, rootPath: string, snapshotId: string) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(rootPath)) {
+      throw new Error('Access denied: instance root outside authorized boundaries.');
+    }
+    return vaultProfiles.deleteSnapshot(rootPath, snapshotId);
+  });
+
+  ipcMain.handle('profiles:pruneSnapshots', async (event, rootPath: string, keepCount?: number) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(rootPath)) {
+      throw new Error('Access denied: instance root outside authorized boundaries.');
+    }
+    return vaultProfiles.pruneSnapshots(rootPath, keepCount || 5);
+  });
+
+  // =========================================================================
+  // PRIORITY 3: Shaders & Resource Packs IPC
+  // =========================================================================
+  ipcMain.handle('content:getShaderStatus', async (event, rootPath: string) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(rootPath)) {
+      throw new Error('Access denied: instance root outside authorized boundaries.');
+    }
+    return contentManager.getShaderStatus(rootPath);
+  });
+
+  ipcMain.handle(
+    'content:getInstalledPacks',
+    async (event, rootPath: string, contentType: 'shader' | 'resourcepack') => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return contentManager.getInstalledPacks(rootPath, contentType);
+    }
+  );
+
+  ipcMain.handle(
+    'content:installPack',
+    async (
+      event,
+      version: ModVersion,
+      projectId: string,
+      projectTitle: string,
+      rootPath: string,
+      contentType: 'shader' | 'resourcepack'
+    ) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      const primary = version.files.find((f) => f.primary) || version.files[0];
+      if (!primary) throw new Error('No downloadable archive found for this pack version.');
+      const targetDir = path.join(
+        rootPath,
+        contentType === 'shader' ? 'shaderpacks' : 'resourcepacks'
+      );
+      return modInstaller.installVersionFile(primary, projectId, projectTitle, targetDir, mainWindow);
+    }
+  );
+
+  ipcMain.handle('content:togglePack', async (event, rootPath: string, filePath: string) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(rootPath) || !isPathWithinAuthorizedRoots(filePath)) {
+      throw new Error('Access denied: pack path outside authorized boundaries.');
+    }
+    return contentManager.togglePack(rootPath, filePath);
+  });
+
+  ipcMain.handle(
+    'content:setActiveShader',
+    async (event, rootPath: string, shaderFileName: string | null) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return contentManager.setActiveShader(rootPath, shaderFileName);
+    }
+  );
+
+  ipcMain.handle(
+    'content:reorderResourcePacks',
+    async (event, rootPath: string, orderedFilenames: string[]) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return contentManager.reorderResourcePacks(rootPath, orderedFilenames);
+    }
+  );
+
+  ipcMain.handle('content:deletePack', async (event, rootPath: string, filePath: string) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(rootPath) || !isPathWithinAuthorizedRoots(filePath)) {
+      throw new Error('Access denied: pack path outside authorized boundaries.');
+    }
+    return contentManager.deletePack(rootPath, filePath);
+  });
+
+  // =========================================================================
+  // PRIORITY 4: Shareable Modpacks (.mrpack & MV1 Share Codes) IPC
+  // =========================================================================
+  ipcMain.handle(
+    'modpacks:exportMrpackDialog',
+    async (
+      event,
+      rootPath: string,
+      options: MrpackExportOptions,
+      loader: ModLoader,
+      gameVersion: string
+    ) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath) || !mainWindow) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      const slug = (options.name || 'sculkdock-pack').toLowerCase().replace(/[^a-z0-9-_]+/g, '-');
+      const saveResult = await dialog.showSaveDialog(mainWindow, {
+        title: 'Export SculkDock Modpack (.mrpack)',
+        defaultPath: `${slug}-${options.versionId || '1.0.0'}.mrpack`,
+        filters: [{ name: 'Modrinth Modpack', extensions: ['mrpack'] }],
+      });
+      if (saveResult.canceled || !saveResult.filePath) return null;
+      return modpackService.exportMrpackFile(
+        rootPath,
+        saveResult.filePath,
+        options,
+        loader,
+        gameVersion
+      );
+    }
+  );
+
+  ipcMain.handle(
+    'modpacks:exportShareCode',
+    async (
+      event,
+      rootPath: string,
+      options: MrpackExportOptions,
+      loader: ModLoader,
+      gameVersion: string
+    ) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return modpackService.exportShareCode(rootPath, options, loader, gameVersion);
+    }
+  );
+
+  ipcMain.handle(
+    'modpacks:pickAndInspectMrpack',
+    async (event, rootPath: string, loader: ModLoader, gameVersion: string) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath) || !mainWindow) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      const openResult = await dialog.showOpenDialog(mainWindow, {
+        title: 'Import Modrinth Modpack (.mrpack)',
+        filters: [{ name: 'Modrinth Modpack', extensions: ['mrpack'] }],
+        properties: ['openFile'],
+      });
+      if (openResult.canceled || openResult.filePaths.length === 0) return null;
+      const chosenPath = openResult.filePaths[0];
+      authorizedRoots.add(path.resolve(chosenPath).toLowerCase());
+      const preview = await modpackService.inspectMrpackFile(chosenPath, rootPath, loader, gameVersion);
+      return { ...preview, resolvedFilePath: chosenPath };
+    }
+  );
+
+  ipcMain.handle(
+    'modpacks:inspectMrpackPath',
+    async (event, filePath: string, rootPath: string, loader: ModLoader, gameVersion: string) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return modpackService.inspectMrpackFile(filePath, rootPath, loader, gameVersion);
+    }
+  );
+
+  ipcMain.handle(
+    'modpacks:inspectShareCode',
+    async (event, shareCode: string, rootPath: string, loader: ModLoader, gameVersion: string) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return modpackService.inspectShareCode(shareCode, rootPath, loader, gameVersion);
+    }
+  );
+
+  ipcMain.handle(
+    'modpacks:inspectModrinthVersion',
+    async (event, version: ModVersion, rootPath: string, loader: ModLoader, gameVersion: string) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return modpackService.inspectModrinthModpackVersion(
+        version,
+        rootPath,
+        loader,
+        gameVersion,
+        mainWindow
+      );
+    }
+  );
+
+  // =========================================================================
+  // PRIORITY 5: Mod Loader & Java Runtime Auto-Installer IPC
+  // =========================================================================
+  ipcMain.handle(
+    'runtime:getEnvironmentStatus',
+    async (event, rootPath: string, activeGameVersion: string) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return runtimeService.getEnvironmentStatus(rootPath, activeGameVersion);
+    }
+  );
+
+  ipcMain.handle('runtime:bindJava', async (event, rootPath: string, javaExePath: string) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(rootPath)) {
+      throw new Error('Access denied: instance root outside authorized boundaries.');
+    }
+    return runtimeService.bindJavaToInstance(rootPath, javaExePath);
+  });
+
+  ipcMain.handle(
+    'runtime:installPortableJava',
+    async (event, rootPath: string, majorVersion: 8 | 17 | 21, bindToInstance = true) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return runtimeService.installPortableJava(rootPath, majorVersion, bindToInstance);
+    }
+  );
+
+  ipcMain.handle(
+    'runtime:getLoaderVersions',
+    async (event, loader: Exclude<ModLoader, 'all'>, gameVersion: string) => {
+      assertValidSender(event);
+      return runtimeService.fetchAvailableLoaderVersions(loader, gameVersion);
+    }
+  );
+
+  ipcMain.handle('runtime:installLoader', async (event, options: LoaderInstallOptions) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(options.rootPath)) {
+      throw new Error('Access denied: instance root outside authorized boundaries.');
+    }
+    return runtimeService.installModLoader(options);
+  });
+
+  // =========================================================================
+  // PRIORITY 6: Safe Bulk Mod Updater & MC Version Upgrade Migrator IPC
+  // =========================================================================
+  ipcMain.handle(
+    'updater:plan',
+    async (
+      event,
+      rootPath: string,
+      sourceLoader: ModLoader,
+      sourceVersion: string,
+      targetLoader: Exclude<ModLoader, 'all'>,
+      targetVersion: string,
+      installedMods?: InstalledMod[]
+    ) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return updaterMigrator.buildMigrationPlan(
+        rootPath,
+        sourceLoader,
+        sourceVersion,
+        targetLoader,
+        targetVersion,
+        installedMods
+      );
+    }
+  );
+
+  ipcMain.handle(
+    'updater:execute',
+    async (
+      event,
+      options: MigrationExecuteOptions,
+      sourceLoader: ModLoader,
+      sourceVersion: string
+    ) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(options.rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return updaterMigrator.executeMigrationPlan(options, sourceLoader, sourceVersion, mainWindow);
+    }
+  );
+
+  // =========================================================================
+  // PRIORITY 7: System-Aware Modpack & Hardware Advisor IPC
+  // =========================================================================
+  ipcMain.handle('hardware:getProfile', async (event, forceRefresh = false) => {
+    assertValidSender(event);
+    return hardwareProfiler.getHardwareProfile(Boolean(forceRefresh));
+  });
+
+  ipcMain.handle(
+    'hardware:getModpackRecommendations',
+    async (
+      event,
+      loader: ModLoader,
+      gameVersion: string,
+      playstyle?: ModpackPlaystyle,
+      forceRefreshHardware = false
+    ) => {
+      assertValidSender(event);
+      return hardwareProfiler.getModpackRecommendations(
+        loader,
+        gameVersion,
+        playstyle,
+        Boolean(forceRefreshHardware)
+      );
+    }
+  );
+
+  ipcMain.handle('window:minimize', (event) => {
+    assertValidSender(event);
+    mainWindow?.minimize();
+  });
+
+  ipcMain.handle('window:toggleMaximize', (event) => {
+    assertValidSender(event);
+    if (!mainWindow) return false;
+    if (mainWindow.isMaximized()) {
+      mainWindow.unmaximize();
+    } else {
+      mainWindow.maximize();
+    }
+    return mainWindow.isMaximized();
+  });
+
+  ipcMain.handle('window:close', (event) => {
+    assertValidSender(event);
+    mainWindow?.close();
+  });
+
+  ipcMain.handle('window:isMaximized', (event) => {
+    assertValidSender(event);
+    return mainWindow ? mainWindow.isMaximized() : false;
+  });
+
+  ipcMain.handle(
+    'modpacks:installFromSource',
+    async (
+      event,
+      sourceKeyOrPath: string,
+      rootPath: string,
+      installOptions: MrpackInstallOptions,
+      loader: ModLoader,
+      gameVersion: string
+    ) => {
+      assertValidSender(event);
+      if (!isPathWithinAuthorizedRoots(rootPath)) {
+        throw new Error('Access denied: instance root outside authorized boundaries.');
+      }
+      return modpackService.installPackFromSource(
+        sourceKeyOrPath,
+        rootPath,
+        installOptions,
+        loader,
+        gameVersion,
+        mainWindow
+      );
+    }
+  );
+}

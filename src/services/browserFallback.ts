@@ -1,0 +1,771 @@
+import {
+  MinecraftInstance,
+  AppSettings,
+  ModSearchFilter,
+  ModVersion,
+  InstalledMod,
+  DownloadItem,
+  ModLoader,
+  ModpackPlaystyle,
+} from '../types';
+import {
+  buildCuratedRecommendations,
+  buildHardwareProfile,
+  scoreLiveModpacks,
+} from '../utils/hardwareAdvisor';
+
+export function initializeBrowserFallback() {
+  if (typeof window === 'undefined' || window.api) {
+    return;
+  }
+
+  console.info('SculkDock: Operating in Web Browser Mode. Initializing client fallback bridge.');
+
+  const progressListeners = new Set<(item: DownloadItem) => void>();
+
+  const defaultSettings: AppSettings = {
+    selectedInstanceId: 'legacy-default',
+    customInstances: [],
+    theme: 'dark',
+    maxConcurrentDownloads: 3,
+    autoResolveDependencies: true,
+    checkUpdatesOnLaunch: true,
+    activeGameVersion: '1.20.1',
+    activeLoader: 'fabric',
+    firstLaunchDone: false,
+    ramAllocationMB: 8192,
+    keepLauncherOpen: true,
+  };
+
+  const defaultInstances: MinecraftInstance[] = [
+    {
+      id: 'legacy-default',
+      name: 'Legacy Launcher (TL Legacy)',
+      launcherType: 'legacy',
+      rootPath: 'C:\\Users\\User\\AppData\\Roaming\\.tlauncher\\legacy\\Minecraft\\game',
+      modsPath: 'C:\\Users\\User\\AppData\\Roaming\\.tlauncher\\legacy\\Minecraft\\game\\mods',
+      detectedVersion: '26.3',
+      detectedLoader: 'fabric',
+      availableVersions: [
+        { id: 'fabric-26.3', name: 'Fabric 26.3', gameVersion: '26.3', loader: 'fabric' },
+        { id: 'fabric-1.21.5', name: 'Fabric 1.21.5', gameVersion: '1.21.5', loader: 'fabric' },
+        { id: 'neoforge-1.21.5', name: 'NeoForge 1.21.5', gameVersion: '1.21.5', loader: 'neoforge' },
+        { id: 'fabric-1.20.1', name: 'Fabric 1.20.1', gameVersion: '1.20.1', loader: 'fabric' },
+      ],
+      isDefault: true,
+      modsCount: 9,
+    },
+    {
+      id: 'modrinth-default',
+      name: 'Modrinth App - Main Profile',
+      launcherType: 'modrinth',
+      rootPath: 'C:\\Users\\User\\AppData\\Roaming\\ModrinthApp\\profiles\\Main',
+      modsPath: 'C:\\Users\\User\\AppData\\Roaming\\ModrinthApp\\profiles\\Main\\mods',
+      detectedVersion: '1.21.1',
+      detectedLoader: 'fabric',
+      availableVersions: [
+        { id: 'fabric-1.21.1', name: 'Fabric 1.21.1', gameVersion: '1.21.1', loader: 'fabric' },
+      ],
+      isDefault: false,
+      modsCount: 0,
+    },
+    {
+      id: 'official-default',
+      name: 'Official Minecraft Launcher',
+      launcherType: 'official',
+      rootPath: 'C:\\Users\\User\\AppData\\Roaming\\.minecraft',
+      modsPath: 'C:\\Users\\User\\AppData\\Roaming\\.minecraft\\mods',
+      detectedVersion: '1.20.4',
+      detectedLoader: 'fabric',
+      availableVersions: [
+        { id: 'fabric-1.20.4', name: 'Fabric 1.20.4', gameVersion: '1.20.4', loader: 'fabric' },
+      ],
+      isDefault: false,
+      modsCount: 0,
+    },
+  ];
+
+  window.api = {
+    instances: {
+      getAll: async () => {
+        const stored = localStorage.getItem('modvault_instances');
+        return stored ? JSON.parse(stored) : defaultInstances;
+      },
+      scan: async () => {
+        return defaultInstances;
+      },
+      selectFolder: async () => {
+        const input = prompt('Enter Minecraft folder path (browser fallback mode):', 'C:\\Minecraft');
+        return input || null;
+      },
+      analyzeFolder: async (folderPath: string) => {
+        return {
+          id: `custom-${Date.now()}`,
+          name: `Custom Instance (${folderPath.split('\\').pop() || 'Minecraft'})`,
+          launcherType: 'custom',
+          rootPath: folderPath,
+          modsPath: `${folderPath}\\mods`,
+          detectedVersion: '1.20.1',
+          detectedLoader: 'fabric',
+          availableVersions: [
+            { id: '1.20.1-fabric', name: 'Fabric 1.20.1', gameVersion: '1.20.1', loader: 'fabric' },
+          ],
+          isDefault: false,
+        };
+      },
+    },
+    settings: {
+      get: async () => {
+        const stored = localStorage.getItem('modvault_settings');
+        return stored ? JSON.parse(stored) : defaultSettings;
+      },
+      save: async (updates: Partial<AppSettings>) => {
+        const current = await window.api.settings.get();
+        const next = { ...current, ...updates };
+        localStorage.setItem('modvault_settings', JSON.stringify(next));
+        return next;
+      },
+    },
+    modrinth: {
+      search: async (filter: ModSearchFilter) => {
+        const projectType = filter.projectType || 'mod';
+        const facets: string[][] = [[`project_type:${projectType}`]];
+        const loaderRelevant = projectType === 'mod' || projectType === 'modpack';
+        if (loaderRelevant && filter.loader && filter.loader !== 'all') {
+          facets.push([`categories:${filter.loader}`]);
+        }
+        if (filter.version && filter.version !== 'all') {
+          const sanitizedVersion = filter.version.replace(/\s*\(.*?\)/g, '').trim();
+          if (sanitizedVersion && sanitizedVersion !== 'all') {
+            facets.push([`versions:${sanitizedVersion}`]);
+          }
+        }
+        if (filter.category && filter.category !== 'all') {
+          facets.push([`categories:${filter.category.toLowerCase()}`]);
+        }
+
+        const params = new URLSearchParams({
+          query: filter.query || '',
+          index: filter.sort || 'downloads',
+          offset: String(filter.offset || 0),
+          limit: String(filter.limit || 21),
+          facets: JSON.stringify(facets),
+        });
+
+        const res = await fetch(`https://api.modrinth.com/v2/search?${params.toString()}`);
+        if (!res.ok) throw new Error(`Search failed: ${res.status}`);
+        return res.json();
+      },
+      getProject: async (slugOrId: string) => {
+        const res = await fetch(`https://api.modrinth.com/v2/project/${encodeURIComponent(slugOrId)}`);
+        if (!res.ok) throw new Error(`Get project failed: ${res.status}`);
+        return res.json();
+      },
+      getVersions: async (projectId: string, loaders?: string[], gameVersions?: string[]) => {
+        const params = new URLSearchParams();
+        if (loaders && loaders.length > 0) {
+          params.append('loaders', JSON.stringify(loaders));
+        }
+        if (gameVersions && gameVersions.length > 0) {
+          const sanitized = gameVersions.map((v) => v.replace(/\s*\(.*?\)/g, '').trim()).filter(Boolean);
+          params.append('game_versions', JSON.stringify(sanitized));
+        }
+        const query = params.toString();
+        const res = await fetch(
+          `https://api.modrinth.com/v2/project/${encodeURIComponent(projectId)}/version${query ? `?${query}` : ''}`
+        );
+        if (!res.ok) throw new Error(`Get versions failed: ${res.status}`);
+        return res.json();
+      },
+      getVersion: async (versionId: string) => {
+        const res = await fetch(`https://api.modrinth.com/v2/version/${encodeURIComponent(versionId)}`);
+        if (!res.ok) throw new Error(`Get version failed: ${res.status}`);
+        return res.json();
+      },
+      resolveDependencies: async (version: ModVersion, loader: string, gameVersion: string) => {
+        const resolved: any[] = [];
+        const visitedVersions = new Set<string>([version.id]);
+        const visitedProjects = new Set<string>([version.project_id]);
+        const cleanVer = gameVersion.replace(/\s*\(.*?\)/g, '').trim();
+
+        const traverse = async (currentVer: ModVersion) => {
+          if (!currentVer.dependencies) return;
+          for (const dep of currentVer.dependencies) {
+            if (dep.dependency_type !== 'required') continue;
+            if (dep.project_id && visitedProjects.has(dep.project_id)) continue;
+
+            try {
+              let depVer: ModVersion | null = null;
+              let depProjectId = dep.project_id;
+
+              if (dep.version_id && !visitedVersions.has(dep.version_id)) {
+                visitedVersions.add(dep.version_id);
+                const res = await fetch(`https://api.modrinth.com/v2/version/${encodeURIComponent(dep.version_id)}`);
+                if (res.ok) {
+                  depVer = await res.json();
+                  depProjectId = depVer?.project_id || depProjectId;
+                }
+              } else if (depProjectId) {
+                visitedProjects.add(depProjectId);
+                const params = new URLSearchParams();
+                if (loader && loader !== 'all') params.append('loaders', JSON.stringify([loader]));
+                if (cleanVer && cleanVer !== 'all') params.append('game_versions', JSON.stringify([cleanVer]));
+                const res = await fetch(
+                  `https://api.modrinth.com/v2/project/${encodeURIComponent(depProjectId)}/version?${params.toString()}`
+                );
+                if (res.ok) {
+                  const vers = await res.json();
+                  if (vers.length > 0) {
+                    depVer = vers[0];
+                    visitedVersions.add(depVer!.id);
+                  }
+                }
+              }
+
+              if (depVer && depProjectId) {
+                visitedProjects.add(depProjectId);
+                resolved.push({ projectId: depProjectId, version: depVer });
+                await traverse(depVer);
+              }
+            } catch {
+              // ignore individual dependency fetch issue in browser fallback
+            }
+          }
+        };
+
+        await traverse(version);
+        return resolved;
+      },
+    },
+    mods: {
+      getInstalled: async () => {
+        const stored = localStorage.getItem('modvault_installed_mods');
+        return stored ? JSON.parse(stored) : [];
+      },
+      toggle: async (filePath: string) => {
+        const list: InstalledMod[] = JSON.parse(localStorage.getItem('modvault_installed_mods') || '[]');
+        const item = list.find((m) => m.filePath === filePath);
+        if (item) {
+          item.enabled = !item.enabled;
+          item.fileName = item.enabled ? item.fileName.replace(/\.disabled$/, '') : `${item.fileName}.disabled`;
+          const lastSep = Math.max(item.filePath.lastIndexOf('\\'), item.filePath.lastIndexOf('/'));
+          const dirPrefix = lastSep >= 0 ? item.filePath.slice(0, lastSep + 1) : '';
+          item.filePath = `${dirPrefix}${item.fileName}`;
+          localStorage.setItem('modvault_installed_mods', JSON.stringify(list));
+          return item;
+        }
+        throw new Error('Mod not found');
+      },
+      uninstall: async (filePath: string) => {
+        const list: InstalledMod[] = JSON.parse(localStorage.getItem('modvault_installed_mods') || '[]');
+        const updated = list.filter((m) => m.filePath !== filePath);
+        localStorage.setItem('modvault_installed_mods', JSON.stringify(updated));
+        return true;
+      },
+      openFolder: async (modsDir: string) => {
+        alert(`Target Folder: ${modsDir}\n\n(Opening in Windows Explorer is supported when running SculkDock desktop executable)`);
+      },
+    },
+    installer: {
+      installMod: async (
+        version: ModVersion,
+        modId: string,
+        modName: string,
+        targetModsDir: string
+      ) => {
+        const file = version.files.find((f) => f.primary) || version.files[0];
+        const fileSize = file?.size || 1024 * 512;
+        const fileName = file?.filename || `${modId}.jar`;
+
+        // Simulate streaming download progress
+        const emit = (status: any, pct: number) => {
+          const item: DownloadItem = {
+            id: `${modId}-${fileName}`,
+            modId,
+            modName,
+            fileName,
+            bytesDownloaded: Math.round((fileSize * pct) / 100),
+            totalBytes: fileSize,
+            progressPercentage: pct,
+            speedBytesPerSec: 1024 * 1024 * 2.5,
+            status,
+          };
+          for (const cb of progressListeners) cb(item);
+        };
+
+        emit('downloading', 25);
+        await new Promise((r) => setTimeout(r, 200));
+        emit('downloading', 65);
+        await new Promise((r) => setTimeout(r, 200));
+        emit('downloading', 100);
+        await new Promise((r) => setTimeout(r, 150));
+        emit('verifying', 100);
+        await new Promise((r) => setTimeout(r, 150));
+        emit('installing', 100);
+        await new Promise((r) => setTimeout(r, 150));
+        emit('completed', 100);
+
+        // Save to installed mods in localStorage
+        const list: InstalledMod[] = JSON.parse(localStorage.getItem('modvault_installed_mods') || '[]');
+        const existingIdx = list.findIndex((m) => m.name.toLowerCase() === modName.toLowerCase());
+        const newMod: InstalledMod = {
+          fileName,
+          filePath: `${targetModsDir}\\${fileName}`,
+          fileSize,
+          modId,
+          name: modName,
+          version: version.version_number,
+          loader: version.loaders[0] || 'fabric',
+          enabled: true,
+          dateModified: new Date().toISOString(),
+          sha1: file?.hashes?.sha1 || '',
+        };
+
+        if (existingIdx >= 0) {
+          list[existingIdx] = newMod;
+        } else {
+          list.push(newMod);
+        }
+        localStorage.setItem('modvault_installed_mods', JSON.stringify(list));
+
+        return { installedFiles: [fileName], dependenciesInstalled: 0 };
+      },
+      cancelDownload: async () => { },
+      onDownloadProgress: (callback: (item: DownloadItem) => void) => {
+        progressListeners.add(callback);
+        return () => {
+          progressListeners.delete(callback);
+        };
+      },
+    },
+    doctor: {
+      scanHealth: async (_rootPath, loader, gameVersion, installedMods) => ({
+        scannedAt: new Date().toISOString(),
+        instanceRoot: _rootPath,
+        detectedLoader: loader,
+        detectedVersion: gameVersion,
+        scannedModsCount: installedMods?.length || 0,
+        status: 'healthy',
+        issues: [],
+        crashFindings: [],
+      }),
+      checkCompatibility: async () => ({
+        allowed: true,
+        requiresConfirmation: false,
+        severity: 'ok',
+        reasons: [],
+      }),
+      applyFix: async () => {
+        throw new Error('Crash Doctor filesystem repairs require the SculkDock desktop app.');
+      },
+    },
+    profiles: {
+      getState: async (_rootPath, loader = 'fabric', gameVersion = '1.20.1') => {
+        const stored = localStorage.getItem('modvault_browser_profiles');
+        if (stored) return JSON.parse(stored);
+        return {
+          activeProfileId: 'default',
+          profiles: [
+            {
+              id: 'default',
+              name: 'Default Instance',
+              loader,
+              gameVersion,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+              entries: [],
+            },
+          ],
+          snapshots: [],
+          storeBytes: 0,
+        };
+      },
+      create: async (rootPath, name, loader, gameVersion) => {
+        const state = await window.api.profiles.getState(rootPath, loader, gameVersion);
+        const next = {
+          ...state,
+          profiles: [
+            ...state.profiles,
+            {
+              id: `prof-${Date.now()}`,
+              name,
+              loader,
+              gameVersion,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+              entries: [],
+            },
+          ],
+        };
+        localStorage.setItem('modvault_browser_profiles', JSON.stringify(next));
+        return next;
+      },
+      switchProfile: async (rootPath, profileId) => {
+        const state = await window.api.profiles.getState(rootPath);
+        const next = { ...state, activeProfileId: profileId };
+        localStorage.setItem('modvault_browser_profiles', JSON.stringify(next));
+        return { state: next, warnings: [] };
+      },
+      deleteProfile: async (rootPath, profileId) => {
+        const state = await window.api.profiles.getState(rootPath);
+        const next = {
+          ...state,
+          profiles: state.profiles.filter((p: any) => p.id !== profileId),
+        };
+        localStorage.setItem('modvault_browser_profiles', JSON.stringify(next));
+        return next;
+      },
+      createSnapshot: async (rootPath, label, reason = 'manual') => {
+        const state = await window.api.profiles.getState(rootPath);
+        const snap = {
+          id: `snap-${Date.now()}`,
+          label,
+          reason,
+          createdAt: new Date().toISOString(),
+          profileId: state.activeProfileId,
+          modsCount: 0,
+          totalBytes: 0,
+          entries: [],
+          backedUpConfigs: [],
+        };
+        const next = { ...state, snapshots: [snap, ...state.snapshots] };
+        localStorage.setItem('modvault_browser_profiles', JSON.stringify(next));
+        return snap;
+      },
+      restoreSnapshot: async (rootPath) => window.api.profiles.getState(rootPath),
+      deleteSnapshot: async (rootPath, snapshotId) => {
+        const state = await window.api.profiles.getState(rootPath);
+        const next = {
+          ...state,
+          snapshots: state.snapshots.filter((s: any) => s.id !== snapshotId),
+        };
+        localStorage.setItem('modvault_browser_profiles', JSON.stringify(next));
+        return next;
+      },
+      pruneSnapshots: async (rootPath, keepCount = 5) => {
+        const state = await window.api.profiles.getState(rootPath);
+        const next = { ...state, snapshots: state.snapshots.slice(0, keepCount) };
+        localStorage.setItem('modvault_browser_profiles', JSON.stringify(next));
+        return next;
+      },
+    },
+    content: {
+      getShaderStatus: async () => ({
+        hasIris: false,
+        hasOculus: false,
+        hasOptifine: false,
+        activeShaderName: null,
+        configFilePath: null,
+        isGameRunning: false,
+      }),
+      getInstalledPacks: async (_rootPath, contentType) => {
+        const stored = localStorage.getItem(`modvault_packs_${contentType}`);
+        return stored ? JSON.parse(stored) : [];
+      },
+      installPack: async (version, projectId, projectTitle, rootPath, contentType) => {
+        const file = version.files.find((f) => f.primary) || version.files[0];
+        const fileName = file?.filename || `${projectId}.zip`;
+        const key = `modvault_packs_${contentType}`;
+        const list = JSON.parse(localStorage.getItem(key) || '[]');
+        list.push({
+          fileName,
+          filePath: `${rootPath}\\${contentType === 'shader' ? 'shaderpacks' : 'resourcepacks'}\\${fileName}`,
+          fileSize: file?.size || 204800,
+          contentType,
+          name: projectTitle,
+          enabled: true,
+          isActive: false,
+          isDirectory: false,
+          dateModified: new Date().toISOString(),
+          sha1: file?.hashes?.sha1 || '',
+        });
+        localStorage.setItem(key, JSON.stringify(list));
+        return fileName;
+      },
+      togglePack: async () => true,
+      setActiveShader: async () => ({
+        hasIris: true,
+        hasOculus: false,
+        hasOptifine: false,
+        activeShaderName: null,
+        configFilePath: null,
+        isGameRunning: false,
+      }),
+      reorderResourcePacks: async (_root, ordered) => ordered,
+      deletePack: async (_rootPath, filePath) => {
+        for (const contentType of ['shader', 'resourcepack']) {
+          const key = `modvault_packs_${contentType}`;
+          const list = JSON.parse(localStorage.getItem(key) || '[]');
+          localStorage.setItem(key, JSON.stringify(list.filter((p: any) => p.filePath !== filePath)));
+        }
+        return true;
+      },
+    },
+    modpacks: {
+      exportMrpackDialog: async () => {
+        throw new Error('Exporting .mrpack ZIP files to disk requires the SculkDock desktop app.');
+      },
+      exportShareCode: async (_rootPath, options, loader, gameVersion) => {
+        const manifest = {
+          formatVersion: 1,
+          game: 'minecraft',
+          versionId: options.versionId || '1.0.0',
+          name: options.name || 'SculkDock Pack',
+          summary: options.summary || '',
+          dependencies: { minecraft: gameVersion, [`${loader}-loader`]: '*' },
+          files: [],
+        };
+        const bytes = new TextEncoder().encode(JSON.stringify(manifest));
+        let bin = '';
+        bytes.forEach((b) => (bin += String.fromCharCode(b)));
+        const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        return { shareCode: `SD1-JSON:${b64}`, fileCount: 0, skippedUnindexed: [] };
+      },
+      pickAndInspectMrpack: async () => {
+        throw new Error('Picking .mrpack files from disk requires the SculkDock desktop app.');
+      },
+      inspectMrpackPath: async () => {
+        throw new Error('Inspecting local .mrpack archives requires the SculkDock desktop app.');
+      },
+      inspectShareCode: async () => {
+        throw new Error('Share code gzip decompression requires the SculkDock desktop app.');
+      },
+      inspectModrinthVersion: async () => {
+        throw new Error('Modpack archive inspection requires the SculkDock desktop app.');
+      },
+      installFromSource: async () => {
+        throw new Error('Modpack installation requires the SculkDock desktop app.');
+      },
+    },
+    runtime: {
+      getEnvironmentStatus: async (rootPath, activeGameVersion) => ({
+        instanceRoot: rootPath,
+        runtimes: [
+          {
+            path: 'C:\\Program Files\\Eclipse Adoptium\\jre-21\\bin\\java.exe',
+            majorVersion: 21,
+            versionLabel: '21.0.5',
+            vendor: 'Eclipse Temurin',
+            isPortableModVault: false,
+            arch: 'x64',
+          },
+        ],
+        boundJavaPath: 'C:\\Program Files\\Eclipse Adoptium\\jre-21\\bin\\java.exe',
+        recommendedJavaMajor: activeGameVersion.includes('1.16')
+          ? 8
+          : activeGameVersion.includes('1.19') || activeGameVersion.includes('1.20.1')
+            ? 17
+            : 21,
+        installedLoaderProfiles: [
+          { id: `fabric-loader-0.16.9-${activeGameVersion || '1.20.1'}`, loader: 'fabric', gameVersion: activeGameVersion || '1.20.1' },
+        ],
+        isGameRunning: false,
+        launcherConfigKind: 'legacy',
+      }),
+      bindJava: async () => {
+        throw new Error('Binding local Java runtimes requires the SculkDock desktop app.');
+      },
+      installPortableJava: async () => {
+        throw new Error('Downloading Eclipse Temurin JRE requires the SculkDock desktop app.');
+      },
+      getLoaderVersions: async (loader) => [
+        { loader, version: loader === 'fabric' ? '0.16.9' : '1.0.0', stable: true },
+      ],
+      installLoader: async () => {
+        throw new Error('Installing mod loaders requires the SculkDock desktop app.');
+      },
+    },
+    updater: {
+      plan: async (rootPath, sourceLoader, sourceVersion, targetLoader, targetVersion, installedMods) => {
+        const list = installedMods || [];
+        const items = await Promise.all(
+          list.map(async (mod) => {
+            if (!mod.modId) {
+              return {
+                installedMod: mod,
+                status: 'unindexed_local' as const,
+                currentVersionLabel: mod.version || 'local JAR',
+                reason: 'Local JAR file without Modrinth project ID.',
+              };
+            }
+            try {
+              const params = new URLSearchParams({
+                loaders: JSON.stringify([targetLoader]),
+                game_versions: JSON.stringify([targetVersion]),
+              });
+              const res = await fetch(
+                `https://api.modrinth.com/v2/project/${encodeURIComponent(mod.modId)}/version?${params.toString()}`
+              );
+              const versions = res.ok ? await res.json() : [];
+              if (!versions || versions.length === 0) {
+                return {
+                  installedMod: mod,
+                  status: 'no_compatible_release' as const,
+                  currentVersionLabel: mod.version || 'installed',
+                  reason: `No ${targetLoader.toUpperCase()} release found for MC ${targetVersion}.`,
+                };
+              }
+              const best = versions[0];
+              const same = best.version_number === mod.version && sourceVersion === targetVersion;
+              return {
+                installedMod: mod,
+                status: same ? ('up_to_date' as const) : ('update_available' as const),
+                currentVersionLabel: mod.version || 'installed',
+                targetVersion: best,
+                changelogPreview: best.changelog ? String(best.changelog).slice(0, 140) : undefined,
+              };
+            } catch {
+              return {
+                installedMod: mod,
+                status: 'no_compatible_release' as const,
+                currentVersionLabel: mod.version || 'installed',
+                reason: 'Could not reach Modrinth API.',
+              };
+            }
+          })
+        );
+
+        return {
+          instanceRoot: rootPath,
+          sourceLoader,
+          sourceVersion,
+          targetLoader,
+          targetVersion,
+          isCrossVersionOrLoader: sourceVersion !== targetVersion || (sourceLoader !== 'all' && sourceLoader !== targetLoader),
+          readyToUpdateCount: items.filter((i) => i.status === 'update_available').length,
+          upToDateCount: items.filter((i) => i.status === 'up_to_date').length,
+          blockedCount: items.filter((i) => i.status === 'no_compatible_release').length,
+          unindexedCount: items.filter((i) => i.status === 'unindexed_local').length,
+          targetLoaderInstalled: true,
+          recommendedJavaMajor: targetVersion.includes('1.16')
+            ? 8
+            : targetVersion.includes('1.19') || targetVersion.includes('1.20.1')
+              ? 17
+              : 21,
+          items,
+        };
+      },
+      execute: async () => {
+        throw new Error('Executing bulk mod updates requires the SculkDock desktop app.');
+      },
+    },
+    hardware: {
+      getProfile: async () => {
+        const devMemGB = Number((navigator as any).deviceMemory || 8);
+        const threads = Number(navigator.hardwareConcurrency || 8);
+        let gpuName = 'Browser GPU Renderer';
+        try {
+          const canvas = document.createElement('canvas');
+          const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+          if (gl) {
+            const dbg = (gl as WebGLRenderingContext).getExtension('WEBGL_debug_renderer_info');
+            if (dbg) {
+              const rawRenderer = (gl as WebGLRenderingContext).getParameter(dbg.UNMASKED_RENDERER_WEBGL);
+              if (rawRenderer) gpuName = String(rawRenderer).replace(/^ANGLE \(([^,]+,\s*)?/, '').replace(/Direct3D.*$/, '').replace(/\)$/, '').trim();
+            }
+          }
+        } catch {
+          // Ignore WebGL probe restriction
+        }
+        return buildHardwareProfile({
+          totalRamBytes: devMemGB * 1024 * 1024 * 1024,
+          freeRamBytes: Math.max(2, devMemGB * 0.55) * 1024 * 1024 * 1024,
+          cpuModel: `${threads}-Thread Browser Host`,
+          cpuCores: Math.max(1, Math.round(threads / 2)),
+          cpuThreads: threads,
+          gpuName,
+          osPlatform: navigator.platform || 'win32',
+          arch: 'x64',
+        });
+      },
+      getModpackRecommendations: async (
+        loader: ModLoader,
+        gameVersion: string,
+        playstyle?: ModpackPlaystyle
+      ) => {
+        const hardware = await (window.api as any).hardware.getProfile();
+        const curatedBundles = buildCuratedRecommendations(hardware, loader);
+        const cleanVer = (gameVersion || '1.21.4').replace(/\s*\(.*?\)/g, '').trim() || '1.21.4';
+        const effectiveLoader = loader === 'all' ? 'fabric' : loader;
+        const query =
+          playstyle === 'fps' || hardware.tier === 'potato'
+            ? 'optimization'
+            : playstyle === 'shaders'
+              ? 'shaders'
+              : playstyle === 'heavy_modded'
+                ? 'rpg'
+                : '';
+
+        let hits = [];
+        try {
+          const params = new URLSearchParams({
+            query,
+            facets: JSON.stringify([
+              ['project_type:modpack'],
+              [`categories:${effectiveLoader}`],
+              [`versions:${cleanVer}`],
+            ]),
+            index: 'downloads',
+            limit: '12',
+          });
+          const res = await fetch(`https://api.modrinth.com/v2/search?${params.toString()}`);
+          if (res.ok) {
+            const data = await res.json();
+            hits = data.hits || [];
+          }
+          if (hits.length === 0) {
+            const broad = new URLSearchParams({
+              facets: JSON.stringify([['project_type:modpack'], [`categories:${effectiveLoader}`]]),
+              index: 'downloads',
+              limit: '12',
+            });
+            const resBroad = await fetch(`https://api.modrinth.com/v2/search?${broad.toString()}`);
+            if (resBroad.ok) {
+              const bData = await resBroad.json();
+              hits = bData.hits || [];
+            }
+          }
+        } catch {
+          hits = [];
+        }
+
+        let liveModpacks = scoreLiveModpacks(hardware, hits);
+        if (playstyle) {
+          const matching = liveModpacks.filter((p) => p.playstyleTag === playstyle);
+          const rest = liveModpacks.filter((p) => p.playstyleTag !== playstyle);
+          liveModpacks = [...matching, ...rest];
+        }
+
+        return {
+          hardware,
+          curatedBundles,
+          liveModpacks: liveModpacks.slice(0, 9),
+        };
+      },
+    },
+    system: {
+      openExternal: async (url: string) => {
+        try {
+          const parsed = new URL(url);
+          if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+            window.open(parsed.toString(), '_blank', 'noopener,noreferrer');
+          }
+        } catch {
+          // Block invalid external URLs
+        }
+      },
+      openLandingPage: async () => {
+        window.open('./landing.html', '_blank', 'noopener,noreferrer');
+        return '';
+      },
+    },
+    windowControls: {
+      isElectron: false,
+      minimize: async () => { },
+      toggleMaximize: async () => false,
+      close: async () => { },
+      isMaximized: async () => false,
+      onMaximizedChange: () => () => { },
+    },
+  };
+}
