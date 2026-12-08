@@ -1,6 +1,6 @@
 {
   "name": "sculkdock",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "SculkDock — System-Aware Minecraft Mod Engine, Modpacks & FPS Optimizer",
   "main": "dist-electron/main.js",
   "author": "Saksham (https://github.com/OneSaksham)",

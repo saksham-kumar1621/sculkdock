@@ -5,9 +5,9 @@
 [![Runtime: Electron 34](https://img.shields.io/badge/Runtime-Electron%2034-38bdf8.svg)](https://www.electronjs.org/)
 [![Tooling: Vite 6](https://img.shields.io/badge/Tooling-Vite%206-a855f7.svg)](https://vitejs.dev/)
 [![Engine: Modrinth v2](https://img.shields.io/badge/API-Modrinth%20v2-8b5cf6.svg)](https://modrinth.com)
-[![Security: Low Risk (14/100)](https://img.shields.io/badge/Security-ScanRepo%20Verified%20(14%2F100)-10b981.svg)](https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock)
+[![Security: ScanRepo Verified](https://img.shields.io/badge/Security-ScanRepo%20Verified-10b981.svg)](https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock)
 [![Architect: Saksham](https://img.shields.io/badge/Architect-Saksham-10b981.svg)](https://github.com/OneSaksham)
-[![Release: v1.0.0](https://img.shields.io/badge/Release-v1.0.0-34d399.svg)](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.0.0)
+[![Release: v1.0.1](https://img.shields.io/badge/Release-v1.0.1-34d399.svg)](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.0.1)
 [![Downloads](https://img.shields.io/github/downloads/saksham-kumar1621/sculkdock/total.svg?style=flat&color=10b981)](https://somsubhra.github.io/github-release-stats/?username=saksham-kumar1621&repository=sculkdock)
 
 SculkDock is an open-source desktop mod management engine and FPS optimization suite for Minecraft. Engineered with zero hardcoded filesystem paths, recursive Modrinth v2 API dependency resolution, and mathematical Golden Ratio (`phi = 1.618`) design aesthetics.
@@ -62,8 +62,10 @@ When downloading mods like Iris Shaders or Sodium, SculkDock queries the Modrint
   - AppleSkin (Food saturation HUD), Mod Menu, Continuity (Connected textures), Mouse Tweaks.
 
 ### 3. Strict Security & Zero Telemetry
-- Evaluated and verified clean on [ScanRepo](https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock) (Score: 14/100 Low Risk).
-- Outbound network requests restricted to `api.modrinth.com`, `cdn.modrinth.com`, and `api.github.com/repos/saksham-kumar1621/sculkdock/releases`.
+- Evaluated and audited publicly on [ScanRepo](https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock) (zero code execution, exfiltration, obfuscation, or injection findings).
+- Interactive **7-Step In-App Tutorial** (`F1` / Header `Tutorial`) + live illustrated web walkthrough at [https://sculkdock.vercel.app/tutorial](https://sculkdock.vercel.app/tutorial).
+- **Crash Doctor** & **Cross-Version MC Migrator** to diagnose Exit Code 1 conflicts and upgrade worlds safely with Vault snapshots.
+- **System-Aware Modpack & Hardware Advisor** reading RAM, CPU threads, and GPU tier to prevent lag traps.
 - Runs under standard unprivileged user permissions (no Administrator access required).
 
 ---
@@ -99,23 +101,23 @@ A 180-second automated flight path was recorded in a freshly generated Taiga/For
 
 ### Latest Production Release
 
-- **Version**: `v1.0.0 Stable`
+- **Version**: `v1.0.1 Stable`
 - **Release Date**: December 8, 2026
 - **Architecture**: Windows 10 & 11 (64-bit / x64)
-- **Installer Binary**: [SculkDock-Setup-1.0.0.exe (87.96 MB)](https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.0.0/SculkDock-Setup-1.0.0.exe)
-- **Release Notes**: [GitHub Releases v1.0.0](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.0.0)
+- **Installer Binary**: [SculkDock-Setup-1.0.1.exe (88.40 MB)](https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.0.1/SculkDock-Setup-1.0.1.exe)
+- **Release Notes**: [GitHub Releases v1.0.1](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.0.1)
 
 ### Checksum Verification
 
 To verify binary integrity before installation, open PowerShell and run:
 
 ```powershell
-Get-FileHash .\SculkDock-Setup-1.0.0.exe -Algorithm SHA256
+Get-FileHash .\SculkDock-Setup-1.0.1.exe -Algorithm SHA256
 ```
 
 Expected SHA-256 Output:
 ```text
-195E4F4DBA8F974EF84C1381A58AE939D1C02569599D5E24CE128414DDAB0407
+98774310253467D0AA9A152465141127E158D5CE5ED89AD88C352B6B4E97AE14
 ```
 
 ### Windows SmartScreen Note
@@ -175,7 +177,7 @@ npm run dev
 npm run build:win
 ```
 
-Packaged NSIS installer output will be located in `release/SculkDock Setup 1.0.0.exe`.
+Packaged NSIS installer output will be located in `release/SculkDock Setup 1.0.1.exe`.
 
 ---
 

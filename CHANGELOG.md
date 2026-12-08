@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.1] - 2026-12-08
+
+### Tutorial, Supply-Chain Hygiene & Release Polish
+
+#### Added
+- **In-App Interactive 7-Step Tutorial (`TutorialModal`)**: Built-in walkthrough accessible from Header (`Tutorial`), Sidebar (`App Tutorial`), Overview (`Workspace Shortcuts`), Onboarding Step 3, and `F1`, with real screenshots, Dark/Classic theme support, and 1-click live jump actions to every core screen.
+- **Illustrated Web Tutorial (`/tutorial`)**: Step-by-step live walkthrough at `https://sculkdock.vercel.app/tutorial` with `HowTo` Schema.org structured data and Google Search Console verification.
+- **Official MIT `LICENSE`**: Added root `LICENSE` file for GitHub license detection.
+
+#### Changed
+- **Repository Hygiene Cleanup**: Removed legacy `.bat` helper scripts in favor of native `npm run dev` and `npm run build:win` scripts.
+- **UI & Version Polish**: Updated status bar & landing release links to `v1.0.1`.
+
+#### Binary Metadata
+- **File**: `SculkDock-Setup-1.0.1.exe`
+- **Size**: 92,698,364 bytes (88.40 MB)
+- **SHA-256**: `98774310253467D0AA9A152465141127E158D5CE5ED89AD88C352B6B4E97AE14`
+- **Target OS**: Windows 10 & Windows 11 (64-bit / x64)
+
+---
+
 ## [1.0.0] - 2026-10-30
 
 ### Initial Production Release
