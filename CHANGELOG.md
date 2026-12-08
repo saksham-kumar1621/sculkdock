@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.3] - 2026-12-08
+
+### Automatic In-App Release Update Notifier
+
+#### Added
+- **AppUpdateService (`electron/services/appUpdateService.ts`)**: Checks official GitHub Releases (`/releases/latest`) against the running SemVer cleanly with strict URL validation and zero silent execution.
+- **In-App Notification UI (`AppUpdateBanner` & `AppUpdateModal`)**: Shows startup toast + non-intrusive workspace update banner (`NEW UPDATE · vX.Y.Z`), Header & Sidebar badges, manual **Preferences -> Check Updates** trigger, formatted release changelog, and copyable SHA-256 checksum.
+
+#### Binary Metadata
+- **File**: `SculkDock-Setup-1.0.3.exe`
+- **Size**: 94,234,063 bytes (89.87 MB)
+- **SHA-256**: `39F919A0BA9CC034A4645373A1A9B18B9BB75C1F15E3E8775F8BB171DDE54770`
+- **Target OS**: Windows 10 & Windows 11 (64-bit / x64)
+
+---
+
 ## [1.0.2] - 2026-12-08
 
 ### Free 3D Skin Library & Offline Resource Pack Applier

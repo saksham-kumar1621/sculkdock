@@ -15,6 +15,7 @@ import {
   buildHardwareProfile,
   scoreLiveModpacks,
 } from '../utils/hardwareAdvisor';
+import { parseGitHubReleasePayload } from '../utils/semver';
 
 export function initializeBrowserFallback() {
   if (typeof window === 'undefined' || window.api) {
@@ -867,6 +868,32 @@ export function initializeBrowserFallback() {
       removeAppliedPack: async (rootPath: string) => {
         localStorage.removeItem(`sculkdock_skin_${rootPath}`);
         return true;
+      },
+    },
+    appUpdate: {
+      getCurrentVersion: async () => '1.0.3',
+      check: async (_forceRefresh = false) => {
+        const mockRaw = localStorage.getItem('sculkdock_mock_update');
+        if (mockRaw) {
+          try {
+            return parseGitHubReleasePayload(JSON.parse(mockRaw), '1.0.3');
+          } catch {
+            // ignore invalid mock
+          }
+        }
+        const res = await fetch(
+          'https://api.github.com/repos/saksham-kumar1621/sculkdock/releases/latest',
+          {
+            headers: {
+              Accept: 'application/vnd.github+json',
+            },
+          }
+        );
+        if (!res.ok) {
+          throw new Error(`GitHub update check returned HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        return parseGitHubReleasePayload(data, '1.0.3');
       },
     },
     windowControls: {

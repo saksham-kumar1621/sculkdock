@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { BookOpen, ChevronDown, X } from 'lucide-react';
+import { BookOpen, ChevronDown, Sparkles, X } from 'lucide-react';
 import {
   McSearchIcon,
   McFolderIcon,
@@ -23,6 +23,9 @@ interface HeaderProps {
   onOpenModsFolder?: () => void;
   onOpenDownloadManager?: () => void;
   onOpenTutorial?: () => void;
+  hasAppUpdate?: boolean;
+  appUpdateVersion?: string;
+  onOpenUpdateModal?: () => void;
   currentTab?: string;
   mcTheme?: 'dark' | 'classic';
   onToggleMcTheme?: () => void;
@@ -40,6 +43,9 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenModsFolder,
   onOpenDownloadManager,
   onOpenTutorial,
+  hasAppUpdate = false,
+  appUpdateVersion,
+  onOpenUpdateModal,
   currentTab = 'explore',
   mcTheme = 'dark',
   onToggleMcTheme,
@@ -236,6 +242,21 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right Action Cluster */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+          {hasAppUpdate && onOpenUpdateModal && (
+            <button
+              type="button"
+              onClick={onOpenUpdateModal}
+              data-testid="header-update-btn"
+              className="mc-btn-green px-2.5 py-1.5 text-[11px] flex items-center gap-1 font-bold"
+              title={`SculkDock v${appUpdateVersion || ''} available`}
+              aria-label={`App update v${appUpdateVersion || ''} available`}
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">
+                Update{appUpdateVersion ? ` v${appUpdateVersion}` : ''}
+              </span>
+            </button>
+          )}
           {onOpenTutorial && (
             <button
               type="button"

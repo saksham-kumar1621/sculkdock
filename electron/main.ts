@@ -17,6 +17,7 @@ import { RuntimeService } from './services/runtimeService';
 import { UpdaterMigratorService } from './services/updaterMigrator';
 import { HardwareProfilerService } from './services/hardwareProfiler';
 import { SkinService } from './services/skinService';
+import { AppUpdateService } from './services/appUpdateService';
 import {
   AppSettings,
   ModSearchFilter,
@@ -61,6 +62,7 @@ const updaterMigrator = new UpdaterMigratorService(
 );
 const hardwareProfiler = new HardwareProfilerService(modrinthClient);
 const skinService = new SkinService(launcherDetector);
+const appUpdateService = new AppUpdateService();
 
 // Authorized directory roots (detected instances, saved custom instances, and explicit file dialog selections)
 const authorizedRoots = new Set<string>();
@@ -1071,5 +1073,18 @@ function setupIpcHandlers() {
       throw new Error('Access denied: instance root outside authorized boundaries.');
     }
     return skinService.removeAppliedSkinPack(rootPath);
+  });
+
+  // =========================================================================
+  // PRIORITY 9: App Self-Update Notifier (GitHub Releases Only)
+  // =========================================================================
+  ipcMain.handle('appUpdate:getCurrentVersion', async (event) => {
+    assertValidSender(event);
+    return appUpdateService.getCurrentVersion();
+  });
+
+  ipcMain.handle('appUpdate:check', async (event, forceRefresh = false) => {
+    assertValidSender(event);
+    return appUpdateService.checkForUpdates(Boolean(forceRefresh));
   });
 }

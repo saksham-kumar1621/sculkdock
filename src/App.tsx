@@ -18,6 +18,7 @@ import { InstanceModal } from './components/InstanceModal';
 import { ConfirmModal } from './components/ConfirmModal';
 import { DownloadManagerModal } from './components/DownloadManagerModal';
 import { OnboardingModal } from './components/OnboardingModal';
+import { AppUpdateBanner, AppUpdateModal } from './components/AppUpdateModal';
 import { ToastContainer, ToastMessage } from './components/ToastContainer';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
@@ -71,6 +72,7 @@ import {
   MigrationPlanPreview,
   MigrationExecuteResult,
   SystemHardwareProfile,
+  AppUpdateInfo,
 } from './types';
 
 export const App: React.FC = () => {
@@ -181,6 +183,20 @@ export const App: React.FC = () => {
   // Priority 7: System-Aware Modpack & Hardware Advisor
   const [hardwareProfile, setHardwareProfile] = useState<SystemHardwareProfile | null>(null);
 
+  // Priority 9: App Self-Update Notifier (GitHub Releases)
+  const [appCurrentVersion, setAppCurrentVersion] = useState<string>('1.0.3');
+  const [appUpdateInfo, setAppUpdateInfo] = useState<AppUpdateInfo | null>(null);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [isCheckingAppUpdate, setIsCheckingAppUpdate] = useState(false);
+  const [appUpdateError, setAppUpdateError] = useState<string | null>(null);
+  const [dismissedUpdateVersion, setDismissedUpdateVersion] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem('sculkdock-dismissed-update-version');
+    } catch {
+      return null;
+    }
+  });
+
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
     title: string;
@@ -248,6 +264,41 @@ export const App: React.FC = () => {
     }
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  const handleCheckAppUpdates = useCallback(
+    async (notifyResult = true) => {
+      setIsCheckingAppUpdate(true);
+      setAppUpdateError(null);
+      try {
+        const info = await window.api.appUpdate.check(true);
+        setAppUpdateInfo(info);
+        setAppCurrentVersion(info.currentVersion);
+        if (info.hasUpdate) {
+          setDismissedUpdateVersion(null);
+          try {
+            window.localStorage.removeItem('sculkdock-dismissed-update-version');
+          } catch {
+            // ignore storage errors
+          }
+          if (notifyResult) {
+            setIsUpdateModalOpen(true);
+            addToast('info', `Update v${info.latestVersion} Ready`, info.releaseName);
+          }
+        } else if (notifyResult) {
+          addToast('success', 'Up to Date', `SculkDock v${info.currentVersion} is already the latest version.`);
+        }
+      } catch (err: any) {
+        const msg = err?.message || 'GitHub Releases check failed.';
+        setAppUpdateError(msg);
+        if (notifyResult) {
+          addToast('error', 'Update Check Failed', msg);
+        }
+      } finally {
+        setIsCheckingAppUpdate(false);
+      }
+    },
+    [addToast]
+  );
 
   useEffect(() => {
     return () => {
@@ -442,6 +493,33 @@ export const App: React.FC = () => {
           .catch(() => {
             // Non-blocking hardware profile probe
           });
+
+        window.api.appUpdate
+          .getCurrentVersion()
+          .then((v) => {
+            if (v) setAppCurrentVersion(v);
+          })
+          .catch(() => {});
+
+        if (loadedSettings.checkUpdatesOnLaunch !== false) {
+          window.api.appUpdate
+            .check(false)
+            .then((info) => {
+              setAppUpdateInfo(info);
+              setAppCurrentVersion(info.currentVersion);
+              const skipped = window.localStorage.getItem('sculkdock-dismissed-update-version');
+              if (info.hasUpdate && skipped !== info.latestVersion) {
+                addToast(
+                  'info',
+                  `SculkDock v${info.latestVersion} Available!`,
+                  'Click Update in the top banner or header to view changelog & download.'
+                );
+              }
+            })
+            .catch(() => {
+              // Silent background release check on offline environments
+            });
+        }
       } catch (err) {
         console.error('Initialization error:', err);
         addToast('error', 'Initialization Failed', 'Could not detect Minecraft instances.');
@@ -1674,6 +1752,10 @@ export const App: React.FC = () => {
             mcTheme={mcTheme}
             onToggleMcTheme={handleToggleMcTheme}
             onOpenTutorial={() => setIsTutorialOpen(true)}
+            hasAppUpdate={Boolean(appUpdateInfo?.hasUpdate)}
+            appUpdateVersion={appUpdateInfo?.latestVersion}
+            currentAppVersion={appCurrentVersion}
+            onOpenUpdateModal={() => setIsUpdateModalOpen(true)}
           />
 
           <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-transparent">
@@ -1691,13 +1773,37 @@ export const App: React.FC = () => {
               }
               onOpenDownloadManager={() => setIsDownloadManagerOpen(true)}
               onOpenTutorial={() => setIsTutorialOpen(true)}
+              hasAppUpdate={Boolean(appUpdateInfo?.hasUpdate)}
+              appUpdateVersion={appUpdateInfo?.latestVersion}
+              onOpenUpdateModal={() => setIsUpdateModalOpen(true)}
               currentTab={currentTab}
               mcTheme={mcTheme}
               onToggleMcTheme={handleToggleMcTheme}
             />
 
             {/* Scrollable Stage Area with View Transition */}
-            <main className="flex-1 overflow-y-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6">
+            <main className="flex-1 overflow-y-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6 space-y-5">
+              {appUpdateInfo?.hasUpdate &&
+                dismissedUpdateVersion !== appUpdateInfo.latestVersion && (
+                  <AppUpdateBanner
+                    updateInfo={appUpdateInfo}
+                    onOpenDetails={() => setIsUpdateModalOpen(true)}
+                    onDownloadUpdate={() =>
+                      window.api.system.openExternal(appUpdateInfo.downloadUrl)
+                    }
+                    onDismiss={() => {
+                      setDismissedUpdateVersion(appUpdateInfo.latestVersion);
+                      try {
+                        window.localStorage.setItem(
+                          'sculkdock-dismissed-update-version',
+                          appUpdateInfo.latestVersion
+                        );
+                      } catch {
+                        // ignore storage error
+                      }
+                    }}
+                  />
+                )}
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentTab}
@@ -1888,6 +1994,11 @@ export const App: React.FC = () => {
                         onRequestBindJava={handleRequestBindJava}
                         isRuntimeBusy={isRuntimeBusy}
                         runtimeRefreshTrigger={runtimeRefreshTrigger}
+                        appUpdateInfo={appUpdateInfo}
+                        appCurrentVersion={appCurrentVersion}
+                        isCheckingAppUpdate={isCheckingAppUpdate}
+                        onCheckAppUpdates={() => handleCheckAppUpdates(true)}
+                        onOpenAppUpdateModal={() => setIsUpdateModalOpen(true)}
                       />
                     </Suspense>
                   )}
@@ -2090,6 +2201,21 @@ export const App: React.FC = () => {
           isDestructive={confirmModal.isDestructive}
           onConfirm={confirmModal.onConfirm}
           onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+        />
+
+        <AppUpdateModal
+          isOpen={isUpdateModalOpen}
+          onClose={() => setIsUpdateModalOpen(false)}
+          updateInfo={appUpdateInfo}
+          currentVersion={appCurrentVersion}
+          isChecking={isCheckingAppUpdate}
+          checkError={appUpdateError}
+          onCheckNow={() => handleCheckAppUpdates(false)}
+          onDownloadUpdate={() => {
+            if (appUpdateInfo?.downloadUrl) {
+              window.api.system.openExternal(appUpdateInfo.downloadUrl);
+            }
+          }}
         />
 
         <ToastContainer toasts={toasts} onDismiss={dismissToast} />

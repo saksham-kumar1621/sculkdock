@@ -624,4 +624,25 @@ export interface SkinApplyResult {
   message: string;
 }
 
+// =========================================================================
+// PRIORITY 9: GitHub Release Self-Update Notifier
+// =========================================================================
+
+export interface AppUpdateInfo {
+  currentVersion: string;
+  latestVersion: string;
+  hasUpdate: boolean;
+  releaseName: string;
+  releaseTag: string;
+  releaseUrl: string;
+  downloadUrl: string;
+  assetName?: string;
+  assetSizeBytes?: number;
+  publishedAt?: string;
+  releaseNotes: string;
+  sha256?: string;
+  checkedAt: string;
+}
+
+
 

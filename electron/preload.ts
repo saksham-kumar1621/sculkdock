@@ -34,6 +34,7 @@ import {
   SkinModelVariant,
   SkinTexturePayload,
   SkinApplyResult,
+  AppUpdateInfo,
 } from '../src/types';
 
 const api = {
@@ -352,6 +353,12 @@ const api = {
       ipcRenderer.invoke('skins:getAppliedStatus', rootPath),
     removeAppliedPack: (rootPath: string): Promise<boolean> =>
       ipcRenderer.invoke('skins:removeAppliedPack', rootPath),
+  },
+  appUpdate: {
+    getCurrentVersion: (): Promise<string> =>
+      ipcRenderer.invoke('appUpdate:getCurrentVersion'),
+    check: (forceRefresh = false): Promise<AppUpdateInfo> =>
+      ipcRenderer.invoke('appUpdate:check', forceRefresh),
   },
   windowControls: {
     isElectron: true,

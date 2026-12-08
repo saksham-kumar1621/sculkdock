@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Copy, Activity } from 'lucide-react';
+import { Copy, Activity, RefreshCw, Sparkles } from 'lucide-react';
 import {
   McRedstoneIcon,
   McFolderIcon,
@@ -8,7 +8,7 @@ import {
   McChestIcon,
   McSwordIcon,
 } from './McIcons';
-import { AppSettings, InstalledMod, MinecraftInstance, ModLoader } from '../types';
+import { AppSettings, AppUpdateInfo, InstalledMod, MinecraftInstance, ModLoader } from '../types';
 import { formatBytes } from '../utils/format';
 import { RuntimeSetupPanel } from './RuntimeSetupPanel';
 
@@ -32,6 +32,11 @@ interface LauncherSettingsProps {
   onRequestBindJava?: (javaExePath: string) => void;
   isRuntimeBusy?: boolean;
   runtimeRefreshTrigger?: number;
+  appUpdateInfo?: AppUpdateInfo | null;
+  appCurrentVersion?: string;
+  isCheckingAppUpdate?: boolean;
+  onCheckAppUpdates?: () => void;
+  onOpenAppUpdateModal?: () => void;
 }
 
 type SettingsTabId = 'general' | 'jvm' | 'network' | 'storage' | 'privacy';
@@ -52,6 +57,11 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
   onRequestBindJava,
   isRuntimeBusy = false,
   runtimeRefreshTrigger = 0,
+  appUpdateInfo = null,
+  appCurrentVersion = '1.0.3',
+  isCheckingAppUpdate = false,
+  onCheckAppUpdates,
+  onOpenAppUpdateModal,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<SettingsTabId>('general');
   const [ramAllocation, setRamAllocation] = useState<number>(settings.ramAllocationMB || 8192);
@@ -533,6 +543,56 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
                   {checkUpdates ? 'ON' : 'OFF'}
                 </button>
               </div>
+
+              {onCheckAppUpdates && (
+                <div className="mc-slot p-3.5 flex flex-wrap items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-xs font-bold text-white">SculkDock App Updates</p>
+                      <span
+                        className={`px-1.5 py-0.5 text-[10px] font-mono border ${
+                          appUpdateInfo?.hasUpdate
+                            ? 'bg-[#193b14] text-[#55ff55] border-[#3d7a31] font-bold'
+                            : 'bg-black/60 text-slate-300 border-black'
+                        }`}
+                      >
+                        {appUpdateInfo?.hasUpdate
+                          ? `New v${appUpdateInfo.latestVersion} Ready!`
+                          : `v${appCurrentVersion} Installed`}
+                      </span>
+                    </div>
+                    <p className="text-xs font-mono text-slate-400 mt-0.5">
+                      {appUpdateInfo?.hasUpdate
+                        ? `${appUpdateInfo.releaseName} is available on GitHub Releases.`
+                        : appUpdateInfo?.checkedAt
+                          ? `Last checked ${new Date(appUpdateInfo.checkedAt).toLocaleTimeString()} via GitHub Releases.`
+                          : 'Checks official GitHub Releases for newer SculkDock versions.'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {appUpdateInfo?.hasUpdate && onOpenAppUpdateModal && (
+                      <button
+                        type="button"
+                        onClick={onOpenAppUpdateModal}
+                        className="mc-btn-green px-3 py-1.5 text-xs font-bold flex items-center gap-1.5"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>View Update</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={onCheckAppUpdates}
+                      disabled={isCheckingAppUpdate}
+                      data-testid="settings-check-updates-btn"
+                      className="mc-btn px-3 py-1.5 text-xs font-mono flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isCheckingAppUpdate ? 'animate-spin' : ''}`} />
+                      <span>{isCheckingAppUpdate ? 'Checking...' : 'Check Updates'}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </section>
           )}
 

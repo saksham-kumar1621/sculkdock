@@ -74,7 +74,7 @@ export const BottomStatusBar: React.FC<BottomStatusBarProps> = ({
         )}
 
         <span className="text-obsidian-750">|</span>
-        <span className="text-slate-400 font-mono text-[10px]">SculkDock v1.0.2</span>
+        <span className="text-slate-400 font-mono text-[10px]">SculkDock v1.0.3</span>
       </div>
     </footer>
   );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeftRight, BookOpen } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Sparkles } from 'lucide-react';
 import {
   McGrassBlockIcon,
   McCompassIcon,
@@ -29,6 +29,10 @@ interface SidebarProps {
   mcTheme?: 'dark' | 'classic';
   onToggleMcTheme?: () => void;
   onOpenTutorial?: () => void;
+  hasAppUpdate?: boolean;
+  appUpdateVersion?: string;
+  currentAppVersion?: string;
+  onOpenUpdateModal?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -43,6 +47,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mcTheme = 'dark',
   onToggleMcTheme,
   onOpenTutorial,
+  hasAppUpdate = false,
+  appUpdateVersion,
+  currentAppVersion = '1.0.3',
+  onOpenUpdateModal,
 }) => {
   const navItems = [
     { id: 'dashboard' as NavTab, label: 'Overview', icon: McGrassBlockIcon },
@@ -214,6 +222,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <span>App Tutorial</span>
             </span>
             <span className="font-mono text-[#55ff55] uppercase">7 Steps</span>
+          </button>
+        )}
+
+        {onOpenUpdateModal && (
+          <button
+            type="button"
+            onClick={onOpenUpdateModal}
+            data-testid="sidebar-update-btn"
+            className={`w-full py-1.5 px-2.5 text-[11px] flex items-center justify-between ${
+              hasAppUpdate ? 'mc-btn-green font-bold' : 'mc-btn'
+            }`}
+            aria-label="Check SculkDock app updates"
+          >
+            <span className="flex items-center gap-1.5">
+              <Sparkles
+                className={`w-3.5 h-3.5 ${hasAppUpdate ? 'text-white' : 'text-[#55ffff]'}`}
+                aria-hidden="true"
+              />
+              <span>{hasAppUpdate ? 'Update Ready!' : 'App Updates'}</span>
+            </span>
+            <span className="font-mono uppercase">
+              {hasAppUpdate && appUpdateVersion ? `v${appUpdateVersion}` : `v${currentAppVersion}`}
+            </span>
           </button>
         )}
       </div>
