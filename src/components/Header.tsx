@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { BookOpen, ChevronDown, X } from 'lucide-react';
 import {
   McSearchIcon,
   McFolderIcon,
@@ -22,6 +22,7 @@ interface HeaderProps {
   activeDownloadsCount?: number;
   onOpenModsFolder?: () => void;
   onOpenDownloadManager?: () => void;
+  onOpenTutorial?: () => void;
   currentTab?: string;
   mcTheme?: 'dark' | 'classic';
   onToggleMcTheme?: () => void;
@@ -38,6 +39,7 @@ export const Header: React.FC<HeaderProps> = ({
   activeDownloadsCount = 0,
   onOpenModsFolder,
   onOpenDownloadManager,
+  onOpenTutorial,
   currentTab = 'explore',
   mcTheme = 'dark',
   onToggleMcTheme,
@@ -233,6 +235,19 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right Action Cluster */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+          {onOpenTutorial && (
+            <button
+              type="button"
+              onClick={onOpenTutorial}
+              data-testid="open-tutorial-btn"
+              className="mc-btn px-2.5 py-1.5 text-[11px] flex items-center gap-1.5"
+              title="Open 7-Step Interactive App Tutorial (F1)"
+              aria-label="Open 7-Step App Tutorial"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#55ff55] shrink-0" aria-hidden="true" />
+              <span className="hidden md:inline">Tutorial</span>
+            </button>
+          )}
           {onToggleMcTheme && (
             <button
               type="button"

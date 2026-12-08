@@ -34,6 +34,8 @@ const loadModpackModal = () =>
   import('./components/ModpackModal').then((m) => ({ default: m.ModpackModal }));
 const loadUpdatesMigratorModal = () =>
   import('./components/UpdatesMigratorModal').then((m) => ({ default: m.UpdatesMigratorModal }));
+const loadTutorialModal = () =>
+  import('./components/TutorialModal').then((m) => ({ default: m.TutorialModal }));
 
 const ModDetailDrawer = lazy(loadModDetailDrawer);
 const QuickPresets = lazy(loadQuickPresets);
@@ -42,6 +44,7 @@ const LauncherSettings = lazy(loadLauncherSettings);
 const CrashDoctorModal = lazy(loadCrashDoctorModal);
 const ModpackModal = lazy(loadModpackModal);
 const UpdatesMigratorModal = lazy(loadUpdatesMigratorModal);
+const TutorialModal = lazy(loadTutorialModal);
 import { sanitizeMcVersion } from './utils/format';
 import {
   MinecraftInstance,
@@ -135,6 +138,7 @@ export const App: React.FC = () => {
   const [isInstanceModalOpen, setIsInstanceModalOpen] = useState(false);
   const [isDownloadManagerOpen, setIsDownloadManagerOpen] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+  const [isTutorialOpen, setIsTutorialOpen] = useState(false);
   const [isScanningInstances, setIsScanningInstances] = useState(false);
   const [isLoadingMods, setIsLoadingMods] = useState(false);
   const [isLoadingInstalled, setIsLoadingInstalled] = useState(false);
@@ -199,8 +203,20 @@ export const App: React.FC = () => {
       loadCrashDoctorModal();
       loadModpackModal();
       loadUpdatesMigratorModal();
+      loadTutorialModal();
     }, 350);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const handleF1 = (e: KeyboardEvent) => {
+      if (e.key === 'F1') {
+        e.preventDefault();
+        setIsTutorialOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', handleF1);
+    return () => window.removeEventListener('keydown', handleF1);
   }, []);
 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -1651,6 +1667,7 @@ export const App: React.FC = () => {
             ramAllocationMB={settings.ramAllocationMB || 8192}
             mcTheme={mcTheme}
             onToggleMcTheme={handleToggleMcTheme}
+            onOpenTutorial={() => setIsTutorialOpen(true)}
           />
 
           <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-transparent">
@@ -1667,6 +1684,7 @@ export const App: React.FC = () => {
                 activeInstance && window.api.mods.openFolder(activeInstance.modsPath)
               }
               onOpenDownloadManager={() => setIsDownloadManagerOpen(true)}
+              onOpenTutorial={() => setIsTutorialOpen(true)}
               currentTab={currentTab}
               mcTheme={mcTheme}
               onToggleMcTheme={handleToggleMcTheme}
@@ -1703,6 +1721,7 @@ export const App: React.FC = () => {
                       onChangeRam={handleRamAllocationChange}
                       onOpenInstanceModal={() => setIsInstanceModalOpen(true)}
                       onOpenSettings={() => setCurrentTab('settings')}
+                      onOpenTutorial={() => setIsTutorialOpen(true)}
                       onNavigateToInstalled={() => setCurrentTab('installed')}
                       onNavigateToExplore={() => setCurrentTab('explore')}
                     />
@@ -1923,7 +1942,21 @@ export const App: React.FC = () => {
           activeInstance={activeInstance}
           onSelectInstance={handleSelectInstance}
           onAddCustomFolder={handleAddCustomFolder}
+          onOpenTutorial={() => setIsTutorialOpen(true)}
         />
+
+        <ErrorBoundary fallbackTitle="Tutorial Error">
+          <Suspense fallback={null}>
+            <TutorialModal
+              isOpen={isTutorialOpen}
+              onClose={() => setIsTutorialOpen(false)}
+              onNavigateTab={(tab) => setCurrentTab(tab)}
+              onOpenInstanceModal={() => setIsInstanceModalOpen(true)}
+              onOpenCrashDoctor={() => setIsCrashDoctorOpen(true)}
+              onOpenMigrator={() => handleOpenUpdaterModal('migrate')}
+            />
+          </Suspense>
+        </ErrorBoundary>
 
         <ErrorBoundary fallbackTitle="Mod Details Error">
           <Suspense fallback={null}>

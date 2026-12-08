@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronRight } from 'lucide-react';
 import {
   McChestIcon,
   McCompassIcon,
@@ -44,6 +44,7 @@ interface DashboardViewProps {
   onChangeRam?: (ramMB: number) => void;
   onOpenInstanceModal: () => void;
   onOpenSettings: () => void;
+  onOpenTutorial?: () => void;
   onNavigateToInstalled: () => void;
   onNavigateToExplore: () => void;
 }
@@ -67,6 +68,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onChangeRam,
   onOpenInstanceModal,
   onOpenSettings,
+  onOpenTutorial,
   onNavigateToInstalled,
   onNavigateToExplore,
 }) => {
@@ -123,6 +125,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       icon: McRedstoneIcon,
       onClick: onOpenSettings,
     },
+    ...(onOpenTutorial
+      ? [
+          {
+            label: '7-Step App Tutorial',
+            hint: 'Interactive walkthrough & F1 guide',
+            icon: BookOpen,
+            onClick: onOpenTutorial,
+          },
+        ]
+      : []),
   ];
 
   return (

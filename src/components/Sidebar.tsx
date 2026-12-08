@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeftRight } from 'lucide-react';
+import { ArrowLeftRight, BookOpen } from 'lucide-react';
 import {
   McGrassBlockIcon,
   McCompassIcon,
@@ -27,6 +27,7 @@ interface SidebarProps {
   ramAllocationMB?: number;
   mcTheme?: 'dark' | 'classic';
   onToggleMcTheme?: () => void;
+  onOpenTutorial?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -40,6 +41,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ramAllocationMB = 8192,
   mcTheme = 'dark',
   onToggleMcTheme,
+  onOpenTutorial,
 }) => {
   const navItems = [
     { id: 'dashboard' as NavTab, label: 'Overview', icon: McGrassBlockIcon },
@@ -194,6 +196,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <span className="font-mono text-[#ffffa0] uppercase">
               {mcTheme === 'classic' ? 'Stone #C6' : 'Deepslate'}
             </span>
+          </button>
+        )}
+
+        {onOpenTutorial && (
+          <button
+            type="button"
+            onClick={onOpenTutorial}
+            data-testid="sidebar-tutorial-btn"
+            className="mc-btn w-full py-1.5 px-2.5 text-[11px] flex items-center justify-between"
+            aria-label="Open 7-step interactive app tutorial"
+          >
+            <span className="flex items-center gap-1.5">
+              <BookOpen className="w-3.5 h-3.5 text-[#55ff55]" aria-hidden="true" />
+              <span>App Tutorial</span>
+            </span>
+            <span className="font-mono text-[#55ff55] uppercase">7 Steps</span>
           </button>
         )}
       </div>

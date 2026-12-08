@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ArrowLeft, X } from 'lucide-react';
+import { ArrowRight, ArrowLeft, BookOpen, X } from 'lucide-react';
 import { McCheckIcon, McFolderIcon, McCompassIcon } from './McIcons';
 import { MinecraftInstance } from '../types';
 import { Logo } from './Logo';
@@ -13,6 +13,7 @@ interface OnboardingModalProps {
   activeInstance: MinecraftInstance | null;
   onSelectInstance: (instance: MinecraftInstance) => void;
   onAddCustomFolder?: () => void;
+  onOpenTutorial?: () => void;
 }
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({
@@ -22,6 +23,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   activeInstance,
   onSelectInstance,
   onAddCustomFolder,
+  onOpenTutorial,
 }) => {
   const [step, setStep] = useState<number>(1);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -199,7 +201,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   All mod installs and dependency resolutions will sync to this directory.
                 </p>
 
-                <div className="pt-2 flex items-center justify-between">
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setStep(2)}
@@ -208,14 +210,29 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={onFinish}
-                    className="mc-btn-green flex items-center justify-center gap-2 px-6 py-2.5 text-xs"
-                  >
-                    <McCompassIcon className="w-4 h-4" />
-                    <span>Start Discovering Mods</span>
-                  </button>
+                  <div className="flex items-center gap-2 ml-auto">
+                    {onOpenTutorial && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onFinish();
+                          onOpenTutorial();
+                        }}
+                        className="mc-btn flex items-center gap-1.5 px-4 py-2 text-xs"
+                      >
+                        <BookOpen className="w-3.5 h-3.5 text-[#55ff55]" />
+                        <span>7-Step Tutorial</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={onFinish}
+                      className="mc-btn-green flex items-center justify-center gap-2 px-5 py-2.5 text-xs"
+                    >
+                      <McCompassIcon className="w-4 h-4" />
+                      <span>Start Discovering Mods</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
