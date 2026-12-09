@@ -9,6 +9,8 @@ import {
   ModpackPlaystyle,
   SkinModelVariant,
   SkinEntry,
+  CoopTunnelProvider,
+  CoopTunnelState,
 } from '../types';
 import {
   buildCuratedRecommendations,
@@ -896,6 +898,101 @@ export function initializeBrowserFallback() {
         return parseGitHubReleasePayload(data, '1.0.3');
       },
     },
+    coop: (() => {
+      const listeners = new Set<(s: CoopTunnelState) => void>();
+      let simState: CoopTunnelState = {
+        status: 'idle',
+        provider: 'pinggy',
+        localPort: 25565,
+        publicAddress: null,
+        startedAt: null,
+        expiresInMinutes: null,
+        activeConnections: 0,
+        totalConnections: 0,
+        error: null,
+        logs: [],
+      };
+      const emit = () => {
+        const snap = { ...simState, logs: [...simState.logs] };
+        listeners.forEach((cb) => cb(snap));
+        return snap;
+      };
+      return {
+        getToolsStatus: async () => ({
+          pinggyBuiltinReady: true,
+          boreInstalled: false,
+          borePath: null,
+          playitInstalled: false,
+          playitPath: null,
+        }),
+        detectLanPorts: async () => [
+          {
+            port: 54321,
+            source: 'latest_log' as const,
+            label: 'Open to LAN (latest.log)',
+            online: true,
+            motd: 'SculkDock Co-Op World',
+            versionName: 'Fabric 1.21.4',
+          },
+          {
+            port: 25565,
+            source: 'local_server' as const,
+            label: 'Default MC Server Port',
+            online: false,
+          },
+        ],
+        pingServer: async (host: string, port = 25565) => ({
+          host,
+          port,
+          online: true,
+          latencyMs: 38,
+          versionName: 'Fabric 1.21.4',
+          protocol: 769,
+          playersOnline: 1,
+          playersMax: 8,
+          motd: 'SculkDock Co-Op World (Preview)',
+        }),
+        startTunnel: async (
+          provider: CoopTunnelProvider,
+          localPort: number,
+          pinggyToken?: string
+        ) => {
+          simState = {
+            status: 'online',
+            provider,
+            localPort,
+            publicAddress:
+              provider === 'bore'
+                ? 'bore.pub:41892'
+                : 'preview-demo.a.free.pinggy.link:38412',
+            startedAt: new Date().toISOString(),
+            expiresInMinutes: provider === 'pinggy' && !pinggyToken ? 60 : null,
+            activeConnections: 0,
+            totalConnections: 0,
+            error: null,
+            logs: [`Preview simulated ${provider.toUpperCase()} tunnel -> 127.0.0.1:${localPort}`],
+          };
+          return emit();
+        },
+        stopTunnel: async () => {
+          simState = {
+            ...simState,
+            status: 'idle',
+            publicAddress: null,
+            startedAt: null,
+            expiresInMinutes: null,
+            activeConnections: 0,
+            error: null,
+          };
+          return emit();
+        },
+        getTunnelState: async () => ({ ...simState, logs: [...simState.logs] }),
+        onTunnelStateChange: (cb: (s: CoopTunnelState) => void) => {
+          listeners.add(cb);
+          return () => listeners.delete(cb);
+        },
+      };
+    })(),
     windowControls: {
       isElectron: false,
       minimize: async () => { },

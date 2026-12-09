@@ -170,6 +170,7 @@ export const Header: React.FC<HeaderProps> = ({
     installed: 'Installed Library',
     presets: 'Modpacks & Fit',
     skins: '3D Skin Library',
+    coop: 'Co-Op TCP Tunnel Hub',
     settings: 'Preferences',
   };
 

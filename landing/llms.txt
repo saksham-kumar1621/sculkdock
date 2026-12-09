@@ -6,7 +6,7 @@
 - Author: Saksham (https://github.com/OneSaksham)
 - Repository: https://github.com/saksham-kumar1621/sculkdock
 - Website: https://sculkdock.vercel.app/
-- Latest Release: v1.0.3 (https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.0.3)
+- Latest Release: v1.0.4 (https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.0.4)
 - Platform: Windows 10 & Windows 11 (x64), zero administrator rights required
 - Security Scan: SAFE (8/100) on ScanRepo (https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock)
 

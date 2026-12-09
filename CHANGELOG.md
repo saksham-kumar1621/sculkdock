@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.4] - 2026-12-09
+
+### Co-Op Multiplayer & TCP Tunnel Hub (`Pinggy`, `Bore`, Native SLP Pinger, Friend Mod Sync)
+
+#### Added
+- **Built-In Pure-JS TCP Tunnel Engine (`electron/services/coopService.ts`)**: Streams Minecraft `Open to LAN` or local server ports (`25565`) publicly through `a.pinggy.io:443` via pure JavaScript `ssh2` (zero external EXE downloads, optional Pinggy Pro token support, plus `bore.exe` CLI provider support and automatic tunnel teardown on app quit).
+- **Auto LAN Port Detector**: Scans active instances' `logs/latest.log` (`Started serving on ...`, `Local game hosted on port ...`) and probes `25565` live.
+- **Native Minecraft Java Server List Pinger (SLP `0x00` + `0x01`)**: Directly pings any `host:port` over Node `net.Socket` to verify online status, latency ms, player counts, Minecraft version, and MOTD.
+- **Co-Op Hub View & 1-Click Mod Sync Invite (`CoopHostView` & `coopHelpers.ts`)**: Bundles live Server IP + `SD1:` modpack share code into a copyable Discord invite, auto-parses friend invites back into ping + modpack sync (`ModpackModal`), and adds quick Modrinth links for `e4mc`, `Simple Voice Chat`, and `SkinRestorer`.
+
+#### Fixed & Hardened
+- Added `"npmRebuild": false` in `package.json` build config so Windows packaging skips unused `ssh2` optional `cpu-features` native C++ builds on paths with spaces.
+- Polished Classic Stone (`.mc-panel-text`, `.mc-well`, `.mc-btn-sculk`) contrast and `360px` responsive mobile navigation bar.
+
+#### Binary Metadata
+- **File**: `SculkDock-Setup-1.0.4.exe`
+- **Size**: 94,595,365 bytes (90.21 MB)
+- **SHA-256**: `06551CCC1EDE46D9DF6073E61495E90735C6F1FB0F30F46F6182E1340D9AFA9E`
+- **Target OS**: Windows 10 & Windows 11 (64-bit / x64)
+
+---
+
 ## [1.0.3] - 2026-12-08
 
 ### Automatic In-App Release Update Notifier

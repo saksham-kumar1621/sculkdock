@@ -644,5 +644,66 @@ export interface AppUpdateInfo {
   checkedAt: string;
 }
 
+// =========================================================================
+// PRIORITY 10: Co-Op Multiplayer Tunnel Hub, SLP Pinger & Friend Sync
+// =========================================================================
+
+export type CoopTunnelProvider = 'pinggy' | 'bore';
+
+export type CoopTunnelStatus = 'idle' | 'connecting' | 'online' | 'error';
+
+export interface CoopTunnelState {
+  status: CoopTunnelStatus;
+  provider: CoopTunnelProvider;
+  localPort: number;
+  publicAddress: string | null;
+  startedAt: string | null;
+  expiresInMinutes: number | null;
+  activeConnections: number;
+  totalConnections: number;
+  error: string | null;
+  logs: string[];
+}
+
+export interface LanPortCandidate {
+  port: number;
+  source: 'latest_log' | 'local_server' | 'running_process';
+  label: string;
+  online: boolean;
+  motd?: string;
+  versionName?: string;
+}
+
+export interface MinecraftServerPing {
+  host: string;
+  port: number;
+  online: boolean;
+  latencyMs: number | null;
+  versionName?: string;
+  protocol?: number;
+  playersOnline?: number;
+  playersMax?: number;
+  motd?: string;
+  error?: string;
+}
+
+export interface CoopSystemToolsStatus {
+  pinggyBuiltinReady: boolean;
+  boreInstalled: boolean;
+  borePath: string | null;
+  playitInstalled: boolean;
+  playitPath: string | null;
+}
+
+export interface CoopInviteParsed {
+  address: string;
+  host: string;
+  port: number;
+  syncCode?: string;
+  mcVersion?: string;
+  loader?: string;
+}
+
+
 
 

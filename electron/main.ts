@@ -18,6 +18,7 @@ import { UpdaterMigratorService } from './services/updaterMigrator';
 import { HardwareProfilerService } from './services/hardwareProfiler';
 import { SkinService } from './services/skinService';
 import { AppUpdateService } from './services/appUpdateService';
+import { CoopService } from './services/coopService';
 import {
   AppSettings,
   ModSearchFilter,
@@ -32,6 +33,7 @@ import {
   MigrationExecuteOptions,
   ModpackPlaystyle,
   SkinModelVariant,
+  CoopTunnelProvider,
 } from '../src/types';
 
 let mainWindow: BrowserWindow | null = null;
@@ -63,6 +65,7 @@ const updaterMigrator = new UpdaterMigratorService(
 const hardwareProfiler = new HardwareProfilerService(modrinthClient);
 const skinService = new SkinService(launcherDetector);
 const appUpdateService = new AppUpdateService();
+const coopService = new CoopService();
 
 // Authorized directory roots (detected instances, saved custom instances, and explicit file dialog selections)
 const authorizedRoots = new Set<string>();
@@ -202,6 +205,10 @@ app.whenReady().then(async () => {
       createWindow();
     }
   });
+});
+
+app.on('before-quit', () => {
+  coopService.stopTunnel(null);
 });
 
 app.on('window-all-closed', () => {
@@ -1086,5 +1093,49 @@ function setupIpcHandlers() {
   ipcMain.handle('appUpdate:check', async (event, forceRefresh = false) => {
     assertValidSender(event);
     return appUpdateService.checkForUpdates(Boolean(forceRefresh));
+  });
+
+  // =========================================================================
+  // PRIORITY 10: Co-Op Multiplayer Tunnel Hub, SLP Pinger & Friend Sync
+  // =========================================================================
+  ipcMain.handle('coop:getToolsStatus', async (event) => {
+    assertValidSender(event);
+    return coopService.probeSystemTools();
+  });
+
+  ipcMain.handle('coop:detectLanPorts', async (event, rootPath?: string) => {
+    assertValidSender(event);
+    if (rootPath && !isPathWithinAuthorizedRoots(rootPath)) {
+      throw new Error('Access denied: instance root outside authorized boundaries.');
+    }
+    return coopService.detectLocalGamePorts(rootPath);
+  });
+
+  ipcMain.handle('coop:pingServer', async (event, host: string, port = 25565) => {
+    assertValidSender(event);
+    return coopService.pingMinecraftServer(host, port);
+  });
+
+  ipcMain.handle(
+    'coop:startTunnel',
+    async (
+      event,
+      provider: CoopTunnelProvider,
+      localPort: number,
+      pinggyToken?: string
+    ) => {
+      assertValidSender(event);
+      return coopService.startTunnel(provider, localPort, pinggyToken, mainWindow);
+    }
+  );
+
+  ipcMain.handle('coop:stopTunnel', async (event) => {
+    assertValidSender(event);
+    return coopService.stopTunnel(mainWindow);
+  });
+
+  ipcMain.handle('coop:getTunnelState', async (event) => {
+    assertValidSender(event);
+    return coopService.getTunnelState();
   });
 }

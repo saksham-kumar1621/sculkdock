@@ -208,3 +208,15 @@ export const McSkinIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
     <rect x="6" y="11" width="4" height="2" fill="#7c4d3a" />
   </svg>
 );
+
+export const McLanIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={className} aria-hidden="true">
+    <rect x="2" y="2" width="12" height="12" fill="#1e293b" />
+    <rect x="3" y="3" width="10" height="10" fill="#0f172a" />
+    <rect x="5" y="10" width="6" height="2" fill="#22c55e" />
+    <rect x="6" y="7" width="4" height="2" fill="#38bdf8" />
+    <rect x="7" y="4" width="2" height="2" fill="#55ff55" />
+    <rect x="4" y="5" width="2" height="2" fill="#38bdf8" />
+    <rect x="10" y="5" width="2" height="2" fill="#38bdf8" />
+  </svg>
+);

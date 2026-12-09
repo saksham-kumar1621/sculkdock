@@ -9,13 +9,14 @@ import {
   McSwordIcon,
   McFolderIcon,
   McSkinIcon,
+  McLanIcon,
 } from './McIcons';
 import { MinecraftInstance, DownloadStatus } from '../types';
 import { Logo } from './Logo';
 import { sanitizeMcVersion } from '../utils/format';
 import { TextShimmer } from './ui/TextShimmer';
 
-export type NavTab = 'dashboard' | 'explore' | 'installed' | 'presets' | 'skins' | 'settings';
+export type NavTab = 'dashboard' | 'explore' | 'installed' | 'presets' | 'skins' | 'coop' | 'settings';
 
 interface SidebarProps {
   currentTab: NavTab;
@@ -49,7 +50,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenTutorial,
   hasAppUpdate = false,
   appUpdateVersion,
-  currentAppVersion = '1.0.3',
+  currentAppVersion = '1.0.4',
   onOpenUpdateModal,
 }) => {
   const navItems = [
@@ -58,6 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'installed' as NavTab, label: 'Installed Library', icon: McChestIcon, badge: installedCount },
     { id: 'presets' as NavTab, label: 'Modpacks & Fit', icon: McAnvilIcon },
     { id: 'skins' as NavTab, label: 'Skin Library', icon: McSkinIcon },
+    { id: 'coop' as NavTab, label: 'Co-Op Hub', icon: McLanIcon },
     { id: 'settings' as NavTab, label: 'Preferences', icon: McRedstoneIcon },
   ];
 

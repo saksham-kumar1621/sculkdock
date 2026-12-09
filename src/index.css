@@ -224,6 +224,35 @@
     inset -2px -2px 0 #cf5354;
 }
 
+/* Deep Sculk Cyan Action Lobby Button */
+.mc-btn-sculk {
+  background-color: #0e5961;
+  color: #ffffff;
+  border: 2px solid #04181a;
+  box-shadow:
+    inset 2px 2px 0 #269fa9,
+    inset -2px -4px 0 #073035;
+  text-shadow: 1px 1px 0 #041d20;
+  transition: background-color 110ms ease, transform 75ms ease, box-shadow 75ms ease, color 110ms ease;
+}
+
+.mc-btn-sculk:hover:not(:disabled) {
+  background-color: #14707a;
+  color: #56f2e2;
+}
+
+.mc-btn-sculk:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0 #073035,
+    inset -2px -2px 0 #269fa9;
+}
+
+.mc-btn-sculk:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 /* Segmented Minecraft XP Progress Bar */
 .mc-xp-bar {
   position: relative;

@@ -35,6 +35,11 @@ import {
   SkinTexturePayload,
   SkinApplyResult,
   AppUpdateInfo,
+  CoopTunnelProvider,
+  CoopTunnelState,
+  LanPortCandidate,
+  MinecraftServerPing,
+  CoopSystemToolsStatus,
 } from '../src/types';
 
 const api = {
@@ -359,6 +364,30 @@ const api = {
       ipcRenderer.invoke('appUpdate:getCurrentVersion'),
     check: (forceRefresh = false): Promise<AppUpdateInfo> =>
       ipcRenderer.invoke('appUpdate:check', forceRefresh),
+  },
+  coop: {
+    getToolsStatus: (): Promise<CoopSystemToolsStatus> =>
+      ipcRenderer.invoke('coop:getToolsStatus'),
+    detectLanPorts: (rootPath?: string): Promise<LanPortCandidate[]> =>
+      ipcRenderer.invoke('coop:detectLanPorts', rootPath),
+    pingServer: (host: string, port = 25565): Promise<MinecraftServerPing> =>
+      ipcRenderer.invoke('coop:pingServer', host, port),
+    startTunnel: (
+      provider: CoopTunnelProvider,
+      localPort: number,
+      pinggyToken?: string
+    ): Promise<CoopTunnelState> =>
+      ipcRenderer.invoke('coop:startTunnel', provider, localPort, pinggyToken),
+    stopTunnel: (): Promise<CoopTunnelState> => ipcRenderer.invoke('coop:stopTunnel'),
+    getTunnelState: (): Promise<CoopTunnelState> => ipcRenderer.invoke('coop:getTunnelState'),
+    onTunnelStateChange: (callback: (state: CoopTunnelState) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, state: CoopTunnelState) =>
+        callback(state);
+      ipcRenderer.on('coop:tunnel-state', listener);
+      return () => {
+        ipcRenderer.removeListener('coop:tunnel-state', listener);
+      };
+    },
   },
   windowControls: {
     isElectron: true,

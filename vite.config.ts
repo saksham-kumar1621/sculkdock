@@ -19,7 +19,7 @@ export default defineConfig({
             outDir: 'dist-electron',
             minify: false,
             rollupOptions: {
-              external: ['electron', 'crypto', 'fs', 'fs/promises', 'path', 'os', 'https', 'http', 'stream', 'url', 'child_process', 'util'],
+              external: ['electron', 'ssh2', 'net', 'crypto', 'fs', 'fs/promises', 'path', 'os', 'https', 'http', 'stream', 'url', 'child_process', 'util'],
             },
           },
         },
