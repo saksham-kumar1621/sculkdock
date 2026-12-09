@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.0] - 2026-12-09
+
+### Legacy-Style Play Engine, Game Optimization Stacks, External Launcher Link & Live Friends Squad
+
+#### Added
+- **Legacy-Style Bottom Play Bar (`BottomPlayBar`) & Zero-Login Inline Player (`AccountService`)**: Instant offline player switching right on the Play Bar with optional Windows DPAPI (`safeStorage`) encrypted Microsoft Live / Xbox Live / Minecraft authentication.
+- **1-Click Ready-to-Play Game Stacks (`gameFlavors.ts` & `GameLauncherService`)**: Full Minecraft Release catalog (`1.7.2` through latest `26.x`) paired with automatic loader & mod installation on PLAY (`Vanilla`, `Fabric + Iris + Sodium`, `Fabric + Sodium`, `NeoForge + Iris`, `NeoForge + Sodium`, `Forge + Embeddium + Oculus`, `Forge + Embeddium`, and `Vivecraft VR`) + SHA-1 verified library/asset downloading and Windows native DLL extraction.
+- **Shared Legacy / Modrinth File Reuse & External Launcher Link (`ExternalLauncherService`)**: Automatically detects & reuses existing `versions/`, `libraries/`, and `assets/` from `.tlauncher/legacy/Minecraft`, `.minecraft`, and `ModrinthApp/meta`, plus adds 1-click **Open Legacy / Link `.exe`** buttons in Dashboard & Play Bar.
+- **Live Co-Op Friends Squad (`FriendsService`, `FriendsSquadSection`, & `relay/worker.ts`)**: Cryptographically signed Ed25519 `SD-FR1:` Friend Cards (DPAPI protected) + pre-configured free-tier **Cloudflare Workers Durable Object Relay** (`https://sculkdock-friends-relay.sakshamkumar1621.workers.dev`) with mutual-consent presence sync, live Pinggy Co-Op `[Join World]` quick-play (`--quickPlayMultiplayer`), and Invisible/Solo toggle.
+- **Live Minecraft Game Console (`GameConsoleModal`)**: Streaming stdout/stderr log viewer with Stop Game, Copy, Clear, and direct Crash Doctor jump on non-zero exits.
+
+#### Fixed
+- Responsive layout polish verified cleanly across `360px`, `480px`, `768px`, `1024px`, and `1440px` viewports (two-row mobile `BottomPlayBar`, non-clipping `Header` wrap, `xl:flex-row` Friends Squad identity banner).
+
+#### Binary Metadata
+- **File**: `SculkDock-Setup-1.1.0.exe`
+- **Size**: 94,645,927 bytes (90.26 MB)
+- **SHA-256**: `1E5B994079474D10E081625B1DE41A1B766CCE1C8DCBADE1CF598420DC6CF121`
+- **Target OS**: Windows 10 & Windows 11 (64-bit / x64)
+
+---
+
 ## [1.0.4] - 2026-12-09
 
 ### Co-Op Multiplayer & TCP Tunnel Hub (`Pinggy`, `Bore`, Native SLP Pinger, Friend Mod Sync)

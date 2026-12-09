@@ -242,7 +242,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right Action Cluster */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 w-full sm:w-auto sm:ml-auto">
           {hasAppUpdate && onOpenUpdateModal && (
             <button
               type="button"

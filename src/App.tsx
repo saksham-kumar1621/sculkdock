@@ -22,6 +22,9 @@ import { OnboardingModal } from './components/OnboardingModal';
 import { AppUpdateBanner, AppUpdateModal } from './components/AppUpdateModal';
 import { ToastContainer, ToastMessage } from './components/ToastContainer';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { BottomPlayBar } from './components/BottomPlayBar';
+import { AccountModal } from './components/AccountModal';
+import { GameConsoleModal } from './components/GameConsoleModal';
 
 const loadModDetailDrawer = () =>
   import('./components/ModDetailDrawer').then((m) => ({ default: m.ModDetailDrawer }));
@@ -77,6 +80,11 @@ import {
   MigrationExecuteResult,
   SystemHardwareProfile,
   AppUpdateInfo,
+  AccountsState,
+  LaunchableVersionEntry,
+  LauncherProgressState,
+  GameFlavorId,
+  DetectedExternalLauncher,
 } from './types';
 
 export const App: React.FC = () => {
@@ -188,11 +196,34 @@ export const App: React.FC = () => {
   const [hardwareProfile, setHardwareProfile] = useState<SystemHardwareProfile | null>(null);
 
   // Priority 9: App Self-Update Notifier (GitHub Releases)
-  const [appCurrentVersion, setAppCurrentVersion] = useState<string>('1.0.4');
+  const [appCurrentVersion, setAppCurrentVersion] = useState<string>('1.1.0');
   const [appUpdateInfo, setAppUpdateInfo] = useState<AppUpdateInfo | null>(null);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isCheckingAppUpdate, setIsCheckingAppUpdate] = useState(false);
   const [appUpdateError, setAppUpdateError] = useState<string | null>(null);
+  const [accountsState, setAccountsState] = useState<AccountsState>({
+    activeAccountId: null,
+    accounts: [],
+  });
+  const [launchableVersions, setLaunchableVersions] = useState<LaunchableVersionEntry[]>([]);
+  const [selectedLaunchVersionId, setSelectedLaunchVersionId] = useState<string>('');
+  const [selectedFlavor, setSelectedFlavor] = useState<GameFlavorId>('fabric-iris');
+  const [launchProgress, setLaunchProgress] = useState<LauncherProgressState>({
+    phase: 'idle',
+    message: 'Ready to launch Minecraft',
+    completedFiles: 0,
+    totalFiles: 0,
+    percentage: 0,
+    versionId: null,
+    instanceRoot: null,
+    pid: null,
+    lastExitCode: null,
+    error: null,
+  });
+  const [launchConsoleLogs, setLaunchConsoleLogs] = useState<string[]>([]);
+  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+  const [isConsoleModalOpen, setIsConsoleModalOpen] = useState(false);
+  const [externalLaunchers, setExternalLaunchers] = useState<DetectedExternalLauncher[]>([]);
   const [dismissedUpdateVersion, setDismissedUpdateVersion] = useState<string | null>(() => {
     try {
       return window.localStorage.getItem('sculkdock-dismissed-update-version');
@@ -229,6 +260,7 @@ export const App: React.FC = () => {
       loadUpdatesMigratorModal();
       loadTutorialModal();
       loadSkinLibraryView();
+      loadCoopHostView();
     }, 350);
     return () => window.clearTimeout(timer);
   }, []);
@@ -550,6 +582,174 @@ export const App: React.FC = () => {
       cleanup();
     };
   }, [addToast, loadInstalledMods, refreshInstanceEcosystem]);
+
+  // Load Accounts, Launcher Progress & Streamed Console Logs
+  useEffect(() => {
+    window.api.accounts
+      .getState()
+      .then((s) => setAccountsState(s))
+      .catch(() => {});
+
+    window.api.launcher
+      .getProgress()
+      .then((p) => setLaunchProgress(p))
+      .catch(() => {});
+
+    window.api.launcher
+      .getLogs()
+      .then((logs) => setLaunchConsoleLogs(logs))
+      .catch(() => {});
+
+    window.api.externalLauncher
+      .detect()
+      .then((list) => setExternalLaunchers(list))
+      .catch(() => {});
+
+    const unsubProgress = window.api.launcher.onProgressChange((next) => {
+      setLaunchProgress((prev) => {
+        if (prev.phase === 'running' && next.phase === 'error' && next.lastExitCode) {
+          addToast(
+            'error',
+            `Minecraft Crashed (Exit ${next.lastExitCode})`,
+            'Open Console or Crash Doctor to inspect what caused the crash.'
+          );
+        }
+        return next;
+      });
+    });
+
+    const unsubLog = window.api.launcher.onConsoleLog((line) => {
+      setLaunchConsoleLogs((prev) => [...prev.slice(-399), line]);
+    });
+
+    return () => {
+      unsubProgress();
+      unsubLog();
+    };
+  }, [addToast]);
+
+  // Refresh Launchable Versions for the Active Instance
+  useEffect(() => {
+    if (!activeInstance) {
+      setLaunchableVersions([]);
+      setSelectedLaunchVersionId('');
+      return;
+    }
+    let cancelled = false;
+    window.api.launcher
+      .getVersions(activeInstance.rootPath)
+      .then((list) => {
+        if (cancelled) return;
+        setLaunchableVersions(list);
+        const preferredModded = list.find(
+          (v) =>
+            v.isInstalledLocally &&
+            v.loader === filter.loader &&
+            v.gameVersion === filter.version
+        );
+        const firstLocal = list.find((v) => v.isInstalledLocally);
+        const fallback = preferredModded || firstLocal || list[0];
+        if (fallback) {
+          setSelectedLaunchVersionId((prev) => {
+            if (prev && list.some((x) => x.id === prev)) return prev;
+            if (fallback.isInstalledLocally && fallback.releaseType === 'modded') {
+              setSelectedFlavor('installed_profile');
+            } else {
+              setSelectedFlavor('fabric-iris');
+            }
+            return fallback.id;
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLaunchableVersions([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeInstance, filter.loader, filter.version, runtimeRefreshTrigger]);
+
+  const activeAccount = useMemo(
+    () =>
+      accountsState.accounts.find((a) => a.id === accountsState.activeAccountId) ||
+      accountsState.accounts[0] ||
+      null,
+    [accountsState]
+  );
+
+  const handleLaunchMinecraft = useCallback(
+    async (quickPlayServer?: { host: string; port: number }) => {
+      if (!activeInstance) {
+        addToast('info', 'Select Instance First', 'Pick a target Minecraft instance before launching.');
+        setIsInstanceModalOpen(true);
+        return;
+      }
+      const targetVer = selectedLaunchVersionId || launchableVersions[0]?.id;
+      if (!targetVer) {
+        addToast('error', 'No Version Selected', 'Pick a Minecraft or modded profile from the Play Bar.');
+        return;
+      }
+
+      try {
+        await window.api.launcher.launch({
+          instanceRoot: activeInstance.rootPath,
+          versionId: targetVer,
+          flavor: selectedFlavor,
+          ramAllocationMB: settings.ramAllocationMB || 8192,
+          quickPlayServer,
+        });
+        addToast(
+          'success',
+          quickPlayServer ? 'Launching & Joining Co-Op...' : 'Preparing Minecraft...',
+          `Launching ${targetVer} (${activeAccount?.username || 'Player'})`
+        );
+      } catch (err: any) {
+        addToast('error', 'Launch Failed', err?.message || 'Unable to launch Minecraft.');
+      }
+    },
+    [
+      activeInstance,
+      activeAccount,
+      selectedLaunchVersionId,
+      selectedFlavor,
+      launchableVersions,
+      settings.ramAllocationMB,
+      addToast,
+    ]
+  );
+
+  const handleStopMinecraft = useCallback(async () => {
+    try {
+      await window.api.launcher.stop();
+      addToast('info', 'Game Stopped', 'Minecraft process terminated.');
+    } catch (err: any) {
+      addToast('error', 'Stop Failed', err?.message || 'Could not stop process cleanly.');
+    }
+  }, [addToast]);
+
+  const handleLaunchExternalLauncher = useCallback(
+    async (exePath: string) => {
+      try {
+        const res = await window.api.externalLauncher.launch(exePath);
+        addToast('success', 'Opening Launcher App', `Started ${res.name}`);
+      } catch (err: any) {
+        addToast('error', 'Could Not Open Launcher', err?.message || 'Launcher .exe failed to start.');
+      }
+    },
+    [addToast]
+  );
+
+  const handlePickExternalLauncher = useCallback(async () => {
+    try {
+      const picked = await window.api.externalLauncher.pickExe();
+      if (!picked) return;
+      const updated = await window.api.externalLauncher.detect();
+      setExternalLaunchers(updated);
+      addToast('success', 'Launcher Linked', `${picked.name} saved cleanly.`);
+    } catch (err: any) {
+      addToast('error', 'Link Failed', err?.message || 'Could not link .exe file.');
+    }
+  }, [addToast]);
 
   // 2. Search Mods from Modrinth with Sequence Guard & Debounce
   const searchTimeoutRef = useRef<number | null>(null);
@@ -1837,6 +2037,9 @@ export const App: React.FC = () => {
                       isInstallingStarter={installingBundleId === 'fps-booster'}
                       onChangeRam={handleRamAllocationChange}
                       onOpenInstanceModal={() => setIsInstanceModalOpen(true)}
+                      externalLaunchers={externalLaunchers}
+                      onLaunchExternalLauncher={handleLaunchExternalLauncher}
+                      onPickExternalLauncher={handlePickExternalLauncher}
                       onOpenSettings={() => setCurrentTab('settings')}
                       onOpenTutorial={() => setIsTutorialOpen(true)}
                       onNavigateToInstalled={() => setCurrentTab('installed')}
@@ -2009,6 +2212,9 @@ export const App: React.FC = () => {
                           }));
                           setCurrentTab('explore');
                         }}
+                        onLaunchJoinServer={async (host, port) => {
+                          await handleLaunchMinecraft({ host, port });
+                        }}
                         onToast={addToast}
                       />
                     </Suspense>
@@ -2053,6 +2259,45 @@ export const App: React.FC = () => {
                 </motion.div>
               </AnimatePresence>
             </main>
+
+            {/* Legacy-Style Sticky Bottom Play Bar */}
+            <BottomPlayBar
+              activeInstance={activeInstance}
+              activeAccount={activeAccount}
+              launchableVersions={launchableVersions}
+              selectedVersionId={selectedLaunchVersionId}
+              onSelectVersionId={setSelectedLaunchVersionId}
+              selectedFlavor={selectedFlavor}
+              onSelectFlavor={setSelectedFlavor}
+              onQuickOfflineRename={async (username) => {
+                try {
+                  const next = await window.api.accounts.setQuickOffline(username);
+                  setAccountsState(next);
+                  addToast('success', 'Player Updated', `Ready to play as ${username}`);
+                } catch (err: any) {
+                  addToast('error', 'Invalid Username', err?.message || '3-16 letters/numbers/underscore.');
+                }
+              }}
+              ramAllocationMB={settings.ramAllocationMB || 8192}
+              progressState={launchProgress}
+              activeDownloadsCount={Array.from(downloadItems.values()).filter(
+                (d) =>
+                  d.status === 'downloading' ||
+                  d.status === 'verifying' ||
+                  d.status === 'installing'
+              ).length}
+              onOpenAccountModal={() => setIsAccountModalOpen(true)}
+              onOpenConsoleModal={() => setIsConsoleModalOpen(true)}
+              onOpenDownloadManager={() => setIsDownloadManagerOpen(true)}
+              primaryExternalLauncher={
+                externalLaunchers.find((l) => l.source === activeInstance?.launcherType) ||
+                externalLaunchers[0] ||
+                null
+              }
+              onLaunchExternalLauncher={handleLaunchExternalLauncher}
+              onPlayClick={() => handleLaunchMinecraft()}
+              onStopClick={handleStopMinecraft}
+            />
 
             {/* Mobile & Tablet Bottom Navigation Bar (< 1024px) */}
             <nav
@@ -2213,6 +2458,62 @@ export const App: React.FC = () => {
             />
           </Suspense>
         </ErrorBoundary>
+
+        <AccountModal
+          isOpen={isAccountModalOpen}
+          onClose={() => setIsAccountModalOpen(false)}
+          accountsState={accountsState}
+          onAddOffline={async (username) => {
+            try {
+              const next = await window.api.accounts.addOffline(username);
+              setAccountsState(next);
+              addToast('success', 'Offline Player Ready', `Active profile: ${username}`);
+            } catch (err: any) {
+              addToast('error', 'Invalid Username', err?.message || 'Could not add local account.');
+            }
+          }}
+          onSignInMicrosoft={async () => {
+            try {
+              const next = await window.api.accounts.signInMicrosoft();
+              setAccountsState(next);
+              const activeAcc = next.accounts.find((a) => a.id === next.activeAccountId);
+              addToast('success', 'Microsoft Signed In', `Welcome back, ${activeAcc?.username || 'Player'}!`);
+            } catch (err: any) {
+              addToast('error', 'Microsoft Sign-In Failed', err?.message || 'Authentication cancelled.');
+            }
+          }}
+          onSelectAccount={async (accountId) => {
+            try {
+              const next = await window.api.accounts.select(accountId);
+              setAccountsState(next);
+            } catch (err: any) {
+              addToast('error', 'Switch Failed', err?.message || 'Could not switch account.');
+            }
+          }}
+          onRemoveAccount={async (accountId) => {
+            try {
+              const next = await window.api.accounts.remove(accountId);
+              setAccountsState(next);
+              addToast('info', 'Account Removed', 'Player removed from SculkDock.');
+            } catch (err: any) {
+              addToast('error', 'Remove Failed', err?.message || 'Could not remove account.');
+            }
+          }}
+        />
+
+        <GameConsoleModal
+          isOpen={isConsoleModalOpen}
+          onClose={() => setIsConsoleModalOpen(false)}
+          logs={launchConsoleLogs}
+          progressState={launchProgress}
+          onClearLogs={() => {
+            setLaunchConsoleLogs([]);
+            window.api.launcher.clearLogs().catch(() => {});
+          }}
+          onStopGame={handleStopMinecraft}
+          onOpenCrashDoctor={() => setIsCrashDoctorOpen(true)}
+          onToast={addToast}
+        />
 
         <InstanceModal
           isOpen={isInstanceModalOpen}

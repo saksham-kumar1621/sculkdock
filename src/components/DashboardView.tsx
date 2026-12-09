@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { ArrowRight, BookOpen, ChevronRight } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronRight, ExternalLink, FolderSearch } from 'lucide-react';
 import {
   McChestIcon,
   McCompassIcon,
@@ -19,6 +19,7 @@ import {
   InstalledMod,
   DownloadItem,
   HealthScanReport,
+  DetectedExternalLauncher,
 } from '../types';
 import { formatBytes, formatNumber, sanitizeMcVersion } from '../utils/format';
 import { SpotlightPanel } from './ui/SpotlightPanel';
@@ -43,6 +44,9 @@ interface DashboardViewProps {
   isInstallingStarter?: boolean;
   onChangeRam?: (ramMB: number) => void;
   onOpenInstanceModal: () => void;
+  externalLaunchers?: DetectedExternalLauncher[];
+  onLaunchExternalLauncher?: (exePath: string) => Promise<void>;
+  onPickExternalLauncher?: () => Promise<void>;
   onOpenSettings: () => void;
   onOpenTutorial?: () => void;
   onNavigateToInstalled: () => void;
@@ -67,6 +71,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   isInstallingStarter = false,
   onChangeRam,
   onOpenInstanceModal,
+  externalLaunchers = [],
+  onLaunchExternalLauncher,
+  onPickExternalLauncher,
   onOpenSettings,
   onOpenTutorial,
   onNavigateToInstalled,
@@ -157,7 +164,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <h2 className="text-xl sm:text-2xl font-bold mc-panel-text tracking-[-0.02em] leading-tight">
                   {activeInstance?.name || 'No Minecraft Instance Selected'}
                 </h2>
@@ -168,6 +175,38 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 >
                   Switch
                 </button>
+                {(() => {
+                  const matched =
+                    externalLaunchers.find((l) => l.source === activeInstance?.launcherType) ||
+                    externalLaunchers[0];
+                  if (matched && onLaunchExternalLauncher) {
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => onLaunchExternalLauncher(matched.exePath)}
+                        data-testid="dashboard-open-external-btn"
+                        className="mc-btn-sculk px-2.5 py-1 text-[11px] font-bold flex items-center gap-1.5"
+                        title={`Launch installed app: ${matched.exePath}`}
+                      >
+                        <ExternalLink size={12} />
+                        <span>Open {matched.name.replace(/\s*\(.*?\)/, '')}</span>
+                      </button>
+                    );
+                  }
+                  return null;
+                })()}
+                {onPickExternalLauncher && (
+                  <button
+                    type="button"
+                    onClick={onPickExternalLauncher}
+                    data-testid="dashboard-pick-exe-btn"
+                    className="mc-btn px-2.5 py-1 text-[11px] flex items-center gap-1"
+                    title="Select Legacy / Modrinth / Minecraft Launcher .exe on your PC"
+                  >
+                    <FolderSearch size={12} />
+                    <span>Link .exe</span>
+                  </button>
+                )}
               </div>
               <p
                 className="text-sm font-mono mc-panel-muted truncate max-w-2xl"

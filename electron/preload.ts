@@ -40,6 +40,13 @@ import {
   LanPortCandidate,
   MinecraftServerPing,
   CoopSystemToolsStatus,
+  AccountsState,
+  LaunchableVersionEntry,
+  LauncherProgressState,
+  LaunchGameRequest,
+  FriendsState,
+  FriendPresenceHeartbeat,
+  DetectedExternalLauncher,
 } from '../src/types';
 
 const api = {
@@ -388,6 +395,82 @@ const api = {
         ipcRenderer.removeListener('coop:tunnel-state', listener);
       };
     },
+  },
+  accounts: {
+    getState: (): Promise<AccountsState> => ipcRenderer.invoke('accounts:getState'),
+    addOffline: (username: string): Promise<AccountsState> =>
+      ipcRenderer.invoke('accounts:addOffline', username),
+    setQuickOffline: (username: string): Promise<AccountsState> =>
+      ipcRenderer.invoke('accounts:setQuickOffline', username),
+    signInMicrosoft: (): Promise<AccountsState> =>
+      ipcRenderer.invoke('accounts:signInMicrosoft'),
+    select: (accountId: string): Promise<AccountsState> =>
+      ipcRenderer.invoke('accounts:select', accountId),
+    remove: (accountId: string): Promise<AccountsState> =>
+      ipcRenderer.invoke('accounts:remove', accountId),
+  },
+  launcher: {
+    getVersions: (rootPath: string): Promise<LaunchableVersionEntry[]> =>
+      ipcRenderer.invoke('launcher:getVersions', rootPath),
+    getProgress: (): Promise<LauncherProgressState> =>
+      ipcRenderer.invoke('launcher:getProgress'),
+    getLogs: (): Promise<string[]> => ipcRenderer.invoke('launcher:getLogs'),
+    clearLogs: (): Promise<void> => ipcRenderer.invoke('launcher:clearLogs'),
+    launch: (request: LaunchGameRequest): Promise<LauncherProgressState> =>
+      ipcRenderer.invoke('launcher:launch', request),
+    stop: (): Promise<LauncherProgressState> => ipcRenderer.invoke('launcher:stop'),
+    onProgressChange: (callback: (state: LauncherProgressState) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, state: LauncherProgressState) =>
+        callback(state);
+      ipcRenderer.on('launcher:progress', listener);
+      return () => {
+        ipcRenderer.removeListener('launcher:progress', listener);
+      };
+    },
+    onConsoleLog: (callback: (line: string) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, line: string) => callback(line);
+      ipcRenderer.on('launcher:log', listener);
+      return () => {
+        ipcRenderer.removeListener('launcher:log', listener);
+      };
+    },
+  },
+  friends: {
+    getState: (): Promise<FriendsState> => ipcRenderer.invoke('friends:getState'),
+    updateProfile: (updates: {
+      displayName?: string;
+      sharePresence?: boolean;
+    }): Promise<FriendsState> => ipcRenderer.invoke('friends:updateProfile', updates),
+    configureRelay: (relayUrl: string): Promise<FriendsState> =>
+      ipcRenderer.invoke('friends:configureRelay', relayUrl),
+    exportMyCard: (liveBundle?: {
+      liveAddress?: string;
+      syncCode?: string;
+      mcVersion?: string;
+      loader?: string;
+    }): Promise<string> => ipcRenderer.invoke('friends:exportMyCard', liveBundle),
+    addFromInput: (
+      rawInput: string
+    ): Promise<{ state: FriendsState; mode: 'card' | 'relay_request' | 'invite_contact' }> =>
+      ipcRenderer.invoke('friends:addFromInput', rawInput),
+    sendRelayRequest: (targetFriendCode: string): Promise<FriendsState> =>
+      ipcRenderer.invoke('friends:sendRelayRequest', targetFriendCode),
+    acceptRelayRequest: (fromFriendCode: string): Promise<FriendsState> =>
+      ipcRenderer.invoke('friends:acceptRelayRequest', fromFriendCode),
+    removeFriend: (friendCode: string, alsoBlock = false): Promise<FriendsState> =>
+      ipcRenderer.invoke('friends:removeFriend', friendCode, alsoBlock),
+    pingFriend: (friendCode: string): Promise<FriendsState> =>
+      ipcRenderer.invoke('friends:pingFriend', friendCode),
+    syncRelay: (overrideHeartbeat?: FriendPresenceHeartbeat): Promise<FriendsState> =>
+      ipcRenderer.invoke('friends:syncRelay', overrideHeartbeat),
+  },
+  externalLauncher: {
+    detect: (): Promise<DetectedExternalLauncher[]> =>
+      ipcRenderer.invoke('externalLauncher:detect'),
+    pickExe: (): Promise<DetectedExternalLauncher | null> =>
+      ipcRenderer.invoke('externalLauncher:pickExe'),
+    launch: (exePath: string): Promise<{ launched: boolean; name: string }> =>
+      ipcRenderer.invoke('externalLauncher:launch', exePath),
   },
   windowControls: {
     isElectron: true,

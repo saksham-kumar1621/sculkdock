@@ -152,6 +152,7 @@ export interface AppSettings {
   ramAllocationMB?: number;
   keepLauncherOpen?: boolean;
   maxSnapshots?: number;
+  customLauncherExePath?: string;
 }
 
 export type ContentType = 'mod' | 'shader' | 'resourcepack' | 'modpack';
@@ -703,6 +704,152 @@ export interface CoopInviteParsed {
   mcVersion?: string;
   loader?: string;
 }
+
+// =========================================================================
+// PRIORITY 11: SculkDock Play Engine (Legacy-Style Launcher & Accounts)
+// =========================================================================
+
+export type MinecraftAccountType = 'offline' | 'microsoft';
+
+export interface MinecraftAccount {
+  id: string;
+  type: MinecraftAccountType;
+  username: string;
+  uuid: string;
+  avatarUrl?: string;
+  addedAt: string;
+  lastUsedAt?: string;
+  expiresAt?: string;
+}
+
+export interface AccountsState {
+  activeAccountId: string | null;
+  accounts: MinecraftAccount[];
+}
+
+export interface LaunchableVersionEntry {
+  id: string;
+  label: string;
+  gameVersion: string;
+  loader: ModLoader | 'vanilla';
+  isInstalledLocally: boolean;
+  releaseType: 'release' | 'snapshot' | 'modded';
+}
+
+export type LauncherPhase =
+  | 'idle'
+  | 'resolving'
+  | 'downloading_libs'
+  | 'downloading_assets'
+  | 'preparing_java'
+  | 'launching'
+  | 'running'
+  | 'error';
+
+export interface LauncherProgressState {
+  phase: LauncherPhase;
+  message: string;
+  completedFiles: number;
+  totalFiles: number;
+  percentage: number;
+  versionId: string | null;
+  instanceRoot: string | null;
+  pid: number | null;
+  lastExitCode: number | null;
+  error: string | null;
+}
+
+export interface LaunchGameRequest {
+  instanceRoot: string;
+  versionId: string;
+  flavor?: GameFlavorId;
+  ramAllocationMB?: number;
+  customJavaPath?: string;
+  quickPlayServer?: {
+    host: string;
+    port: number;
+  };
+}
+
+export type GameFlavorId =
+  | 'installed_profile'
+  | 'vanilla'
+  | 'fabric-sodium'
+  | 'fabric-iris'
+  | 'neoforge-sodium'
+  | 'neoforge-iris'
+  | 'forge-embeddium'
+  | 'forge-oculus'
+  | 'vivecraft';
+
+// =========================================================================
+// PRIORITY 12: SculkDock Friends & Squad Co-Op Presence System
+// =========================================================================
+
+export type FriendPresenceStatus = 'offline' | 'online' | 'playing' | 'hosting';
+
+export interface FriendIdentity {
+  friendCode: string;
+  displayName: string;
+  publicKeySpki: string;
+  sharePresence: boolean;
+  relayUrl: string;
+}
+
+export interface FriendContact {
+  friendCode: string;
+  displayName: string;
+  publicKeySpki?: string;
+  status: FriendPresenceStatus;
+  liveAddress?: string;
+  syncCode?: string;
+  mcVersion?: string;
+  loader?: string;
+  playersOnline?: number;
+  playersMax?: number;
+  latencyMs?: number | null;
+  lastSeenAt: string;
+  addedAt: string;
+}
+
+export interface FriendRequestItem {
+  friendCode: string;
+  displayName: string;
+  publicKeySpki: string;
+  receivedAt: string;
+}
+
+export interface FriendsState {
+  identity: FriendIdentity;
+  friends: FriendContact[];
+  incomingRequests: FriendRequestItem[];
+  outgoingRequests: string[];
+  blockedCodes: string[];
+  relayConnected: boolean;
+  lastSyncAt: string | null;
+  lastSyncError: string | null;
+}
+
+export interface FriendPresenceHeartbeat {
+  status: FriendPresenceStatus;
+  liveAddress?: string | null;
+  syncCode?: string | null;
+  mcVersion?: string | null;
+  loader?: string | null;
+  playersOnline?: number | null;
+  playersMax?: number | null;
+}
+
+export interface DetectedExternalLauncher {
+  id: string;
+  name: string;
+  exePath: string;
+  source: 'legacy' | 'modrinth' | 'prism' | 'official' | 'custom';
+  exists: boolean;
+}
+
+
+
 
 
 

@@ -19,6 +19,10 @@ import { HardwareProfilerService } from './services/hardwareProfiler';
 import { SkinService } from './services/skinService';
 import { AppUpdateService } from './services/appUpdateService';
 import { CoopService } from './services/coopService';
+import { AccountService } from './services/accountService';
+import { GameLauncherService } from './services/gameLauncherService';
+import { FriendsService } from './services/friendsService';
+import { ExternalLauncherService } from './services/externalLauncherService';
 import {
   AppSettings,
   ModSearchFilter,
@@ -34,6 +38,8 @@ import {
   ModpackPlaystyle,
   SkinModelVariant,
   CoopTunnelProvider,
+  LaunchGameRequest,
+  FriendPresenceHeartbeat,
 } from '../src/types';
 
 let mainWindow: BrowserWindow | null = null;
@@ -66,6 +72,15 @@ const hardwareProfiler = new HardwareProfilerService(modrinthClient);
 const skinService = new SkinService(launcherDetector);
 const appUpdateService = new AppUpdateService();
 const coopService = new CoopService();
+const accountService = new AccountService();
+const gameLauncherService = new GameLauncherService(
+  accountService,
+  runtimeService,
+  modrinthClient,
+  modInstaller
+);
+const friendsService = new FriendsService(coopService);
+const externalLauncherService = new ExternalLauncherService();
 
 // Authorized directory roots (detected instances, saved custom instances, and explicit file dialog selections)
 const authorizedRoots = new Set<string>();
@@ -168,6 +183,7 @@ function createWindow() {
   });
 
   mainWindow.once('ready-to-show', () => {
+    gameLauncherService.setWindow(mainWindow);
     mainWindow?.show();
   });
 
@@ -186,6 +202,7 @@ function createWindow() {
   }
 
   mainWindow.on('closed', () => {
+    gameLauncherService.setWindow(null);
     mainWindow = null;
   });
 }
@@ -209,6 +226,7 @@ app.whenReady().then(async () => {
 
 app.on('before-quit', () => {
   coopService.stopTunnel(null);
+  friendsService.syncWithRelay({ status: 'offline', liveAddress: null, syncCode: null }).catch(() => {});
 });
 
 app.on('window-all-closed', () => {
@@ -1125,17 +1143,186 @@ function setupIpcHandlers() {
       pinggyToken?: string
     ) => {
       assertValidSender(event);
-      return coopService.startTunnel(provider, localPort, pinggyToken, mainWindow);
+      const state = await coopService.startTunnel(provider, localPort, pinggyToken, mainWindow);
+      if (state.status === 'online' && state.publicAddress) {
+        friendsService.setLocalPresence({ status: 'hosting', liveAddress: state.publicAddress });
+        friendsService.syncWithRelay().catch(() => {});
+      }
+      return state;
     }
   );
 
   ipcMain.handle('coop:stopTunnel', async (event) => {
     assertValidSender(event);
-    return coopService.stopTunnel(mainWindow);
+    const state = await coopService.stopTunnel(mainWindow);
+    friendsService.setLocalPresence({ status: 'online', liveAddress: null });
+    friendsService.syncWithRelay().catch(() => {});
+    return state;
   });
 
   ipcMain.handle('coop:getTunnelState', async (event) => {
     assertValidSender(event);
     return coopService.getTunnelState();
+  });
+
+  // =========================================================================
+  // PRIORITY 11: SculkDock Play Engine (Accounts + Game Launcher)
+  // =========================================================================
+  ipcMain.handle('accounts:getState', async (event) => {
+    assertValidSender(event);
+    return accountService.getAccountsState();
+  });
+
+  ipcMain.handle('accounts:addOffline', async (event, username: string) => {
+    assertValidSender(event);
+    return accountService.addOfflineAccount(username);
+  });
+
+  ipcMain.handle('accounts:setQuickOffline', async (event, username: string) => {
+    assertValidSender(event);
+    return accountService.setQuickOfflineUsername(username);
+  });
+
+  ipcMain.handle('accounts:signInMicrosoft', async (event) => {
+    assertValidSender(event);
+    return accountService.signInWithMicrosoft(mainWindow);
+  });
+
+  ipcMain.handle('accounts:select', async (event, accountId: string) => {
+    assertValidSender(event);
+    return accountService.selectAccount(accountId);
+  });
+
+  ipcMain.handle('accounts:remove', async (event, accountId: string) => {
+    assertValidSender(event);
+    return accountService.removeAccount(accountId);
+  });
+
+  ipcMain.handle('launcher:getVersions', async (event, rootPath: string) => {
+    assertValidSender(event);
+    if (!isPathWithinAuthorizedRoots(rootPath)) {
+      throw new Error('Access denied: instance root outside authorized boundaries.');
+    }
+    return gameLauncherService.getLaunchableVersions(rootPath);
+  });
+
+  ipcMain.handle('launcher:getProgress', async (event) => {
+    assertValidSender(event);
+    return gameLauncherService.getProgressState();
+  });
+
+  ipcMain.handle('launcher:getLogs', async (event) => {
+    assertValidSender(event);
+    return gameLauncherService.getConsoleLogs();
+  });
+
+  ipcMain.handle('launcher:clearLogs', async (event) => {
+    assertValidSender(event);
+    gameLauncherService.clearConsoleLogs();
+  });
+
+  ipcMain.handle('launcher:launch', async (event, request: LaunchGameRequest) => {
+    assertValidSender(event);
+    if (!request?.instanceRoot || !isPathWithinAuthorizedRoots(request.instanceRoot)) {
+      throw new Error('Access denied: launch root outside authorized boundaries.');
+    }
+    gameLauncherService.setWindow(mainWindow);
+    return gameLauncherService.launchGame(request);
+  });
+
+  ipcMain.handle('launcher:stop', async (event) => {
+    assertValidSender(event);
+    return gameLauncherService.stopGameOrCancel();
+  });
+
+  // =========================================================================
+  // PRIORITY 12: SculkDock Friends & Squad Co-Op Presence System
+  // =========================================================================
+  ipcMain.handle('friends:getState', async (event) => {
+    assertValidSender(event);
+    return friendsService.getState();
+  });
+
+  ipcMain.handle(
+    'friends:updateProfile',
+    async (event, updates: { displayName?: string; sharePresence?: boolean }) => {
+      assertValidSender(event);
+      return friendsService.updateProfile(updates || {});
+    }
+  );
+
+  ipcMain.handle('friends:configureRelay', async (event, relayUrl: string) => {
+    assertValidSender(event);
+    return friendsService.configureRelay(relayUrl);
+  });
+
+  ipcMain.handle(
+    'friends:exportMyCard',
+    async (
+      event,
+      liveBundle?: { liveAddress?: string; syncCode?: string; mcVersion?: string; loader?: string }
+    ) => {
+      assertValidSender(event);
+      return friendsService.exportMyFriendCard(liveBundle);
+    }
+  );
+
+  ipcMain.handle('friends:addFromInput', async (event, rawInput: string) => {
+    assertValidSender(event);
+    return friendsService.addFriendFromInput(rawInput);
+  });
+
+  ipcMain.handle('friends:sendRelayRequest', async (event, targetFriendCode: string) => {
+    assertValidSender(event);
+    return friendsService.sendRelayFriendRequest(targetFriendCode);
+  });
+
+  ipcMain.handle('friends:acceptRelayRequest', async (event, fromFriendCode: string) => {
+    assertValidSender(event);
+    return friendsService.acceptRelayRequest(fromFriendCode);
+  });
+
+  ipcMain.handle('friends:removeFriend', async (event, friendCode: string, alsoBlock = false) => {
+    assertValidSender(event);
+    return friendsService.removeFriend(friendCode, Boolean(alsoBlock));
+  });
+
+  ipcMain.handle('friends:pingFriend', async (event, friendCode: string) => {
+    assertValidSender(event);
+    return friendsService.pingFriendServer(friendCode);
+  });
+
+  ipcMain.handle(
+    'friends:syncRelay',
+    async (event, overrideHeartbeat?: FriendPresenceHeartbeat) => {
+      assertValidSender(event);
+      if (overrideHeartbeat) {
+        friendsService.setLocalPresence(overrideHeartbeat);
+      }
+      return friendsService.syncWithRelay(overrideHeartbeat);
+    }
+  );
+
+  // =========================================================================
+  // PRIORITY 13: External Launcher Integration (Legacy LL.exe / Modrinth / MC)
+  // =========================================================================
+  ipcMain.handle('externalLauncher:detect', async (event) => {
+    assertValidSender(event);
+    const settings = settingsManager.getSettings();
+    return externalLauncherService.detectLaunchers(settings.customLauncherExePath);
+  });
+
+  ipcMain.handle('externalLauncher:pickExe', async (event) => {
+    assertValidSender(event);
+    const picked = await externalLauncherService.pickExecutable(mainWindow);
+    if (picked) {
+      settingsManager.saveSettings({ customLauncherExePath: picked.exePath });
+    }
+    return picked;
+  });
+
+  ipcMain.handle('externalLauncher:launch', async (event, exePath: string) => {
+    assertValidSender(event);
+    return externalLauncherService.launchExternal(exePath);
   });
 }

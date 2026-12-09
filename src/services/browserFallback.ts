@@ -11,6 +11,12 @@ import {
   SkinEntry,
   CoopTunnelProvider,
   CoopTunnelState,
+  AccountsState,
+  LauncherProgressState,
+  LaunchGameRequest,
+  FriendsState,
+  FriendPresenceHeartbeat,
+  DetectedExternalLauncher,
 } from '../types';
 import {
   buildCuratedRecommendations,
@@ -873,12 +879,12 @@ export function initializeBrowserFallback() {
       },
     },
     appUpdate: {
-      getCurrentVersion: async () => '1.0.3',
+      getCurrentVersion: async () => '1.1.0',
       check: async (_forceRefresh = false) => {
         const mockRaw = localStorage.getItem('sculkdock_mock_update');
         if (mockRaw) {
           try {
-            return parseGitHubReleasePayload(JSON.parse(mockRaw), '1.0.3');
+            return parseGitHubReleasePayload(JSON.parse(mockRaw), '1.1.0');
           } catch {
             // ignore invalid mock
           }
@@ -895,7 +901,7 @@ export function initializeBrowserFallback() {
           throw new Error(`GitHub update check returned HTTP ${res.status}`);
         }
         const data = await res.json();
-        return parseGitHubReleasePayload(data, '1.0.3');
+        return parseGitHubReleasePayload(data, '1.1.0');
       },
     },
     coop: (() => {
@@ -991,6 +997,385 @@ export function initializeBrowserFallback() {
           listeners.add(cb);
           return () => listeners.delete(cb);
         },
+      };
+    })(),
+    accounts: (() => {
+      let store: AccountsState = {
+        activeAccountId: 'offline_demo_player',
+        accounts: [
+          {
+            id: 'offline_demo_player',
+            type: 'offline',
+            username: 'SteveLocal',
+            uuid: 'a1b2c3d4-e5f6-3789-abcd-ef0123456789',
+            avatarUrl: 'https://minotar.net/helm/Steve/64.png',
+            addedAt: new Date().toISOString(),
+          },
+        ],
+      };
+      return {
+        getState: async () => ({ ...store, accounts: [...store.accounts] }),
+        addOffline: async (username: string) => {
+          const clean = String(username || '').trim();
+          if (!/^[A-Za-z0-9_]{3,16}$/.test(clean)) {
+            throw new Error('Username must be 3–16 characters (letters, numbers, underscore).');
+          }
+          const existing = store.accounts.find((a) => a.username.toLowerCase() === clean.toLowerCase());
+          if (existing) {
+            store.activeAccountId = existing.id;
+            return { ...store, accounts: [...store.accounts] };
+          }
+          const id = `offline_${clean.toLowerCase()}`;
+          store.accounts = [
+            ...store.accounts,
+            {
+              id,
+              type: 'offline',
+              username: clean,
+              uuid: 'b2c3d4e5-f6a7-3890-abcd-ef0123456789',
+              avatarUrl: `https://minotar.net/helm/${encodeURIComponent(clean)}/64.png`,
+              addedAt: new Date().toISOString(),
+            },
+          ];
+          store.activeAccountId = id;
+          return { ...store, accounts: [...store.accounts] };
+        },
+        setQuickOffline: async (username: string) => {
+          const clean = String(username || '').trim();
+          if (!/^[A-Za-z0-9_]{3,16}$/.test(clean)) {
+            throw new Error('Username must be 3–16 characters (letters, numbers, underscore).');
+          }
+          const existing = store.accounts.find((a) => a.username.toLowerCase() === clean.toLowerCase());
+          if (existing) {
+            store.activeAccountId = existing.id;
+            return { ...store, accounts: [...store.accounts] };
+          }
+          const id = `offline_${clean.toLowerCase()}`;
+          store.accounts = [
+            ...store.accounts,
+            {
+              id,
+              type: 'offline',
+              username: clean,
+              uuid: 'b2c3d4e5-f6a7-3890-abcd-ef0123456789',
+              avatarUrl: `https://minotar.net/helm/${encodeURIComponent(clean)}/64.png`,
+              addedAt: new Date().toISOString(),
+            },
+          ];
+          store.activeAccountId = id;
+          return { ...store, accounts: [...store.accounts] };
+        },
+        signInMicrosoft: async () => {
+          throw new Error('Microsoft OAuth popup requires the SculkDock desktop app.');
+        },
+        select: async (accountId: string) => {
+          store.activeAccountId = accountId;
+          return { ...store, accounts: [...store.accounts] };
+        },
+        remove: async (accountId: string) => {
+          store.accounts = store.accounts.filter((a) => a.id !== accountId);
+          if (store.activeAccountId === accountId) {
+            store.activeAccountId = store.accounts[0]?.id ?? null;
+          }
+          return { ...store, accounts: [...store.accounts] };
+        },
+      };
+    })(),
+    launcher: (() => {
+      const progressListeners = new Set<(s: LauncherProgressState) => void>();
+      const logListeners = new Set<(line: string) => void>();
+      let simState: LauncherProgressState = {
+        phase: 'idle',
+        message: 'Ready to launch Minecraft',
+        completedFiles: 0,
+        totalFiles: 0,
+        percentage: 0,
+        versionId: null,
+        instanceRoot: null,
+        pid: null,
+        lastExitCode: null,
+        error: null,
+      };
+      let logs: string[] = ['[SculkDock] Browser preview mode — ready.'];
+      const emitState = () => {
+        progressListeners.forEach((cb) => cb({ ...simState }));
+        return { ...simState };
+      };
+      const pushLog = (line: string) => {
+        logs = [...logs.slice(-300), line];
+        logListeners.forEach((cb) => cb(line));
+      };
+      return {
+        getVersions: async () => [
+          {
+            id: 'fabric-loader-0.16.9-1.21.4',
+            label: 'fabric-loader-0.16.9-1.21.4',
+            gameVersion: '1.21.4',
+            loader: 'fabric' as ModLoader,
+            isInstalledLocally: true,
+            releaseType: 'modded' as const,
+          },
+          {
+            id: '1.21.4',
+            label: '1.21.4',
+            gameVersion: '1.21.4',
+            loader: 'vanilla' as const,
+            isInstalledLocally: false,
+            releaseType: 'release' as const,
+          },
+          {
+            id: '1.20.1',
+            label: '1.20.1',
+            gameVersion: '1.20.1',
+            loader: 'vanilla' as const,
+            isInstalledLocally: false,
+            releaseType: 'release' as const,
+          },
+          {
+            id: '1.19.2',
+            label: '1.19.2',
+            gameVersion: '1.19.2',
+            loader: 'vanilla' as const,
+            isInstalledLocally: false,
+            releaseType: 'release' as const,
+          },
+          {
+            id: '1.16.5',
+            label: '1.16.5',
+            gameVersion: '1.16.5',
+            loader: 'vanilla' as const,
+            isInstalledLocally: false,
+            releaseType: 'release' as const,
+          },
+          {
+            id: '1.12.2',
+            label: '1.12.2',
+            gameVersion: '1.12.2',
+            loader: 'vanilla' as const,
+            isInstalledLocally: false,
+            releaseType: 'release' as const,
+          },
+          {
+            id: '1.8.9',
+            label: '1.8.9',
+            gameVersion: '1.8.9',
+            loader: 'vanilla' as const,
+            isInstalledLocally: false,
+            releaseType: 'release' as const,
+          },
+        ],
+        getProgress: async () => ({ ...simState }),
+        getLogs: async () => [...logs],
+        clearLogs: async () => {
+          logs = [];
+          pushLog('[SculkDock] Console cleared.');
+        },
+        launch: async (request: LaunchGameRequest) => {
+          simState = {
+            phase: 'running',
+            message: `Minecraft ${request.versionId} is running (Preview)`,
+            completedFiles: 120,
+            totalFiles: 120,
+            percentage: 100,
+            versionId: request.versionId,
+            instanceRoot: request.instanceRoot,
+            pid: 9420,
+            lastExitCode: null,
+            error: null,
+          };
+          pushLog(
+            `[SculkDock] Simulated launch: ${request.versionId} [${request.flavor || 'installed_profile'}] (${request.ramAllocationMB || 4096} MB)`
+          );
+          if (request.quickPlayServer) {
+            pushLog(`[SculkDock] Direct Co-Op QuickPlay -> ${request.quickPlayServer.host}:${request.quickPlayServer.port}`);
+          }
+          return emitState();
+        },
+        stop: async () => {
+          simState = {
+            ...simState,
+            phase: 'idle',
+            message: 'Game session stopped.',
+            percentage: 0,
+            pid: null,
+          };
+          pushLog('[SculkDock] Simulated game session stopped.');
+          return emitState();
+        },
+        onProgressChange: (cb: (s: LauncherProgressState) => void) => {
+          progressListeners.add(cb);
+          return () => progressListeners.delete(cb);
+        },
+        onConsoleLog: (cb: (line: string) => void) => {
+          logListeners.add(cb);
+          return () => logListeners.delete(cb);
+        },
+      };
+    })(),
+    friends: (() => {
+      let fState: FriendsState = {
+        identity: {
+          friendCode: 'Saksham#7A3F',
+          displayName: 'Saksham',
+          publicKeySpki: 'PREVIEW_ED25519_PUBKEY',
+          sharePresence: true,
+          relayUrl: '',
+        },
+        friends: [
+          {
+            friendCode: 'BuddyAarav#9F2A',
+            displayName: 'BuddyAarav',
+            status: 'hosting',
+            liveAddress: 'aarav-coop.run.pinggy-free.link:31402',
+            mcVersion: '1.21.4',
+            loader: 'fabric',
+            playersOnline: 2,
+            playersMax: 8,
+            latencyMs: 36,
+            lastSeenAt: new Date().toISOString(),
+            addedAt: new Date().toISOString(),
+          },
+        ],
+        incomingRequests: [
+          {
+            friendCode: 'KiranMC#4C11',
+            displayName: 'KiranMC',
+            publicKeySpki: 'PREVIEW_KIRAN_PUBKEY',
+            receivedAt: new Date().toISOString(),
+          },
+        ],
+        outgoingRequests: [],
+        blockedCodes: [],
+        relayConnected: false,
+        lastSyncAt: null,
+        lastSyncError: null,
+      };
+      return {
+        getState: async () => ({
+          ...fState,
+          identity: { ...fState.identity },
+          friends: [...fState.friends],
+          incomingRequests: [...fState.incomingRequests],
+        }),
+        updateProfile: async (updates: { displayName?: string; sharePresence?: boolean }) => {
+          if (updates.displayName) {
+            const clean = updates.displayName.trim().slice(0, 16) || 'Player';
+            fState.identity.displayName = clean;
+            fState.identity.friendCode = `${clean}#7A3F`;
+          }
+          if (typeof updates.sharePresence === 'boolean') {
+            fState.identity.sharePresence = updates.sharePresence;
+          }
+          return { ...fState, identity: { ...fState.identity }, friends: [...fState.friends] };
+        },
+        configureRelay: async (relayUrl: string) => {
+          fState.identity.relayUrl = relayUrl.trim();
+          fState.relayConnected = Boolean(fState.identity.relayUrl);
+          return { ...fState, identity: { ...fState.identity }, friends: [...fState.friends] };
+        },
+        exportMyCard: async (liveBundle?: {
+          liveAddress?: string;
+          syncCode?: string;
+          mcVersion?: string;
+          loader?: string;
+        }) => {
+          const payload = {
+            v: 1,
+            friendCode: fState.identity.friendCode,
+            displayName: fState.identity.displayName,
+            ...liveBundle,
+          };
+          const b64 = btoa(JSON.stringify(payload)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+          return `SD-FR1:${b64}`;
+        },
+        addFromInput: async (rawInput: string) => {
+          const clean = String(rawInput || '').trim();
+          const now = new Date().toISOString();
+          fState.friends = [
+            {
+              friendCode: clean.includes('SD-FR1:') ? 'CardFriend#88B1' : 'SquadFriend#1234',
+              displayName: clean.includes('SD-FR1:') ? 'CardFriend' : clean.split(':')[0].slice(0, 14) || 'SquadFriend',
+              status: clean.includes(':') ? 'hosting' : 'online',
+              liveAddress: clean.includes(':') && !clean.startsWith('SD-FR1:') ? clean : 'squad-demo.run.pinggy-free.link:32910',
+              mcVersion: '1.21.4',
+              loader: 'fabric',
+              lastSeenAt: now,
+              addedAt: now,
+            },
+            ...fState.friends,
+          ];
+          return {
+            state: { ...fState, identity: { ...fState.identity }, friends: [...fState.friends] },
+            mode: 'card' as const,
+          };
+        },
+        sendRelayRequest: async (targetCode: string) => {
+          fState.outgoingRequests = [...fState.outgoingRequests, targetCode];
+          return { ...fState, outgoingRequests: [...fState.outgoingRequests] };
+        },
+        acceptRelayRequest: async (fromCode: string) => {
+          const item = fState.incomingRequests.find((r) => r.friendCode === fromCode);
+          if (item) {
+            fState.friends = [
+              {
+                friendCode: item.friendCode,
+                displayName: item.displayName,
+                status: 'online',
+                lastSeenAt: new Date().toISOString(),
+                addedAt: new Date().toISOString(),
+              },
+              ...fState.friends,
+            ];
+            fState.incomingRequests = fState.incomingRequests.filter((r) => r.friendCode !== fromCode);
+          }
+          return {
+            ...fState,
+            friends: [...fState.friends],
+            incomingRequests: [...fState.incomingRequests],
+          };
+        },
+        removeFriend: async (friendCode: string) => {
+          fState.friends = fState.friends.filter((f) => f.friendCode !== friendCode);
+          return { ...fState, friends: [...fState.friends] };
+        },
+        pingFriend: async (friendCode: string) => {
+          fState.friends = fState.friends.map((f) =>
+            f.friendCode === friendCode
+              ? { ...f, latencyMs: 32, playersOnline: 2, playersMax: 8, status: 'hosting' as const }
+              : f
+          );
+          return { ...fState, friends: [...fState.friends] };
+        },
+        syncRelay: async (_hb?: FriendPresenceHeartbeat) => ({
+          ...fState,
+          friends: [...fState.friends],
+          incomingRequests: [...fState.incomingRequests],
+        }),
+      };
+    })(),
+    externalLauncher: (() => {
+      let custom: DetectedExternalLauncher | null = null;
+      return {
+        detect: async (): Promise<DetectedExternalLauncher[]> => {
+          const list: DetectedExternalLauncher[] = [
+            {
+              id: 'legacy-ll',
+              name: 'Legacy Launcher (LL.exe)',
+              exePath: 'C:\\Users\\User\\AppData\\Roaming\\.tlauncher\\legacy\\Minecraft\\LL.exe',
+              source: 'legacy',
+              exists: true,
+            },
+          ];
+          if (custom) list.push(custom);
+          return list;
+        },
+        pickExe: async (): Promise<DetectedExternalLauncher | null> => {
+          throw new Error('Selecting external launcher .exe requires the SculkDock desktop app.');
+        },
+        launch: async (exePath: string) => ({
+          launched: true,
+          name: exePath.split('\\').pop() || 'Legacy Launcher',
+        }),
       };
     })(),
     windowControls: {

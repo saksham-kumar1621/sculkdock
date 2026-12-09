@@ -1,0 +1,11 @@
+name = "sculkdock-friends-relay"
+main = "worker.ts"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "PRESENCE_ROOM"
+class_name = "SculkDockPresenceRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SculkDockPresenceRoom"]

@@ -15,7 +15,9 @@ import {
   AlertTriangle,
   ClipboardPaste,
   Activity,
+  Users,
 } from 'lucide-react';
+import { FriendsSquadSection } from './FriendsSquadSection';
 import {
   CoopSystemToolsStatus,
   CoopTunnelProvider,
@@ -40,6 +42,7 @@ interface CoopHostViewProps {
   onOpenInstanceModal: () => void;
   onImportShareCode: (shareCode: string) => Promise<void>;
   onBrowseCoopMods: (searchQuery: string) => void;
+  onLaunchJoinServer?: (host: string, port: number) => Promise<void>;
   onToast: (type: 'success' | 'error' | 'info', title: string, desc?: string) => void;
 }
 
@@ -76,6 +79,7 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
   onOpenInstanceModal,
   onImportShareCode,
   onBrowseCoopMods,
+  onLaunchJoinServer,
   onToast,
 }) => {
   const [toolsStatus, setToolsStatus] = useState<CoopSystemToolsStatus | null>(null);
@@ -97,6 +101,24 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
   const [isPinging, setIsPinging] = useState(false);
   const [pingResult, setPingResult] = useState<MinecraftServerPing | null>(null);
   const [isImportingShareCode, setIsImportingShareCode] = useState(false);
+
+  const [coopSubTab, setCoopSubTab] = useState<'tunnel' | 'squad'>('tunnel');
+  const [squadCounts, setSquadCounts] = useState<{ hosting: number; requests: number }>({
+    hosting: 0,
+    requests: 0,
+  });
+
+  useEffect(() => {
+    window.api.friends
+      .getState()
+      .then((s) => {
+        setSquadCounts({
+          hosting: s.friends.filter((f) => f.status === 'hosting').length,
+          requests: s.incomingRequests.length,
+        });
+      })
+      .catch(() => {});
+  }, []);
 
   const parsedInvite = useMemo(() => parseCoopInviteText(joinInput), [joinInput]);
 
@@ -423,9 +445,60 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
             )}
           </div>
         </div>
+
+        {/* Sub-Tabs: Host & Join Tunnel | Friends Squad */}
+        <div className="flex flex-wrap items-center gap-2 pt-4 mt-4 border-t-2 border-black/20">
+          <button
+            type="button"
+            onClick={() => setCoopSubTab('tunnel')}
+            data-testid="coop-tab-tunnel"
+            className={`px-4 py-2 text-xs font-mc font-bold flex items-center gap-2 ${
+              coopSubTab === 'tunnel' ? 'mc-btn-green' : 'mc-btn'
+            }`}
+          >
+            <Radio size={14} />
+            Host &amp; Join Tunnel
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCoopSubTab('squad')}
+            data-testid="coop-tab-squad"
+            className={`px-4 py-2 text-xs font-mc font-bold flex items-center gap-2 ${
+              coopSubTab === 'squad' ? 'mc-btn-green' : 'mc-btn'
+            }`}
+          >
+            <Users size={14} />
+            Friends Squad
+            {(squadCounts.hosting > 0 || squadCounts.requests > 0) && (
+              <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#121614] text-[#86efac] border border-black">
+                {squadCounts.hosting > 0 ? `${squadCounts.hosting} Live` : ''}
+                {squadCounts.hosting > 0 && squadCounts.requests > 0 ? ' · ' : ''}
+                {squadCounts.requests > 0 ? `${squadCounts.requests} Req` : ''}
+              </span>
+            )}
+          </button>
+        </div>
       </motion.section>
 
-      {/* Main 2-Column Co-Op Workspace */}
+      {coopSubTab === 'squad' ? (
+        <FriendsSquadSection
+          activeTunnelAddress={tunnelState.status === 'online' ? tunnelState.publicAddress : null}
+          activeLoader={activeLoader}
+          activeVersion={activeVersion}
+          onImportShareCode={onImportShareCode}
+          onLaunchJoinServer={onLaunchJoinServer}
+          onToast={onToast}
+          onSquadCountChange={(hosting, requests) =>
+            setSquadCounts((prev) =>
+              prev.hosting === hosting && prev.requests === requests
+                ? prev
+                : { hosting, requests }
+            )
+          }
+        />
+      ) : (
+      /* Main 2-Column Co-Op Workspace */
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* LEFT: HOST WORLD & TCP TUNNEL */}
         <section className="lg:col-span-7 mc-panel p-5 space-y-5">
@@ -792,6 +865,18 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
                     {isImportingShareCode ? 'Inspecting...' : 'Sync Friend Mods'}
                   </button>
                 )}
+
+                {parsedInvite?.address && onLaunchJoinServer && (
+                  <button
+                    type="button"
+                    onClick={() => onLaunchJoinServer(parsedInvite.host, parsedInvite.port)}
+                    data-testid="coop-launch-join-btn"
+                    className="mc-btn-green w-full px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5"
+                  >
+                    <Play size={14} className="fill-current" />
+                    Launch Minecraft &amp; Join ({parsedInvite.address})
+                  </button>
+                )}
               </div>
 
               {(parsedInvite?.address || parsedInvite?.syncCode) && (
@@ -914,6 +999,7 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
           </section>
         </div>
       </div>
+      )}
     </div>
   );
 };
