@@ -1,10 +1,117 @@
 import { app, BrowserWindow, ipcMain, dialog, shell, session, IpcMainInvokeEvent } from 'electron';
 import path from 'path';
 import fs from 'fs';
+import os from 'os';
 import { fileURLToPath } from 'url';
 import { LauncherDetector } from './services/launcherDetector';
 
 const currentDir = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
+
+function getMainLogPath(): string {
+  try {
+    return path.join(app.getPath('userData'), 'logs', 'main.log');
+  } catch {
+    return path.join(os.tmpdir(), 'SculkDock', 'logs', 'main.log');
+  }
+}
+
+function getGpuFallbackFlagPath(): string {
+  try {
+    return path.join(app.getPath('userData'), 'gpu-fallback.flag');
+  } catch {
+    return path.join(os.tmpdir(), 'SculkDock', 'gpu-fallback.flag');
+  }
+}
+
+function appendMainLog(level: 'INFO' | 'WARN' | 'ERROR', message: string): void {
+  try {
+    const logPath = getMainLogPath();
+    fs.mkdirSync(path.dirname(logPath), { recursive: true });
+    if (fs.existsSync(logPath) && fs.statSync(logPath).size > 512 * 1024) {
+      fs.writeFileSync(logPath, '', 'utf-8');
+    }
+    const line = `[${new Date().toISOString()}] [${level}] ${message}\n`;
+    fs.appendFileSync(logPath, line, 'utf-8');
+  } catch {
+    // Ignore diagnostic logging errors
+  }
+}
+
+function isSafeGpuBootRequested(): boolean {
+  if (process.argv.includes('--safe-gpu') || process.argv.includes('--disable-gpu')) {
+    return true;
+  }
+  try {
+    return fs.existsSync(getGpuFallbackFlagPath());
+  } catch {
+    return false;
+  }
+}
+
+const isSafeGpuMode = isSafeGpuBootRequested();
+const hasRetriedSafeGpu = process.argv.includes('--retried-safe-gpu');
+
+try {
+  // Compatibility switches for legacy Intel HD 2500/4000 and older WDDM GPU drivers
+  app.commandLine.appendSwitch('ignore-gpu-blocklist');
+  app.commandLine.appendSwitch('disable-gpu-sandbox');
+  app.commandLine.appendSwitch('enable-unsafe-swiftshader');
+  if (isSafeGpuMode) {
+    app.disableHardwareAcceleration();
+    app.commandLine.appendSwitch('disable-gpu');
+    app.commandLine.appendSwitch('disable-gpu-compositing');
+  }
+} catch (err) {
+  appendMainLog('WARN', `Failed configuring GPU flags: ${err instanceof Error ? err.message : String(err)}`);
+}
+
+let isHandlingFatalError = false;
+process.on('uncaughtException', (error) => {
+  const details = error instanceof Error ? `${error.message}\n${error.stack || ''}` : String(error);
+  appendMainLog('ERROR', `uncaughtException: ${details}`);
+  if (isHandlingFatalError) return;
+  isHandlingFatalError = true;
+  try {
+    if (app.isReady()) {
+      dialog.showErrorBox(
+        'SculkDock Startup Error',
+        `SculkDock encountered an unexpected error.\n\n${error instanceof Error ? error.message : String(error)}\n\nDiagnostic log:\n${getMainLogPath()}`
+      );
+    }
+  } catch {
+    // Ignore dialog errors during fatal shutdown
+  }
+});
+
+process.on('unhandledRejection', (reason) => {
+  const details = reason instanceof Error ? `${reason.message}\n${reason.stack || ''}` : String(reason);
+  appendMainLog('ERROR', `unhandledRejection: ${details}`);
+});
+
+app.on('child-process-gone', (_event, details) => {
+  appendMainLog(
+    'WARN',
+    `child-process-gone type=${details.type} reason=${details.reason} exitCode=${details.exitCode} name=${details.name || 'unknown'}`
+  );
+  const gpuCrashReasons = new Set(['crashed', 'abnormal-exit', 'launch-failed', 'oom']);
+  if (details.type === 'GPU' && gpuCrashReasons.has(details.reason) && !isSafeGpuMode && !hasRetriedSafeGpu) {
+    try {
+      const flagPath = getGpuFallbackFlagPath();
+      fs.mkdirSync(path.dirname(flagPath), { recursive: true });
+      fs.writeFileSync(flagPath, `GPU fallback enabled after ${details.reason} (${details.exitCode})\n`, 'utf-8');
+      appendMainLog('INFO', 'Saved gpu-fallback.flag and relaunching in --safe-gpu mode.');
+      const nextArgs = [
+        ...process.argv.slice(1).filter((arg) => arg !== '--retried-safe-gpu'),
+        '--safe-gpu',
+        '--retried-safe-gpu',
+      ];
+      app.relaunch({ args: nextArgs });
+      app.exit(0);
+    } catch (err) {
+      appendMainLog('ERROR', `Failed to trigger safe-gpu relaunch: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+});
 import { SettingsManager } from './services/settingsManager';
 import { ModrinthClient } from './services/modrinthClient';
 import { ModInstaller } from './services/modInstaller';
@@ -182,9 +289,48 @@ function createWindow() {
     }
   });
 
-  mainWindow.once('ready-to-show', () => {
+  let windowShown = false;
+  const revealWindow = () => {
+    if (windowShown || !mainWindow || mainWindow.isDestroyed()) return;
+    windowShown = true;
     gameLauncherService.setWindow(mainWindow);
-    mainWindow?.show();
+    mainWindow.show();
+  };
+
+  const fallbackShowTimer = setTimeout(() => {
+    if (!windowShown && mainWindow && !mainWindow.isDestroyed()) {
+      appendMainLog('WARN', 'ready-to-show timed out after 2500ms; forcing window reveal.');
+      revealWindow();
+    }
+  }, 2500);
+
+  mainWindow.once('ready-to-show', () => {
+    clearTimeout(fallbackShowTimer);
+    revealWindow();
+  });
+
+  mainWindow.webContents.on('dom-ready', () => {
+    if (isSafeGpuMode && mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents
+        .executeJavaScript("document.documentElement.setAttribute('data-safe-gpu', 'true');")
+        .catch(() => {});
+    }
+  });
+
+  mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {
+    appendMainLog('ERROR', `did-fail-load code=${errorCode} desc=${errorDescription} url=${validatedURL}`);
+    clearTimeout(fallbackShowTimer);
+    revealWindow();
+  });
+
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    appendMainLog('ERROR', `render-process-gone reason=${details.reason} exitCode=${details.exitCode}`);
+    if (details.reason !== 'clean-exit') {
+      dialog.showErrorBox(
+        'SculkDock Interface Stopped',
+        `The display process stopped unexpectedly (${details.reason}).\n\nTry launching SculkDock with --safe-gpu or check the log:\n${getMainLogPath()}`
+      );
+    }
   });
 
   mainWindow.on('maximize', () => {
@@ -198,16 +344,23 @@ function createWindow() {
   if (process.env.VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL);
   } else {
-    mainWindow.loadFile(path.join(currentDir, '../dist/index.html'));
+    mainWindow.loadFile(path.join(currentDir, '../dist/index.html'), {
+      query: isSafeGpuMode ? { safeGpu: '1' } : undefined,
+    });
   }
 
   mainWindow.on('closed', () => {
+    clearTimeout(fallbackShowTimer);
     gameLauncherService.setWindow(null);
     mainWindow = null;
   });
 }
 
 app.whenReady().then(async () => {
+  appendMainLog(
+    'INFO',
+    `Starting SculkDock v${app.getVersion()} | OS=${process.platform} ${os.release()} (${process.arch}) | CPU=${os.cpus()[0]?.model || 'unknown'} (${os.cpus().length} cores) | RAM=${Math.round(os.totalmem() / (1024 * 1024 * 1024))}GB | Electron=${process.versions.electron} | Chrome=${process.versions.chrome} | safeGpu=${isSafeGpuMode}`
+  );
   // Pre-seed authorized roots with saved custom instances & detected instances
   const initialSettings = settingsManager.getSettings();
   for (const inst of initialSettings.customInstances || []) {

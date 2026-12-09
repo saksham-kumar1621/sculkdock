@@ -93,6 +93,22 @@
   filter: blur(5px) brightness(0.75);
 }
 
+/* Safe-GPU / software-rendering compatibility mode for older Intel HD iGPUs */
+[data-safe-gpu="true"] .mc-panorama-bg {
+  filter: brightness(0.62) !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+[data-safe-gpu="true"][data-mc-theme="classic"] .mc-panorama-bg {
+  filter: brightness(0.75) !important;
+}
+
+[data-safe-gpu="true"] [class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 @keyframes mcPanoramaDrift {
   0% {
     background-position: 0% 45%;

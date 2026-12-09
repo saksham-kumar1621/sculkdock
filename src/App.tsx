@@ -196,7 +196,7 @@ export const App: React.FC = () => {
   const [hardwareProfile, setHardwareProfile] = useState<SystemHardwareProfile | null>(null);
 
   // Priority 9: App Self-Update Notifier (GitHub Releases)
-  const [appCurrentVersion, setAppCurrentVersion] = useState<string>('1.1.0');
+  const [appCurrentVersion, setAppCurrentVersion] = useState<string>('1.1.1');
   const [appUpdateInfo, setAppUpdateInfo] = useState<AppUpdateInfo | null>(null);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isCheckingAppUpdate, setIsCheckingAppUpdate] = useState(false);

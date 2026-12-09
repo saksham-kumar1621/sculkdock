@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.1] - 2026-12-09
+
+### Legacy PC & Intel HD Graphics Compatibility + Safe-GPU Auto-Fallback
+
+#### Fixed
+- **Legacy Intel iGPU & Old Driver Startup Resilience (`electron/main.ts`)**: Added `ignore-gpu-blocklist`, `disable-gpu-sandbox`, and `enable-unsafe-swiftshader` Chromium switches plus automatic `child-process-gone` (`GPU`) crash recovery that saves `gpu-fallback.flag` to `%APPDATA%\SculkDock\` and automatically relaunches in software-rendered `--safe-gpu` mode (protected by `--retried-safe-gpu` loop guard).
+- **Invisible Window Safeguard & Crash Diagnostics**: Added a `2500ms` fallback window-reveal timer if `ready-to-show` stalls on older WDDM drivers, structured persistent startup/error logging (`%APPDATA%\SculkDock\logs\main.log`), and user-visible `dialog.showErrorBox` alerts for `uncaughtException`, `did-fail-load`, and `render-process-gone`.
+- **Safe-GPU Lightweight CSS Mode (`src/index.css`)**: Automatically sets `data-safe-gpu="true"` in Safe-GPU mode to disable continuous panorama blur drift animations and heavy modal `backdrop-blur` filters for smooth CPU/SwiftShader rendering.
+- **Installer Cleanup (`package.json`)**: Excluded unused `node_modules/ssh2/util/*.exe` (`pagent.exe`) from the NSIS package to reduce Windows Defender false-positive warnings.
+
+#### Binary Metadata
+- **File**: `SculkDock-Setup-1.1.1.exe`
+- **Size**: 94,600,926 bytes (90.22 MB)
+- **SHA-256**: `A01898C38FD1F3F0AF9398C0A9FC64604AA194C4279AA26C7BCBBC65E216BDDA`
+- **Target OS**: Windows 10 & Windows 11 (64-bit / x64)
+
+---
+
 ## [1.1.0] - 2026-12-09
 
 ### Legacy-Style Play Engine, Game Optimization Stacks, External Launcher Link & Live Friends Squad
