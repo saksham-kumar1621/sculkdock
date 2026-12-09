@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-mc-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free 3D Minecraft Skin Library &amp; Viewer — SculkDock Studio</title>
+  <meta name="description" content="Preview Minecraft skins in 360° 3D, search any Java username, download raw 64x64 PNG textures, and equip skins offline across any launcher for 100% free.">
+  <meta name="keywords" content="free Minecraft 3D skin viewer, Minecraft skin downloader PNG, offline Minecraft skin resource pack, Classic Steve Slim Alex skin preview, TLauncher custom skin offline">
+  <meta name="author" content="Saksham">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="google-site-verification" content="google022aac77f11d1b63">
+  <link rel="canonical" href="https://sculkdock.vercel.app/minecraft-skin-library">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SculkDock">
+  <meta property="og:url" content="https://sculkdock.vercel.app/minecraft-skin-library">
+  <meta property="og:title" content="Free 3D Minecraft Skin Library &amp; Offline Resource Pack Studio">
+  <meta property="og:description" content="Browse curated PvP, SMP, Anime &amp; Mob skins, fetch any player's skin in 3D, export 64x64 PNGs, and apply offline across Minecraft 1.8 to 1.21.5+.">
+  <meta property="og:image" content="https://sculkdock.vercel.app/banner-default.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free 3D Minecraft Skin Library — SculkDock Studio">
+  <meta name="twitter:description" content="Rotate 3D skins, fetch any Java username, download PNG textures &amp; equip offline via Resource Pack for free.">
+  <meta name="twitter:image" content="https://sculkdock.vercel.app/banner-default.jpg">
+  <meta name="theme-color" content="#0d1118">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/sculkdock-site.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://sculkdock.vercel.app/" },
+          { "@type": "ListItem", "position": 2, "name": "3D Skin Library", "item": "https://sculkdock.vercel.app/minecraft-skin-library" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How can I equip a Minecraft skin offline or on TLauncher without changing accounts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "SculkDock packages any selected 64x64 PNG skin into SculptDock-Active-Skin.zip inside your instance resourcepacks folder and enables it in options.txt automatically, overriding default player textures across MC 1.8 through 1.21.5+."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I look up and download another Minecraft player's skin PNG for free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Enter any Java Edition username in SculkDock's Skin Library to preview it in interactive 3D and save the clean 64x64 PNG texture for free."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="text-slate-100 antialiased selection:bg-[#55ff55] selection:text-black">
+  <div class="mc-panorama-bg" aria-hidden="true"></div>
+
+  <header class="sticky top-0 z-50 mc-panel border-t-0 border-l-0 border-r-0 border-b-2 px-3 sm:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+      <a href="./index.html" class="flex items-center gap-2 sm:gap-3 min-w-0 shrink group" aria-label="SculkDock Home">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 mc-slot flex items-center justify-center p-1 shrink-0">
+          <img src="./logo.svg" alt="SculkDock Monogram" class="w-full h-full object-contain">
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span class="font-bold text-sm sm:text-base mc-panel-text tracking-tight leading-none truncate">SculkDock</span>
+            <span class="hidden sm:inline text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] leading-none shrink-0">v1.0.3</span>
+          </div>
+          <span class="text-xs font-mono mc-panel-muted block mt-0.5 truncate">by <span class="mc-panel-text font-semibold">Saksham</span></span>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-1 text-xs font-medium mc-panel-text" aria-label="Primary Navigation">
+        <a href="./index.html" class="sd-nav-link hover:text-[#55ff55]">Home</a>
+        <a href="./features.html" class="sd-nav-link hover:text-[#55ff55]">Features</a>
+        <a href="./modpacks.html" class="sd-nav-link hover:text-[#55ff55]">Modpacks</a>
+        <a href="./tutorial.html" class="sd-nav-link hover:text-[#55ff55]">Tutorial</a>
+        <a href="./guides.html" class="sd-nav-link hover:text-[#55ff55]">Guides</a>
+        <a href="./download.html" class="sd-nav-link hover:text-[#55ff55]">Download</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="landingThemeBtn" type="button" onclick="toggleLandingTheme()"
+          class="mc-btn px-2.5 py-1.5 text-[11px] flex items-center gap-1.5"
+          aria-label="Toggle Minecraft GUI Style">
+          <span id="landingThemeSwatch" class="w-2.5 h-2.5 bg-[#2a2e38] border border-black inline-block"></span>
+          <span class="hidden sm:inline" id="landingThemeLabel">Dark GUI</span>
+        </button>
+
+        <a href="./download.html" class="mc-btn-green px-3 py-1.5 text-xs">
+          <span class="hidden sm:inline">Download v1.0.3</span>
+          <span class="sm:hidden">Get App</span>
+        </a>
+
+        <button id="sdMobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-expanded="false" aria-label="Open menu"
+          class="lg:hidden mc-btn px-2.5 py-1.5 text-xs">
+          Menu
+        </button>
+      </div>
+    </div>
+
+    <div id="sdMobileDrawer" class="hidden lg:hidden pt-3 mt-3 border-t-2 border-black/40">
+      <nav class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs" aria-label="Mobile Navigation">
+        <a href="./index.html" class="sd-nav-link mc-btn text-center py-2">Home</a>
+        <a href="./features.html" class="sd-nav-link mc-btn text-center py-2">Features</a>
+        <a href="./modpacks.html" class="sd-nav-link mc-btn text-center py-2">Modpacks</a>
+        <a href="./tutorial.html" class="sd-nav-link mc-btn text-center py-2">Tutorial</a>
+        <a href="./guides.html" class="sd-nav-link mc-btn text-center py-2">Guides</a>
+        <a href="./download.html" class="sd-nav-link mc-btn-green text-center py-2">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 py-10 space-y-8 overflow-x-hidden">
+    <section class="mc-panel p-6 sm:p-10 space-y-5" data-reveal>
+      <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] text-xs font-mono">
+        <span class="w-2 h-2 bg-[#55ff55]"></span>
+        <span>100% Free · Zero Subscriptions · Built Into SculkDock v1.0.3</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-bold mc-panel-text tracking-tight leading-tight">
+        Free 3D Minecraft Skin Library &amp; Offline Resource Pack Studio
+      </h1>
+      <p class="text-sm sm:text-base font-mono mc-panel-muted max-w-3xl leading-relaxed">
+        Preview any Minecraft Java Edition skin on an interactive 360° 3D turntable, toggle between <strong class="mc-panel-text">Classic Steve (4px)</strong> and <strong class="mc-panel-text">Slim Alex (3px)</strong> arms, search any player by username, browse live MineSkin community uploads, and equip custom skins offline in one click.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href="https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.0.3/SculkDock-Setup-1.0.3.exe" download="SculkDock-Setup-1.0.3.exe"
+           class="mc-btn-green px-6 py-3 text-xs sm:text-sm font-bold inline-flex items-center gap-2">
+          <span>Download SculkDock + 3D Skin Studio (.exe)</span>
+        </a>
+        <a href="./tutorial.html" class="mc-btn px-5 py-3 text-xs inline-flex items-center gap-2 text-[#55ffff]">
+          <span>See 7-Step App Tutorial &rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <article class="mc-panel p-6 space-y-2.5" data-reveal>
+        <span class="text-xs font-mono text-[#55ff55] font-bold">01 · INTERACTIVE 3D PREVIEW</span>
+        <h2 class="text-lg font-bold mc-panel-text">Walk, Run &amp; Idle Animations</h2>
+        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+          Powered by Three.js <code class="text-[#55ff55]">skinview3d</code> directly inside the desktop window—drag to rotate, scroll to zoom, and switch Steve/Alex arm proportions before equipping.
+        </p>
+      </article>
+      <article class="mc-panel p-6 space-y-2.5" data-reveal data-delay="60">
+        <span class="text-xs font-mono text-[#55ffff] font-bold">02 · MULTI-SOURCE CATALOG</span>
+        <h2 class="text-lg font-bold mc-panel-text">Curated, MineSkin &amp; Username Lookup</h2>
+        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+          Filter PvP, SMP &amp; Fantasy, Tech, and Classic MHF skins, sync fresh pages from MineSkin public feeds, import local <code class="text-white">.png</code> files, or look up any Java player name cleanly.
+        </p>
+      </article>
+      <article class="mc-panel p-6 space-y-2.5" data-reveal data-delay="120">
+        <span class="text-xs font-mono text-[#ffffa0] font-bold">03 · WORKS WITHOUT LOGIN</span>
+        <h2 class="text-lg font-bold mc-panel-text">1-Click Offline Resource Pack</h2>
+        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+          Packages <code class="text-[#55ff55]">SculkDock-Active-Skin.zip</code> covering MC 1.8 through 1.21.5+ player variants (<code class="text-white">wide/</code> &amp; <code class="text-white">slim/</code>) and enables it cleanly in <code class="text-white">options.txt</code>.
+        </p>
+      </article>
+    </section>
+
+    <section class="mc-panel p-6 sm:p-8 space-y-4" data-reveal>
+      <h2 class="text-xl font-bold mc-panel-text">Frequently Asked Questions</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+        <div class="mc-slot p-4 space-y-1.5">
+          <strong class="text-[#55ff55] block">Does SculkDock touch my Minecraft or Microsoft password?</strong>
+          <p class="text-slate-300 leading-relaxed">No. SculkDock never reads launcher auth tokens or credentials. Offline skins apply safely via standard Resource Packs, while official Mojang accounts get a direct 1-click link to minecraft.net.</p>
+        </div>
+        <div class="mc-slot p-4 space-y-1.5">
+          <strong class="text-[#55ffff] block">Can I remove the active skin pack anytime?</strong>
+          <p class="text-slate-300 leading-relaxed">Yes—click "Remove Active Skin Pack" inside the Skin Library tab to cleanly delete the zip and restore default Steve/Alex textures with automatic <code class="text-white">options.txt</code> backup.</p>
+        </div>
+        <div class="mc-slot p-4 space-y-1.5">
+          <strong class="text-[#ffffa0] block">Classic (Steve 4px) vs Slim (Alex 3px) — Which Model Should I Pick?</strong>
+          <p class="text-slate-300 leading-relaxed">Use <strong class="text-white">Classic (4px)</strong> for standard boxy arms or switch to <strong class="text-white">Slim (3px)</strong> if your skin file has thinner arms so black shoulder gaps never appear in-game.</p>
+        </div>
+        <div class="mc-slot p-4 space-y-1.5">
+          <strong class="text-[#55ff55] block">Which Minecraft Versions &amp; Launchers Support Resource Pack Skins?</strong>
+          <p class="text-slate-300 leading-relaxed">All versions from <strong class="text-white">Minecraft 1.8 through 1.21.5+</strong> across Official Launcher, TL Legacy, TLauncher, Prism, SKlauncher, and Modrinth App are supported out of the box.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-4 pt-2 text-xs font-mono">
+        <a href="./index.html" class="text-[#55ff55] hover:underline">&larr; Back to Home</a>
+        <a href="./features.html" class="text-[#55ffff] hover:underline">Explore All Features</a>
+        <a href="./download.html" class="text-[#ffffa0] hover:underline">Download Windows Installer</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mc-panel border-b-0 border-l-0 border-r-0 border-t-2 mt-14 px-4 sm:px-8 py-10 relative z-10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono">
+      <div class="flex items-center gap-3">
+        <img src="./logo.svg" alt="SculkDock" class="w-7 h-7">
+        <span class="mc-panel-text font-bold">SculkDock — Open-Source Minecraft Mod Engine by Saksham</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 mc-panel-muted">
+        <a href="./index.html" class="hover:text-[#55ff55]">Home</a>
+        <a href="./features.html" class="hover:text-[#55ff55]">Features</a>
+        <a href="./modpacks.html" class="hover:text-[#55ff55]">Modpacks</a>
+        <a href="./tutorial.html" class="hover:text-[#55ff55]">Tutorial</a>
+        <a href="./guides.html" class="hover:text-[#55ff55]">Guides</a>
+        <a href="./download.html" class="hover:text-[#55ff55]">Download</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/sculkdock-site.js"></script>
+</body>
+</html>

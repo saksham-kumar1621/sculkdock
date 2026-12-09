@@ -3,16 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SculkDock Features — Crash Doctor, MC Migrator, Vault Profiles &amp; Hardware Engine</title>
-  <meta name="description" content="Explore SculkDock's 7 desktop engineering systems: Crash Doctor compatibility guard, safe MC version migrator, Eclipse Temurin Java installer, isolated profiles, and hardware-aware modpacks.">
-  <meta name="robots" content="index, follow">
+  <title>SculkDock Features — Crash Doctor, MC Migrator &amp; Free 3D Skins</title>
+  <meta name="description" content="Explore SculkDock features: Crash Doctor Exit Code 1 repair, safe 1.20.1 to 1.21.4 MC migrator, portable Temurin Java 21, hardware modpacks, and 3D skin library.">
+  <meta name="keywords" content="SculkDock features, Minecraft Crash Doctor, Exit Code 1 fixer, Minecraft version migrator, Minecraft 3D skin library, Fabric loader auto installer, Minecraft Java 21 installer">
+  <meta name="author" content="Saksham">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <meta name="google-site-verification" content="google022aac77f11d1b63">
   <link rel="canonical" href="https://sculkdock.vercel.app/features">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SculkDock">
   <meta property="og:url" content="https://sculkdock.vercel.app/features">
-  <meta property="og:title" content="SculkDock Features — Crash Doctor, MC Migrator &amp; Hardware Engine">
+  <meta property="og:title" content="SculkDock Features — Crash Doctor, MC Migrator &amp; Free 3D Skins">
+  <meta property="og:description" content="Crash Doctor log diagnostics, safe Vault snapshot rollback, cross-version MC migrator, portable Java 21, and Free 3D Skin Studio for Windows Minecraft players.">
   <meta property="og:image" content="https://sculkdock.vercel.app/banner-default.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SculkDock Features — Crash Doctor, MC Migrator &amp; Free 3D Skins">
+  <meta name="twitter:description" content="Automated Minecraft mod engine: Crash Doctor, safe 1.21.4 migrator, portable Java 21 installer, and free 3D skin library.">
+  <meta name="twitter:image" content="https://sculkdock.vercel.app/banner-default.jpg">
   <meta name="theme-color" content="#0d1118">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,6 +27,50 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/sculkdock-site.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://sculkdock.vercel.app/" },
+          { "@type": "ListItem", "position": 2, "name": "Features", "item": "https://sculkdock.vercel.app/features" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does SculkDock Crash Doctor fix Minecraft Exit Code 1 automatically?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Crash Doctor reads latest.log stack traces, checks duplicate rendering mods like OptiFine + Sodium, detects missing Fabric API or Cloth Config libraries, creates an automatic Vault Snapshot backup, and resolves conflicts without deleting your saved worlds."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can SculkDock upgrade Minecraft 1.20.1 modpacks to 1.21.4 without losing saves?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The Cross-Version Migrator clones your working instance into a separate Vault profile, fetches updated Modrinth builds for the target Minecraft version, safely stages unsupported mods as .jar.disabled, and provisions portable Java 21."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is the SculkDock 3D Skin Library completely free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. You can browse curated collections and MineSkin feeds, look up any Java username, preview Classic Steve and Slim Alex models in 3D, export raw .png skins, and apply offline Resource Packs for 100% free."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body class="text-slate-100 antialiased selection:bg-[#55ff55] selection:text-black">
   <div class="mc-panorama-bg" aria-hidden="true"></div>
@@ -238,13 +289,86 @@
       <article class="mc-panel mc-spotlight p-6 space-y-3 md:col-span-2" data-reveal data-delay="190">
         <div class="flex items-center justify-between text-xs font-mono">
           <span class="text-[#55ff55] font-bold">100% Free 3D Skin Studio</span>
-          <span class="text-[#55ffff]">Curated · MineSkin · Mojang Lookup</span>
+          <a href="./minecraft-skin-library.html" class="text-[#55ffff] hover:underline">Explore Skin Library &rarr;</a>
         </div>
         <h3 class="text-lg font-bold mc-panel-text">360° 3D Skin Library &amp; Offline Resource Pack Applier</h3>
         <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
           Preview skins in live 3D (<code class="text-[#55ff55]">Classic Steve 4px</code> &amp; <code class="text-[#55ffff]">Slim Alex 3px</code>, Walk/Run/Idle poses), fetch any player&apos;s skin by username or browse MineSkin community feeds, import custom <code class="text-white">.png</code> files, and equip cleanly via offline <code class="text-white">SculkDock-Active-Skin.zip</code> without touching launcher accounts.
         </p>
       </article>
+    </section>
+
+    <!-- Feature Comparison Matrix (SEO & User Clarity) -->
+    <section class="mc-panel p-6 sm:p-8 space-y-5" data-reveal>
+      <div class="space-y-1.5">
+        <h2 class="text-xl sm:text-2xl font-bold mc-panel-text">How SculkDock Compares to Traditional Mod Workflows</h2>
+        <p class="text-xs sm:text-sm font-mono mc-panel-muted">
+          Instead of forcing you to switch launchers, SculkDock supercharges Official Minecraft, TL Legacy, TLauncher, Prism, SKlauncher, and CurseForge folders simultaneously.
+        </p>
+      </div>
+      <div class="overflow-x-auto mc-well p-3">
+        <table class="w-full text-left text-xs font-mono border-collapse">
+          <thead>
+            <tr class="border-b-2 border-black text-[#55ff55]">
+              <th class="p-3">Capability</th>
+              <th class="p-3">SculkDock v1.0.3</th>
+              <th class="p-3 text-slate-400">Manual .JAR Copying</th>
+              <th class="p-3 text-slate-400">Single-Launcher Apps</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/40 text-slate-200">
+            <tr>
+              <td class="p-3 font-bold text-white">Multi-Launcher Detection</td>
+              <td class="p-3 text-[#55ff55]">Auto-scans 6+ launchers + custom D:/E: folders</td>
+              <td class="p-3 text-slate-400">Manual AppData hunting</td>
+              <td class="p-3 text-slate-400">Locked to own launcher</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-white">PC Hardware &amp; Lag Warning</td>
+              <td class="p-3 text-[#55ff55]">Reads RAM/CPU/GPU &amp; flags lag traps</td>
+              <td class="p-3 text-slate-400">Trial &amp; crash guessing</td>
+              <td class="p-3 text-slate-400">None</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-white">Crash Doctor Diagnostics</td>
+              <td class="p-3 text-[#55ff55]">Parses latest.log + Snapshot &amp; Fix</td>
+              <td class="p-3 text-slate-400">Read Java stack traces manually</td>
+              <td class="p-3 text-slate-400">Raw log viewer only</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-white">1.20.1 &rarr; 1.21.4 Migration</td>
+              <td class="p-3 text-[#55ff55]">Vault clone + Find Alternative</td>
+              <td class="p-3 text-slate-400">Re-download every mod manually</td>
+              <td class="p-3 text-slate-400">New profile from scratch</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-white">3D Skin Library + Offline Pack</td>
+              <td class="p-3 text-[#55ff55]">Built-in 3D viewer + 1-click Resource Pack</td>
+              <td class="p-3 text-slate-400">External browser sites</td>
+              <td class="p-3 text-slate-400">Account-tied only</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Engineering FAQ -->
+    <section class="mc-panel p-6 sm:p-8 space-y-4" data-reveal>
+      <h2 class="text-xl font-bold mc-panel-text">Frequently Asked Questions About SculkDock Features</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
+        <div class="mc-slot p-4 space-y-2">
+          <h3 class="text-sm font-bold text-[#55ff55]">Does SculkDock modify my worlds?</h3>
+          <p class="text-slate-300 leading-relaxed">Never. World <code class="text-white">saves/</code> stay 100% untouched. Before editing configs or mods, SculkDock stores a content-addressed Vault Snapshot.</p>
+        </div>
+        <div class="mc-slot p-4 space-y-2">
+          <h3 class="text-sm font-bold text-[#55ffff]">Why does Java 21 fail on older setups?</h3>
+          <p class="text-slate-300 leading-relaxed">Minecraft 1.20.5+ and 1.21.x require Java 21, while 1.18–1.20.4 need Java 17. SculkDock installs portable Adoptium Temurin runtimes automatically.</p>
+        </div>
+        <div class="mc-slot p-4 space-y-2">
+          <h3 class="text-sm font-bold text-[#ffffa0]">How are mod downloads verified?</h3>
+          <p class="text-slate-300 leading-relaxed">Every Modrinth download streams through HTTPS and checks its SHA-512 cryptographic digest before moving into your active <code class="text-white">mods/</code> folder.</p>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -258,6 +382,8 @@
       <div class="flex flex-wrap items-center gap-4 mc-panel-muted">
         <a href="./index.html" class="hover:text-[#55ff55]">Home</a>
         <a href="./modpacks.html" class="hover:text-[#55ff55]">Modpacks</a>
+        <a href="./tutorial.html" class="hover:text-[#55ff55]">Tutorial</a>
+        <a href="./minecraft-skin-library.html" class="hover:text-[#55ff55]">Skins</a>
         <a href="./guides.html" class="hover:text-[#55ff55]">Guides</a>
         <a href="./download.html" class="hover:text-[#55ff55]">Download</a>
         <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="hover:text-[#55ff55]">GitHub</a>

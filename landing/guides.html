@@ -3,16 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SculkDock Guides — FPS Boosting, TLauncher Setup, Exit Code 1 &amp; MC Migration</title>
-  <meta name="description" content="Official SculkDock guides for Minecraft optimization on low-end laptops, TLauncher/TL Legacy modding, Exit Code 1 dependency troubleshooting, and safe cross-version upgrades.">
-  <meta name="robots" content="index, follow">
+  <title>SculkDock Minecraft Guides — FPS Booster, TLauncher &amp; Crash Fixes</title>
+  <meta name="description" content="Official SculkDock guides: Minecraft FPS booster benchmarks, TLauncher/TL Legacy 1-click mod installs, Exit Code 1 fixes, Java 21 setup &amp; 3D Skin Library.">
+  <meta name="keywords" content="Minecraft mod guides, fix Exit Code 1 Minecraft, Minecraft FPS boost guide, TLauncher mod guide, Java 21 Minecraft upgrade guide">
+  <meta name="author" content="Saksham">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <meta name="google-site-verification" content="google022aac77f11d1b63">
   <link rel="canonical" href="https://sculkdock.vercel.app/guides">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SculkDock">
   <meta property="og:url" content="https://sculkdock.vercel.app/guides">
   <meta property="og:title" content="SculkDock Guides Hub — FPS Boosting &amp; Crash Recovery">
+  <meta property="og:description" content="Step-by-step guides for 3x Minecraft FPS optimization, TLauncher auto-detection, Crash Doctor Exit Code 1 fixes, and safe 1.21.4 version upgrades.">
   <meta property="og:image" content="https://sculkdock.vercel.app/banner-default.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SculkDock Minecraft Guides — FPS Booster &amp; Crash Fixes">
+  <meta name="twitter:description" content="Complete troubleshooting and modding playbooks for Minecraft Java Edition launchers on Windows.">
+  <meta name="twitter:image" content="https://sculkdock.vercel.app/banner-default.jpg">
   <meta name="theme-color" content="#0d1118">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,6 +27,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/sculkdock-site.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "name": "SculkDock Minecraft Modding & Optimization Guides",
+        "url": "https://sculkdock.vercel.app/guides",
+        "description": "Field guides covering low-end PC FPS optimization, TLauncher/TL Legacy modding, Exit Code 1 crash diagnostics, and 3D skin customization."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://sculkdock.vercel.app/" },
+          { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://sculkdock.vercel.app/guides" }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body class="text-slate-100 antialiased selection:bg-[#55ff55] selection:text-black">
   <div class="mc-panorama-bg" aria-hidden="true"></div>
@@ -157,6 +185,48 @@
         </div>
       </div>
     </section>
+
+    <!-- Extended Playbooks: Skins + Hardware Advisor -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6" data-reveal>
+      <article class="mc-panel p-6 space-y-3">
+        <span class="px-2 py-0.5 text-[10px] font-mono bg-[#193b14] text-[#55ff55] border border-[#3d7a31] inline-block">
+          CUSTOMIZATION GUIDE
+        </span>
+        <h2 class="text-lg font-bold mc-panel-text">How to Equip Custom Skins Offline &amp; in 3D</h2>
+        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+          Use SculkDock&apos;s free 3D Skin Library to preview Classic Steve &amp; Slim Alex skins, search any Java username, or generate a universal offline <code class="text-[#55ff55]">SculkDock-Active-Skin.zip</code> Resource Pack in 1 click.
+        </p>
+        <a href="./minecraft-skin-library.html" class="mc-btn px-4 py-2 text-xs inline-block text-[#55ffff]">
+          Read 3D Skin Library Guide &rarr;
+        </a>
+      </article>
+
+      <article class="mc-panel p-6 space-y-3">
+        <span class="px-2 py-0.5 text-[10px] font-mono bg-[#102935] text-[#55ffff] border border-[#266075] inline-block">
+          HARDWARE MATCHING
+        </span>
+        <h2 class="text-lg font-bold mc-panel-text">Pick the Right Modpack for 4GB / 8GB / 16GB PCs</h2>
+        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+          Learn how JVM <code class="text-[#55ff55]">-Xmx</code> allocation affects garbage-collection stutters and test real Modrinth packs against your GPU &amp; RAM tier before downloading.
+        </p>
+        <a href="./modpacks.html" class="mc-btn px-4 py-2 text-xs inline-block text-[#55ff55]">
+          Open Hardware Modpacks Advisor &rarr;
+        </a>
+      </article>
+    </section>
+
+    <!-- Launcher Support & Safety Summary -->
+    <section class="mc-panel p-6 sm:p-8 space-y-4" data-reveal>
+      <h2 class="text-xl font-bold mc-panel-text">Supported Launchers &amp; Zero-Corruption Safety Rules</h2>
+      <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
+        Whether you play modded survival on <strong class="mc-panel-text">TL Legacy</strong>, <strong class="mc-panel-text">TLauncher</strong>, <strong class="mc-panel-text">Official Mojang Launcher</strong>, <strong class="mc-panel-text">Prism Launcher</strong>, <strong class="mc-panel-text">Modrinth App</strong>, <strong class="mc-panel-text">CurseForge</strong>, or custom game directories on drives D:/E:, SculkDock always verifies SHA-512 checksums before writing files, stages removed JARs safely as <code class="text-[#55ff55]">.jar.disabled</code>, and creates rollback Vault Snapshots so your Minecraft saves stay untouched.
+      </p>
+      <div class="flex flex-wrap gap-4 text-xs font-mono">
+        <a href="./download.html" class="text-[#55ff55] hover:underline">&rarr; Download SculkDock v1.0.3 (.exe)</a>
+        <a href="./features.html" class="text-[#55ffff] hover:underline">&rarr; Compare Features &amp; Crash Doctor</a>
+        <a href="./tutorial.html" class="text-[#ffffa0] hover:underline">&rarr; Start 7-Step Beginner Tutorial</a>
+      </div>
+    </section>
   </main>
 
   <footer class="mc-panel border-b-0 border-l-0 border-r-0 border-t-2 mt-14 px-4 sm:px-8 py-10 relative z-10">
@@ -169,6 +239,8 @@
         <a href="./index.html" class="hover:text-[#55ff55]">Home</a>
         <a href="./features.html" class="hover:text-[#55ff55]">Features</a>
         <a href="./modpacks.html" class="hover:text-[#55ff55]">Modpacks</a>
+        <a href="./tutorial.html" class="hover:text-[#55ff55]">Tutorial</a>
+        <a href="./minecraft-skin-library.html" class="hover:text-[#55ff55]">Skins</a>
         <a href="./download.html" class="hover:text-[#55ff55]">Download</a>
       </div>
     </div>

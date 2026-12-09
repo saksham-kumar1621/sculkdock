@@ -26,6 +26,14 @@
       "destination": "/download.html"
     },
     {
+      "source": "/skins",
+      "destination": "/minecraft-skin-library.html"
+    },
+    {
+      "source": "/minecraft-skin-library",
+      "destination": "/minecraft-skin-library.html"
+    },
+    {
       "source": "/tlauncher",
       "destination": "/tlauncher-mod-installer.html"
     },

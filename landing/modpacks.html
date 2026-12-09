@@ -3,16 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SculkDock Modpacks Advisor — Find Modpacks Matched to Your PC Hardware</title>
-  <meta name="description" content="Interactive SculkDock system spec profiler and Modrinth modpack recommender. Test Potato 4GB, Budget 8GB, Mid-Range 16GB, or Enthusiast 32GB RTX hardware against live Minecraft modpacks.">
-  <meta name="robots" content="index, follow">
+  <title>SculkDock Modpacks Advisor — Best Packs for Your PC RAM</title>
+  <meta name="description" content="Test your 4GB, 8GB, 16GB or 32GB PC against live Modrinth modpacks. Get safe -Xmx RAM limits and Fit Scores before installing Fabric performance bundles.">
+  <meta name="keywords" content="best Minecraft modpacks for low end pc, 4GB RAM Minecraft modpack, 8GB RAM Minecraft shaders, Minecraft JVM Xmx calculator, Modrinth modpack advisor">
+  <meta name="author" content="Saksham">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <meta name="google-site-verification" content="google022aac77f11d1b63">
   <link rel="canonical" href="https://sculkdock.vercel.app/modpacks">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SculkDock">
   <meta property="og:url" content="https://sculkdock.vercel.app/modpacks">
   <meta property="og:title" content="SculkDock Modpacks Advisor — Find Modpacks Tuned to Your PC">
+  <meta property="og:description" content="Interactive PC RAM, CPU, and GPU hardware advisor that scores live Modrinth modpacks to prevent lag and out-of-memory crashes.">
   <meta property="og:image" content="https://sculkdock.vercel.app/banner-default.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SculkDock Modpacks Advisor — Best Packs for Your PC">
+  <meta name="twitter:description" content="Match live Modrinth modpacks & Java -Xmx heap settings cleanly to your PC hardware.">
+  <meta name="twitter:image" content="https://sculkdock.vercel.app/banner-default.jpg">
   <meta name="theme-color" content="#0d1118">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,6 +27,42 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/sculkdock-site.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://sculkdock.vercel.app/" },
+          { "@type": "ListItem", "position": 2, "name": "Modpacks Advisor", "item": "https://sculkdock.vercel.app/modpacks" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How much RAM should I allocate to Minecraft on an 8 GB or 16 GB PC?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On an 8 GB Windows PC, allocate 3.5 GB to 4 GB (-Xmx) so Windows and background apps do not swap to disk. On a 16 GB PC, 6 GB is ideal for shaders and medium modpacks."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can a 4 GB RAM laptop with integrated Intel HD graphics run shaders?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On 4 GB integrated graphics PCs, full shaders will severely hurt framerate. Stick to pure Fabric optimization packs like Sodium, Lithium, FerriteCore, and Entity Culling for 80 to 110+ FPS."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body class="text-slate-100 antialiased selection:bg-[#55ff55] selection:text-black">
   <div class="mc-panorama-bg" aria-hidden="true"></div>
@@ -185,6 +228,59 @@
         <div class="mc-slot p-4 h-40 animate-pulse"></div>
       </div>
     </section>
+
+    <!-- Static Crawl-Visible PC Hardware & Safe JVM Allocation Matrix -->
+    <section class="mc-panel p-6 sm:p-8 space-y-4" data-reveal>
+      <div class="space-y-1">
+        <h2 class="text-xl sm:text-2xl font-bold mc-panel-text">PC Hardware Tiers &amp; Recommended Modpack Ceilings</h2>
+        <p class="text-xs sm:text-sm font-mono mc-panel-muted">
+          Allocating too much Java heap (<code class="text-[#55ff55]">-Xmx</code>) causes OS memory swapping and micro-stutters. Use SculkDock&apos;s hardware-tested memory targets:
+        </p>
+      </div>
+      <div class="overflow-x-auto mc-well p-3">
+        <table class="w-full text-left text-xs font-mono border-collapse">
+          <thead>
+            <tr class="border-b-2 border-black text-[#55ff55]">
+              <th class="p-3">PC Tier</th>
+              <th class="p-3">System RAM / GPU</th>
+              <th class="p-3">Safe JVM -Xmx</th>
+              <th class="p-3">Best Pack Focus</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/40 text-slate-200">
+            <tr>
+              <td class="p-3 font-bold text-[#ffffa0]">Potato / Legacy</td>
+              <td class="p-3">4 GB RAM · Integrated iGPU</td>
+              <td class="p-3 text-[#55ff55]">2.0 GB Max</td>
+              <td class="p-3">Sodium + Lithium + FerriteCore (Pure FPS, No Shaders)</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-[#55ffff]">Budget Laptop</td>
+              <td class="p-3">8 GB RAM · Iris Xe / UHD / Vega</td>
+              <td class="p-3 text-[#55ff55]">3.5 – 4.0 GB</td>
+              <td class="p-3">Fabulously Optimized + Light Potato Shaders</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-[#55ff55]">Mid-Range Gaming</td>
+              <td class="p-3">16 GB RAM · GTX 1650 / RTX 3050+</td>
+              <td class="p-3 text-[#55ff55]">6.0 – 8.0 GB</td>
+              <td class="p-3">Create / QoL SMP Stacks + BSL or Complementary Shaders</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-white">Enthusiast Ultra</td>
+              <td class="p-3">32 GB+ RAM · RTX 4070+ / RX 7800</td>
+              <td class="p-3 text-[#55ff55]">10.0 – 12.0 GB</td>
+              <td class="p-3">250+ Mod Kitchen-Sink + Distant Horizons + PBR Shaders</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="flex flex-wrap gap-4 pt-1 text-xs font-mono">
+        <a href="./fps-booster-minecraft.html" class="text-[#55ff55] hover:underline">&rarr; Low-End PC FPS Benchmarks</a>
+        <a href="./tutorial.html" class="text-[#55ffff] hover:underline">&rarr; 7-Step Setup Tutorial</a>
+        <a href="./download.html" class="text-[#ffffa0] hover:underline">&rarr; Download SculkDock v1.0.3 (.exe)</a>
+      </div>
+    </section>
   </main>
 
   <footer class="mc-panel border-b-0 border-l-0 border-r-0 border-t-2 mt-14 px-4 sm:px-8 py-10 relative z-10">
@@ -196,6 +292,8 @@
       <div class="flex flex-wrap items-center gap-4 mc-panel-muted">
         <a href="./index.html" class="hover:text-[#55ff55]">Home</a>
         <a href="./features.html" class="hover:text-[#55ff55]">Features</a>
+        <a href="./tutorial.html" class="hover:text-[#55ff55]">Tutorial</a>
+        <a href="./minecraft-skin-library.html" class="hover:text-[#55ff55]">Skins</a>
         <a href="./guides.html" class="hover:text-[#55ff55]">Guides</a>
         <a href="./download.html" class="hover:text-[#55ff55]">Download</a>
       </div>
@@ -304,7 +402,7 @@
           <div class="mc-slot mc-spotlight p-4 flex flex-col justify-between gap-3">
             <div class="space-y-2">
               <div class="flex items-center gap-2.5">
-                <img src="${m.icon_url || './logo.svg'}" alt="" class="w-9 h-9 bg-black/70 border border-obsidian-750 p-1 object-contain shrink-0">
+                <img src="${m.icon_url || './logo.svg'}" alt="${m.title || 'Minecraft modpack'} icon" class="w-9 h-9 bg-black/70 border border-obsidian-750 p-1 object-contain shrink-0">
                 <div class="min-w-0">
                   <h3 class="text-sm font-bold text-white truncate font-sans">${m.title}</h3>
                   <div class="text-[11px] font-mono text-slate-400 truncate">by ${m.author} · ${Number(m.downloads).toLocaleString()} DLs</div>
