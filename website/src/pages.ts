@@ -104,9 +104,9 @@ function initModpacksPage(): void {
     if (/\b(shader|fabulously|complementary)\b/.test(hay) && !rig.dedicatedGpu && rig.ramGB <= 5) score -= 35;
     score = Math.max(15, Math.min(100, score));
 
-    if (score < 48) return { score, label: `Too Heavy (${estGB}GB+)`, pill: 'sd-pill sd-pill--red' };
-    if (score < 72) return { score, label: `Playable (~${estGB}GB)`, pill: 'sd-pill sd-pill--amber' };
-    return { score, label: `Ideal Fit (${estGB}GB)`, pill: 'sd-pill sd-pill--emerald' };
+    if (score < 48) return { score, label: `Too Heavy (${estGB}GB+)`, pill: 'mc-badge mc-badge--red' };
+    if (score < 72) return { score, label: `Playable (~${estGB}GB)`, pill: 'mc-badge mc-badge--amber' };
+    return { score, label: `Ideal Fit (${estGB}GB)`, pill: 'mc-badge mc-badge--green' };
   };
 
   const renderPacks = () => {
@@ -115,7 +115,7 @@ function initModpacksPage(): void {
     if (specDesc) specDesc.textContent = rig.desc;
     if (specXmx) specXmx.textContent = `${rig.xmxGB} GB Safe -Xmx (Max ${rig.maxSafeGB} GB)`;
     if (specBar) specBar.style.transform = `scaleX(${rig.barScale})`;
-    if (specChips) specChips.innerHTML = rig.chips.map((c) => `<span class="sd-pill">${c}</span>`).join('');
+    if (specChips) specChips.innerHTML = rig.chips.map((c) => `<span class="mc-badge">${c}</span>`).join('');
 
     if (!cachedHits.length) return;
     const scored = cachedHits
@@ -126,21 +126,21 @@ function initModpacksPage(): void {
       .slice(0, 9)
       .map(
         ({ m, fit }) => `
-      <article class="sd-surface p-5 flex flex-col justify-between gap-4">
+      <article class="mc-panel p-5 flex flex-col justify-between gap-4">
         <div class="flex flex-col gap-3">
           <div class="flex items-center gap-3">
-            <img src="${m.icon_url || './logo.svg'}" alt="${m.title}" width="40" height="40" style="border-radius:8px;background:var(--sd-well);border:1px solid var(--sd-line);object-fit:contain">
+            <img src="${m.icon_url || './logo.svg'}" alt="${m.title}" width="40" height="40" style="background:var(--mc-surface-well);border:2px solid #08090c;object-fit:contain">
             <div style="min-width:0">
-              <h3 class="sd-h3" style="font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.title}</h3>
-              <div class="sd-mono" style="font-size:0.75rem;color:var(--sd-ink-muted)">by ${m.author} · ${(m.downloads / 1e6 >= 1 ? (m.downloads / 1e6).toFixed(1) + 'M' : Math.round(m.downloads / 1e3) + 'K')} DLs</div>
+              <h3 class="sd-h3" style="font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.title}</h3>
+              <div class="sd-mono" style="font-size:0.75rem;color:var(--mc-ink-muted)">by ${m.author} · ${(m.downloads / 1e6 >= 1 ? (m.downloads / 1e6).toFixed(1) + 'M' : Math.round(m.downloads / 1e3) + 'K')} DLs</div>
             </div>
           </div>
           <div><span class="${fit.pill}">${fit.label} · ${fit.score}%</span></div>
-          <p class="sd-copy" style="font-size:0.86rem;color:var(--sd-ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${m.description || 'Verified Modrinth modpack.'}</p>
+          <p class="sd-copy" style="font-size:0.86rem;color:var(--mc-ink-body);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${m.description || 'Verified Modrinth modpack.'}</p>
         </div>
-        <div class="flex items-center justify-between gap-2 pt-2" style="border-top:1px solid var(--sd-line)">
-          <a href="https://modrinth.com/modpack/${m.slug}" target="_blank" rel="noopener noreferrer" class="sd-mono" style="font-size:0.76rem;color:var(--sd-cyan-bright)">Modrinth Page</a>
-          <a href="./download.html" class="sd-btn sd-btn--ghost sd-btn--sm">Install in App</a>
+        <div class="flex items-center justify-between gap-2 pt-2" style="border-top:2px solid #08090c">
+          <a href="https://modrinth.com/modpack/${m.slug}" target="_blank" rel="noopener noreferrer" class="sd-mono" style="font-size:0.76rem;color:#56f2e2">Modrinth Page</a>
+          <a href="/download" class="mc-btn-green mc-btn--sm">Install in App</a>
         </div>
       </article>`
       )
@@ -148,7 +148,7 @@ function initModpacksPage(): void {
   };
 
   const fetchPacks = async (style: string) => {
-    grid.innerHTML = '<div class="sd-well p-6 sd-mono" style="grid-column:1/-1;color:var(--sd-ink-2)">Querying live Modrinth v2 catalog...</div>';
+    grid.innerHTML = '<div class="mc-well p-6 sd-mono" style="grid-column:1/-1;color:var(--mc-ink-body)">Querying live Modrinth v2 catalog...</div>';
     const queryMap: Record<string, string> = {
       all: '',
       fps: 'optimization fps',
@@ -163,12 +163,12 @@ function initModpacksPage(): void {
       const json = (await res.json()) as { hits?: ModrinthHit[] };
       cachedHits = json.hits || [];
       if (!cachedHits.length) {
-        grid.innerHTML = '<div class="sd-well p-6" style="grid-column:1/-1">No matching Modrinth packs returned. Try switching category filter.</div>';
+        grid.innerHTML = '<div class="mc-well p-6" style="grid-column:1/-1">No matching Modrinth packs returned. Try switching category filter.</div>';
         return;
       }
       renderPacks();
     } catch {
-      grid.innerHTML = '<div class="sd-well p-6" style="grid-column:1/-1;color:var(--sd-ink-2)">Could not reach api.modrinth.com right now (network offline or blocked). Hardware fit simulation above remains fully active.</div>';
+      grid.innerHTML = '<div class="mc-well p-6" style="grid-column:1/-1;color:var(--mc-ink-body)">Could not reach api.modrinth.com right now (network offline or blocked). Hardware fit simulation above remains fully active.</div>';
     }
   };
 
@@ -207,7 +207,7 @@ function initModpacksPage(): void {
       activeRig = guessed;
       rigWrap.querySelectorAll('[data-rig-key]').forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-rig-key') === guessed));
       browserNote.hidden = false;
-      browserNote.innerHTML = `<strong style="color:var(--sd-cyan-bright)">Browser Estimate:</strong> ${ramHint ? `~${ramHint} GB (privacy-capped at 8 GB by browsers)` : 'RAM withheld by browser'}, ${cores ? `${cores} logical threads` : 'threads unknown'}. For exact full RAM (e.g. 16/32 GB) and exact GPU model reading via Windows WMI, use the SculkDock desktop app.`;
+      browserNote.innerHTML = `<strong style="color:var(--mc-cyan)">Browser Estimate:</strong> ${ramHint ? `~${ramHint} GB (privacy-capped at 8 GB by browsers)` : 'RAM withheld by browser'}, ${cores ? `${cores} logical threads` : 'threads unknown'}. For exact full RAM (e.g. 16/32 GB) and exact GPU model reading via Windows WMI, use the SculkDock desktop app.`;
       renderPacks();
     });
   }
@@ -353,7 +353,7 @@ function initSkinsPage(): void {
     }
     const tier = getQualityTier();
     if (tier === 'lightweight') {
-      stage.innerHTML = `<div style="text-align:center;padding:28px"><img src="${url}" alt="${label} skin sheet" style="width:120px;height:120px;image-rendering:pixelated;margin:0 auto 12px;border-radius:8px;border:1px solid var(--sd-line-strong)"><div class="sd-mono" style="font-size:0.8rem;color:var(--sd-ink-2)">Lightweight 2D Sheet · ${label}</div></div>`;
+      stage.innerHTML = `<div style="text-align:center;padding:28px"><img src="${url}" alt="${label} skin sheet" style="width:120px;height:120px;image-rendering:pixelated;margin:0 auto 12px;border-radius:8px;border:1px solid var(--mc-bevel-light)"><div class="sd-mono" style="font-size:0.8rem;color:var(--mc-ink-body)">Lightweight 2D Sheet · ${label}</div></div>`;
       return;
     }
     if (!ctrl) {
@@ -437,9 +437,9 @@ function initFeaturesPage(): void {
   const crashOut = document.getElementById('sdFeatCrashOut');
   if (crashTabs && crashOut) {
     const cases: Record<string, string> = {
-      dep: '<strong style="color:var(--sd-amber)">[DETECTED] Iris Shaders requires fabric-api</strong><p class="mt-2 sd-copy">SculkDock arms a pre-fix Vault Snapshot, downloads the verified matching Fabric API JAR from Modrinth v2, checks SHA-512, and commits atomically.</p>',
-      conflict: '<strong style="color:var(--sd-red)">[CONFLICT] Duplicate engine IDs in mods/</strong><p class="mt-2 sd-copy">Isolates conflicting copies of Sodium/Embeddium or OptiFine vs Sodium traps, moving outdated JARs to snapshot quarantine.</p>',
-      java: '<strong style="color:var(--sd-cyan-bright)">[RUNTIME] Java classfile version mismatch</strong><p class="mt-2 sd-copy">Provisions portable Eclipse Temurin 8, 17, or 21 cleanly inside AppData with zero admin UAC requirements.</p>',
+      dep: '<strong style="color:var(--mc-amber)">[DETECTED] Iris Shaders requires fabric-api</strong><p class="mt-2 sd-copy">SculkDock arms a pre-fix Vault Snapshot, downloads the verified matching Fabric API JAR from Modrinth v2, checks SHA-512, and commits atomically.</p>',
+      conflict: '<strong style="color:var(--mc-red)">[CONFLICT] Duplicate engine IDs in mods/</strong><p class="mt-2 sd-copy">Isolates conflicting copies of Sodium/Embeddium or OptiFine vs Sodium traps, moving outdated JARs to snapshot quarantine.</p>',
+      java: '<strong style="color:var(--mc-cyan)">[RUNTIME] Java classfile version mismatch</strong><p class="mt-2 sd-copy">Provisions portable Eclipse Temurin 8, 17, or 21 cleanly inside AppData with zero admin UAC requirements.</p>',
     };
     const render = (k: string) => {
       crashOut.innerHTML = cases[k] || cases.dep;

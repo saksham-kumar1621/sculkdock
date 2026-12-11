@@ -21,13 +21,13 @@
   <meta name="twitter:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=VT323&display=swap">
   <link rel="stylesheet" href="./assets/v2/sculkdock.css">
   
 </head>
 <body data-page="guides">
-  <a href="#main-content" class="sd-skip-link">Skip to content</a>
-  <div class="sd-progress-rail" aria-hidden="true"><div class="sd-progress-fill" id="sdScrollFill"></div></div>
+  <a href="#main-content" class="sd-skip-link mc-btn-green mc-btn--sm">Skip to content</a>
+  <div class="sd-progress-rail" aria-hidden="true"><div class="sd-progress-fill" id="sdScrollFill"></div><div class="mc-xp-notches"></div></div>
   <div class="sd-ambient-field" aria-hidden="true"></div>
   <div class="sd-ambient-grid" aria-hidden="true"></div>
 
@@ -36,35 +36,35 @@
       <a href="/" class="sd-brand" aria-label="SculkDock Home">
         <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
         <span>
-          <span class="sd-brand-name">SculkDock</span>
-          <span class="sd-brand-sub sd-mono">v1.1.3 · MIT Open Source</span>
+          <span class="sd-brand-name">SCULKDOCK</span>
+          <span class="sd-brand-sub">v1.1.3 · Deepslate Engine</span>
         </span>
       </a>
 
       <nav class="sd-nav-links" aria-label="Primary navigation">
         <a href="/" class="sd-nav-link">Overview</a>
-          <a href="/features" class="sd-nav-link">Features Lab</a>
-          <a href="/modpacks" class="sd-nav-link">Modpacks</a>
-          <a href="/minecraft-skin-library" class="sd-nav-link">Skin Studio</a>
-          <a href="/tutorial" class="sd-nav-link">Tutorial</a>
-          <a href="/guides" class="sd-nav-link" aria-current="page">Guides</a>
+        <a href="/features" class="sd-nav-link">Features</a>
+        <a href="/modpacks" class="sd-nav-link">Modpacks</a>
+        <a href="/minecraft-skin-library" class="sd-nav-link">Skins</a>
+        <a href="/tutorial" class="sd-nav-link">Tutorial</a>
+        <a href="/guides" class="sd-nav-link" aria-current="page">Guides</a>
       </nav>
 
       <div class="sd-nav-actions">
         <button type="button" class="sd-quality-btn" data-cycle-quality title="Cycle visual motion quality (High, Balanced, Lightweight)">
           <span class="sd-quality-dot" aria-hidden="true"></span>
-          <span data-quality-label class="sd-mono">Motion: High</span>
+          <span data-quality-label>Motion: High</span>
         </button>
-        <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="sd-btn sd-btn--ghost sd-btn--sm sd-hide-xs" aria-label="SculkDock on GitHub">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="mc-btn mc-btn--sm sd-hide-xs" aria-label="SculkDock on GitHub">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
           <span>GitHub</span>
         </a>
-        <a href="/download" class="sd-btn sd-btn--primary sd-btn--sm">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <a href="/download" class="mc-btn-green mc-btn--sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M21 15v4H3v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>Download</span>
         </a>
         <button type="button" id="sdMobileBtn" class="sd-hamburger" aria-expanded="false" aria-controls="sdMobileDrawer" aria-label="Toggle navigation menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
       </div>
     </div>
@@ -72,16 +72,15 @@
 
   <nav id="sdMobileDrawer" class="sd-mobile-drawer" aria-label="Mobile navigation" hidden>
     <a href="/" class="sd-nav-link">Overview</a>
-      <a href="/features" class="sd-nav-link">Features Lab</a>
+      <a href="/features" class="sd-nav-link">Features</a>
       <a href="/modpacks" class="sd-nav-link">Modpacks</a>
-      <a href="/minecraft-skin-library" class="sd-nav-link">Skin Studio</a>
+      <a href="/minecraft-skin-library" class="sd-nav-link">Skins</a>
       <a href="/tutorial" class="sd-nav-link">Tutorial</a>
       <a href="/guides" class="sd-nav-link" aria-current="page">Guides</a>
       <a href="/download" class="sd-nav-link">Download v1.1.3 (.exe)</a>
-    <div class="pt-3 mt-2" style="border-top:1px solid var(--sd-line)">
-      <button type="button" class="sd-btn sd-btn--ghost sd-btn--sm w-full" data-cycle-quality>
-        <span class="sd-quality-dot" aria-hidden="true"></span>
-        <span data-quality-label class="sd-mono">Motion: High</span>
+    <div class="pt-3 mt-2 flex flex-wrap gap-2" style="border-top:2px solid #08090c">
+      <button type="button" class="mc-btn mc-btn--sm w-full" data-cycle-quality>
+        <span data-quality-label>Motion: High</span>
       </button>
     </div>
   </nav>
@@ -90,42 +89,42 @@
     
     <section class="sd-scene sd-scene--hero" aria-labelledby="guides-title">
       <div class="sd-shell">
-        <span class="sd-pill sd-pill--cyan sd-mono">Editorial Documentation</span>
-        <h1 id="guides-title" class="sd-display mt-4">Guides built from real troubleshooting, not filler.</h1>
+        <span class="mc-badge mc-badge--cyan"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="2" width="10" height="12" fill="#7c2d12"/><rect x="4" y="3" width="8" height="10" fill="#9a3412"/><rect x="5" y="4" width="7" height="8" fill="#fef3c7"/><rect x="6" y="5" width="4" height="1" fill="#92400e"/><rect x="6" y="7" width="5" height="1" fill="#92400e"/></svg><span>Editorial Documentation</span></span>
+        <h1 id="guides-title" class="sd-display mt-4">GUIDES BUILT FROM REAL<br>TROUBLESHOOTING.</h1>
         <p class="sd-lead mt-4">
-          Practical guides covering performance tuning on older PCs, multi-launcher folder setups, Exit Code 1 crash diagnostics, and Co-Op LAN relays.
+          Spacious documentation covering low-end performance mechanics, multi-launcher folder wiring, Exit Code 1 crash diagnostics, and Co-Op LAN relays.
         </p>
 
         <div class="sd-tabs mt-6" id="sdGuidesFilter" role="tablist">
           <button type="button" class="sd-tab is-active" data-topic="all">All Guides</button>
           <button type="button" class="sd-tab" data-topic="performance">Performance</button>
           <button type="button" class="sd-tab" data-topic="launchers">Launchers</button>
-          <button type="button" class="sd-tab" data-topic="coop">Co-Op & Skins</button>
+          <button type="button" class="sd-tab" data-topic="coop">Walkthrough</button>
         </div>
 
         <div class="sd-grid-3 mt-6">
-          <article class="sd-surface p-6" data-guide-topic="performance">
+          <article class="mc-panel p-6" data-guide-topic="performance">
             <h2 class="sd-h3">FPS Optimization for Low-End PCs</h2>
-            <p class="sd-copy mt-2" style="font-size:0.9rem">
-              Learn what Sodium, Lithium, FerriteCore, Entity Culling, and SculkDock's Safe-GPU fallback change mechanically on 4-8 GB systems.
+            <p class="sd-copy mt-3" style="font-size:0.9rem">
+              Learn what Sodium, Lithium, FerriteCore, Entity Culling, and SculkDock's Safe-GPU fallback change mechanically on 4-8 GB laptops.
             </p>
-            <a href="/fps-booster-minecraft" class="sd-btn sd-btn--secondary sd-btn--sm mt-5">Read FPS Guide <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+            <a href="/fps-booster-minecraft" class="mc-btn-green mc-btn--sm mt-5">Read FPS Guide <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
           </article>
 
-          <article class="sd-surface p-6" data-guide-topic="launchers">
-            <h2 class="sd-h3">TLauncher & TL Legacy 1-Click Mod Setup</h2>
-            <p class="sd-copy mt-2" style="font-size:0.9rem">
-              Auto-detect game folders, eliminate duplicate Fabric API traps, align Adoptium Java 21, and reuse existing libraries cleanly.
+          <article class="mc-panel p-6" data-guide-topic="launchers">
+            <h2 class="sd-h3">TLauncher & TL Legacy Mod Setup</h2>
+            <p class="sd-copy mt-3" style="font-size:0.9rem">
+              Auto-detect game folders, eliminate duplicate Fabric API traps, align Eclipse Temurin Java 21, and reuse existing libraries cleanly.
             </p>
-            <a href="/tlauncher-mod-installer" class="sd-btn sd-btn--secondary sd-btn--sm mt-5">Read Launcher Guide <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+            <a href="/tlauncher-mod-installer" class="mc-btn-sculk mc-btn--sm mt-5">Read Launcher Guide <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
           </article>
 
-          <article class="sd-surface p-6" data-guide-topic="coop">
+          <article class="mc-panel p-6" data-guide-topic="coop">
             <h2 class="sd-h3">7-Step Complete App Walkthrough</h2>
-            <p class="sd-copy mt-2" style="font-size:0.9rem">
-              Follow an interactive or plain-text walkthrough from first installation to Crash Doctor recovery and Pinggy Co-Op hosting.
+            <p class="sd-copy mt-3" style="font-size:0.9rem">
+              Step from initial detection through Crash Doctor diagnostics and Pinggy Co-Op LAN hosting with interactive or plain reading modes.
             </p>
-            <a href="/tutorial" class="sd-btn sd-btn--secondary sd-btn--sm mt-5">Start Tutorial <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+            <a href="/tutorial" class="mc-btn mc-btn--sm mt-5">Start Tutorial <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
           </article>
         </div>
       </div>
@@ -139,15 +138,15 @@
         <div>
           <a href="/" class="sd-brand">
             <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="22" height="22"></span>
-            <span class="sd-brand-name">SculkDock</span>
+            <span class="sd-brand-name">SCULKDOCK</span>
           </a>
-          <p class="sd-copy mt-3" style="font-size:0.88rem;max-width:34ch">
-            An open-source Minecraft mod engine, crash doctor, optimization launcher, and co-op connectivity suite built for clarity on Windows.
+          <p class="sd-copy mt-3" style="font-size:0.9rem;max-width:34ch">
+            Open-source Windows Minecraft mod engine, Crash Doctor diagnostics, optimization launcher, and Co-Op LAN relay suite.
           </p>
           <div class="flex flex-wrap gap-2 mt-4">
-            <button type="button" class="sd-tab sd-mono" style="font-size:0.74rem;padding:4px 9px" data-set-quality="high" aria-pressed="false">High</button>
-            <button type="button" class="sd-tab sd-mono" style="font-size:0.74rem;padding:4px 9px" data-set-quality="balanced" aria-pressed="false">Balanced</button>
-            <button type="button" class="sd-tab sd-mono" style="font-size:0.74rem;padding:4px 9px" data-set-quality="lightweight" aria-pressed="false">Lightweight</button>
+            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="high" aria-pressed="false">High</button>
+            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="balanced" aria-pressed="false">Balanced</button>
+            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="lightweight" aria-pressed="false">Light</button>
           </div>
         </div>
 
@@ -183,7 +182,7 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-4 mt-8 pt-6 sd-mono" style="border-top:1px solid var(--sd-line);font-size:0.78rem;color:var(--sd-ink-muted)">
+      <div class="flex flex-wrap items-center justify-between gap-4 mt-8 pt-6 sd-mono" style="border-top:2px solid #08090c;font-size:0.8rem;color:var(--mc-ink-muted)">
         <span>SculkDock v1.1.3 · Built by ~One Saksham · MIT License</span>
         <span>Not affiliated with Mojang Studios or Microsoft.</span>
       </div>

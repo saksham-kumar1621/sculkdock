@@ -9,6 +9,31 @@ async function initHeroCoreStage(): Promise<void> {
   const stage = document.getElementById('sdHeroStage');
   if (!stage) return;
 
+  // Bind hero desktop showcase screen tabs inside the tilted product window
+  const quickTabs = document.getElementById('sdHeroQuickView');
+  const heroImg = document.getElementById('sdHeroScreenImg') as HTMLImageElement | null;
+  if (quickTabs && heroImg) {
+    const heroScreens: Record<string, { src: string; alt: string }> = {
+      overview: { src: './assets/screens/overview.png', alt: 'SculkDock v1.1.3 Overview workspace' },
+      crash: { src: './assets/screens/crash-doctor.png', alt: 'SculkDock Crash Doctor diagnostics screen' },
+      coop: { src: './assets/screens/coop.png', alt: 'SculkDock Co-Op Pinggy & Bore Tunnel Hub' },
+      modpacks: { src: './assets/screens/modpacks.png', alt: 'SculkDock Hardware Modpacks Advisor' },
+    };
+    quickTabs.addEventListener('click', (ev) => {
+      const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-hero-screen]');
+      if (!btn) return;
+      const key = btn.getAttribute('data-hero-screen') || 'overview';
+      const data = heroScreens[key] || heroScreens.overview;
+      heroImg.src = data.src;
+      heroImg.alt = data.alt;
+      quickTabs.querySelectorAll<HTMLButtonElement>('[data-hero-screen]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    });
+  }
+
   const tryMount = async (tier: QualityTier) => {
     if (tier === 'lightweight') {
       heroCtrl?.destroy();
@@ -23,7 +48,7 @@ async function initHeroCoreStage(): Promise<void> {
       const mod = await import('./heroScene');
       heroCtrl = mod.mountHeroCore(stage, tier);
     } catch {
-      // Fallback SVG remains cleanly visible
+      // Fallback remains crisp without WebGL
     }
   };
 
@@ -45,7 +70,7 @@ function initChaosToOrderToggle(): void {
     chaos: {
       title: 'Manual mods/ folder without pre-flight verification',
       badge: 'Fragile State · Exit Code 1 Risk',
-      badgeClass: 'sd-pill sd-pill--red',
+      badgeClass: 'mc-badge mc-badge--red',
       items: [
         { label: 'fabric-api-0.92.jar + fabric-api-0.104.jar', meta: 'Duplicate library dropped by hand', status: 'Conflict' },
         { label: 'iris-1.8.0-mc1.21.4.jar on Java 8', meta: 'Incompatible classfile version 65 vs 52', status: 'Blocked' },
@@ -56,7 +81,7 @@ function initChaosToOrderToggle(): void {
     ordered: {
       title: 'SculkDock transactional staging & dependency resolution',
       badge: 'Verified Graph · Snapshot Armed',
-      badgeClass: 'sd-pill sd-pill--emerald',
+      badgeClass: 'mc-badge mc-badge--green',
       items: [
         { label: 'Vault Snapshot snap-pre-iris', meta: 'Content-addressed mods/ + config/ checkpoint', status: 'Armed' },
         { label: 'Adoptium Temurin Java 21 JRE', meta: 'Portable runtime matched to MC 1.21.4', status: 'Aligned' },
@@ -74,12 +99,12 @@ function initChaosToOrderToggle(): void {
     listEl.innerHTML = s.items
       .map(
         (it) => `
-      <div class="sd-well p-4 flex items-center justify-between gap-3">
+      <div class="mc-slot p-4 flex items-center justify-between gap-3">
         <div>
-          <div class="sd-mono" style="font-size:0.84rem;color:var(--sd-ink);font-weight:600">${it.label}</div>
-          <div style="font-size:0.82rem;color:var(--sd-ink-2);margin-top:2px">${it.meta}</div>
+          <div class="sd-mono" style="font-size:0.84rem;color:var(--mc-ink);font-weight:600">${it.label}</div>
+          <div style="font-size:0.82rem;color:var(--mc-ink-body);margin-top:2px">${it.meta}</div>
         </div>
-        <span class="${key === 'chaos' ? 'sd-pill sd-pill--red' : 'sd-pill sd-pill--emerald'}">${it.status}</span>
+        <span class="${key === 'chaos' ? 'mc-badge mc-badge--red' : 'mc-badge mc-badge--green'}">${it.status}</span>
       </div>`
       )
       .join('');
@@ -279,7 +304,7 @@ function initCrashDoctorSim(): void {
     const c = cases[key] || cases.missing;
     statusEl.textContent = c.status;
     traceEl.textContent = c.trace;
-    fixEl.innerHTML = `<strong style="color:var(--sd-emerald-bright);display:block;margin-bottom:4px">${c.fixTitle}</strong><span>${c.fixDesc}</span>`;
+    fixEl.innerHTML = `<strong style="color:var(--mc-emerald-bright);display:block;margin-bottom:4px">${c.fixTitle}</strong><span>${c.fixDesc}</span>`;
     wrap.querySelectorAll<HTMLButtonElement>('[data-crash-case]').forEach((b) => {
       const active = b.getAttribute('data-crash-case') === key;
       b.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -341,7 +366,7 @@ function initPerformanceStackExplorer(): void {
     mechEl.textContent = s.mech;
     barChunk.style.transform = `scaleX(${s.chunk})`;
     barMem.style.transform = `scaleX(${s.mem})`;
-    modsEl.innerHTML = s.mods.map((m) => `<span class="sd-pill">${m}</span>`).join('');
+    modsEl.innerHTML = s.mods.map((m) => `<span class="mc-badge">${m}</span>`).join('');
     wrap.querySelectorAll<HTMLButtonElement>('[data-perf-stack]').forEach((b) => {
       const active = b.getAttribute('data-perf-stack') === key;
       b.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -474,7 +499,7 @@ function initHomeSkinPreview(): void {
 
   const renderFallback = (mod: typeof import('./skinViewer')) => {
     const dataUrl = mod.generateProceduralSkinDataUrl(currentPreset);
-    stage.innerHTML = `<div style="text-align:center;padding:24px"><img src="${dataUrl}" alt="${currentPreset} 64x64 texture preview" style="width:96px;height:96px;image-rendering:pixelated;margin:0 auto 12px;border-radius:6px;border:1px solid var(--sd-line-strong)"><div class="sd-mono" style="font-size:0.78rem;color:var(--sd-ink-2)">Lightweight 2D Preview · ${currentPreset}</div></div>`;
+    stage.innerHTML = `<div style="text-align:center;padding:24px"><img src="${dataUrl}" alt="${currentPreset} 64x64 texture preview" style="width:96px;height:96px;image-rendering:pixelated;margin:0 auto 12px;border-radius:6px;border:1px solid var(--mc-bevel-light)"><div class="sd-mono" style="font-size:0.78rem;color:var(--mc-ink-body)">Lightweight 2D Preview · ${currentPreset}</div></div>`;
   };
 
   const ensureMounted = async () => {
