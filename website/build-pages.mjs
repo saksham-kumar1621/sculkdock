@@ -24,9 +24,12 @@ const pages = [
   ['download.html', buildDownloadHtml()],
   ['tutorial.html', buildTutorialHtml()],
   ['minecraft-skin-library.html', buildSkinsHtml()],
+  ['skins.html', buildSkinsHtml()],
   ['guides.html', buildGuidesHtml()],
   ['fps-booster-minecraft.html', buildFpsBoosterHtml()],
+  ['fps-booster.html', buildFpsBoosterHtml()],
   ['tlauncher-mod-installer.html', buildTlauncherHtml()],
+  ['tlauncher.html', buildTlauncherHtml()],
 ];
 
 for (const [filename, html] of pages) {
