@@ -15,7 +15,7 @@ export class AppUpdateService {
     } catch {
       // Fallback if invoked outside Electron app lifecycle
     }
-    return '1.1.1';
+    return '1.1.2';
   }
 
   /**

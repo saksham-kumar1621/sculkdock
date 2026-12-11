@@ -50,7 +50,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenTutorial,
   hasAppUpdate = false,
   appUpdateVersion,
-  currentAppVersion = '1.1.1',
+  currentAppVersion = '1.1.2',
   onOpenUpdateModal,
 }) => {
   const navItems = [

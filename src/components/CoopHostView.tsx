@@ -89,6 +89,7 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
 
   const [provider, setProvider] = useState<CoopTunnelProvider>('pinggy');
   const [localPortInput, setLocalPortInput] = useState<string>('25565');
+  const [hasCustomPortInput, setHasCustomPortInput] = useState(false);
   const [pinggyToken, setPinggyToken] = useState<string>('');
   const [showAdvancedToken, setShowAdvancedToken] = useState(false);
 
@@ -129,7 +130,7 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
         const candidates = await window.api.coop.detectLanPorts(activeInstance?.rootPath);
         setLanPorts(candidates);
         const preferred = candidates.find((c) => c.online) || candidates[0];
-        if (preferred && tunnelState.status === 'idle') {
+        if (preferred && tunnelState.status === 'idle' && (preferred.online || !hasCustomPortInput)) {
           setLocalPortInput(String(preferred.port));
         }
         if (!silent) {
@@ -149,7 +150,7 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
         setIsScanningPorts(false);
       }
     },
-    [activeInstance?.rootPath, tunnelState.status, onToast]
+    [activeInstance?.rootPath, tunnelState.status, hasCustomPortInput, onToast]
   );
 
   // Hydrate tools, tunnel state, live events & initial LAN port scan
@@ -538,7 +539,10 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
               </label>
               <button
                 type="button"
-                onClick={() => setLocalPortInput('25565')}
+                onClick={() => {
+                  setHasCustomPortInput(true);
+                  setLocalPortInput('25565');
+                }}
                 disabled={isRunning || isConnecting}
                 className="text-[11px] font-mono px-2 py-0.5 bg-[#121614] text-[#56f2e2] border border-black hover:bg-[#19333a] disabled:opacity-50"
               >
@@ -554,7 +558,10 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
                 max={65535}
                 value={localPortInput}
                 disabled={isRunning || isConnecting}
-                onChange={(e) => setLocalPortInput(e.target.value)}
+                onChange={(e) => {
+                  setHasCustomPortInput(true);
+                  setLocalPortInput(e.target.value);
+                }}
                 placeholder="25565"
                 className="mc-well w-full sm:w-40 px-3 py-2 font-mono text-sm font-bold text-[#f8fafc] placeholder:text-[#7c948d] disabled:opacity-60"
               />
@@ -572,7 +579,10 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
                         key={`${cand.source}-${cand.port}`}
                         type="button"
                         disabled={isRunning || isConnecting}
-                        onClick={() => setLocalPortInput(String(cand.port))}
+                        onClick={() => {
+                          setHasCustomPortInput(true);
+                          setLocalPortInput(String(cand.port));
+                        }}
                         data-testid={`lan-port-chip-${cand.port}`}
                         className={`px-2.5 py-1 text-xs font-mono border-2 border-black transition-colors flex items-center gap-1.5 ${
                           selected
@@ -624,7 +634,7 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
                   </span>
                 </div>
                 <p className="text-[11px] text-[#b8d4cd] mt-1">
-                  Pure JS SSH tunnel via <code className="font-mono">a.pinggy.io:443</code>. Zero external EXE needed.
+                  Native OpenSSH + JS fallback via <code className="font-mono">free.pinggy.io:443</code>. Zero extra installs.
                 </p>
               </button>
 

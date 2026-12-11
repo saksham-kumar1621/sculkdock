@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
 import net from 'net';
 import { execFile, spawn, ChildProcess } from 'child_process';
 import { promisify } from 'util';
@@ -57,6 +58,7 @@ function extractMotdText(description: any): string {
 export class CoopService {
   private sshClient: Ssh2Client | null = null;
   private cliProcess: ChildProcess | null = null;
+  private sshAskpassPath: string | null = null;
   private activeSockets = new Set<net.Socket>();
   private state: CoopTunnelState = {
     status: 'idle',
@@ -189,39 +191,106 @@ export class CoopService {
     });
   }
 
+  private async detectJavaListeningPorts(): Promise<number[]> {
+    if (process.platform !== 'win32') return [];
+    try {
+      const [{ stdout: taskCsv }, { stdout: netstatOut }] = await Promise.all([
+        execFileAsync('tasklist', ['/FO', 'CSV', '/NH'], { timeout: 2500 }),
+        execFileAsync('netstat', ['-ano', '-p', 'TCP'], { timeout: 2500 }),
+      ]);
+
+      const javaPids = new Set<string>();
+      for (const line of taskCsv.split(/\r?\n/)) {
+        const m = line.match(/^"([^"]+)","(\d+)"/);
+        if (!m) continue;
+        const img = m[1].toLowerCase();
+        if (img === 'javaw.exe' || img === 'java.exe') {
+          javaPids.add(m[2]);
+        }
+      }
+      if (javaPids.size === 0) return [];
+
+      const ports = new Set<number>();
+      for (const line of netstatOut.split(/\r?\n/)) {
+        if (!line.includes('LISTENING')) continue;
+        const parts = line.trim().split(/\s+/);
+        if (parts.length < 5) continue;
+        const pid = parts[parts.length - 1];
+        if (!javaPids.has(pid)) continue;
+        const localAddr = parts[1] || '';
+        const colonIdx = localAddr.lastIndexOf(':');
+        if (colonIdx < 0) continue;
+        const port = Number(localAddr.slice(colonIdx + 1));
+        if (Number.isInteger(port) && port >= 1024 && port <= 65535) {
+          ports.add(port);
+        }
+      }
+      return Array.from(ports);
+    } catch {
+      return [];
+    }
+  }
+
+  private collectLogPortsFromRoot(
+    rootPath: string,
+    portSources: Map<number, { source: LanPortCandidate['source']; label: string }>,
+    maxAgeMs?: number
+  ): void {
+    const logPath = path.join(path.resolve(rootPath), 'logs', 'latest.log');
+    if (!fs.existsSync(logPath)) return;
+    try {
+      const stat = fs.statSync(logPath);
+      if (maxAgeMs && Date.now() - stat.mtimeMs > maxAgeMs) return;
+      const readBytes = Math.min(stat.size, 65536);
+      const fd = fs.openSync(logPath, 'r');
+      const buf = Buffer.alloc(readBytes);
+      fs.readSync(fd, buf, 0, readBytes, Math.max(0, stat.size - readBytes));
+      fs.closeSync(fd);
+
+      const text = buf.toString('utf8');
+      const regex = /(?:Started serving on|Local game hosted on port|Starting Minecraft server on \*?:)\s*(\d{2,5})/gi;
+      let m: RegExpExecArray | null;
+      while ((m = regex.exec(text)) !== null) {
+        const p = Number(m[1]);
+        if (p >= 1024 && p <= 65535) {
+          portSources.set(p, {
+            source: p === 25565 ? 'local_server' : 'latest_log',
+            label: p === 25565 ? 'Dedicated Local Server' : 'Open to LAN (latest.log)',
+          });
+        }
+      }
+    } catch {
+      // Ignore locked log reads
+    }
+  }
+
   /**
-   * Scans `logs/latest.log` for dynamic `Open to LAN` ports (`Started serving on XXXXX`)
-   * and probes standard local ports (`25565` + detected ports) via SLP.
+   * Scans `logs/latest.log` across instances plus live listening `java.exe`/`javaw.exe`
+   * sockets (`1212`, random `Open to LAN` ports, and `25565`) via SLP.
    */
   public async detectLocalGamePorts(instanceRoot?: string): Promise<LanPortCandidate[]> {
     const portSources = new Map<number, { source: LanPortCandidate['source']; label: string }>();
 
     if (instanceRoot) {
-      const logPath = path.join(path.resolve(instanceRoot), 'logs', 'latest.log');
-      if (fs.existsSync(logPath)) {
-        try {
-          const stat = fs.statSync(logPath);
-          const readBytes = Math.min(stat.size, 65536);
-          const fd = fs.openSync(logPath, 'r');
-          const buf = Buffer.alloc(readBytes);
-          fs.readSync(fd, buf, 0, readBytes, Math.max(0, stat.size - readBytes));
-          fs.closeSync(fd);
+      this.collectLogPortsFromRoot(instanceRoot, portSources);
+    }
 
-          const text = buf.toString('utf8');
-          const regex = /(?:Started serving on|Local game hosted on port|Starting Minecraft server on \*?:)\s*(\d{2,5})/gi;
-          let m: RegExpExecArray | null;
-          while ((m = regex.exec(text)) !== null) {
-            const p = Number(m[1]);
-            if (p >= 1024 && p <= 65535) {
-              portSources.set(p, {
-                source: p === 25565 ? 'local_server' : 'latest_log',
-                label: p === 25565 ? 'Dedicated Local Server' : 'Open to LAN (latest.log)',
-              });
-            }
-          }
-        } catch {
-          // Ignore locked log reads
-        }
+    const appData = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
+    const sharedLogRoots = [
+      path.join(appData, '.tlauncher', 'legacy', 'Minecraft', 'game'),
+      path.join(appData, '.minecraft'),
+    ];
+    for (const root of sharedLogRoots) {
+      this.collectLogPortsFromRoot(root, portSources, 3 * 60 * 60 * 1000);
+    }
+
+    const liveJavaPorts = await this.detectJavaListeningPorts();
+    for (const port of liveJavaPorts) {
+      if (!portSources.has(port)) {
+        portSources.set(port, {
+          source: port === 25565 ? 'local_server' : 'latest_log',
+          label: port === 25565 ? 'Dedicated Local Server' : 'Live Java LAN/Server',
+        });
       }
     }
 
@@ -320,12 +389,194 @@ export class CoopService {
     return this.startPinggyTunnel(safePort, pinggyToken, mainWindow);
   }
 
+  private cleanupAskpassFile(): void {
+    if (!this.sshAskpassPath) return;
+    try {
+      if (fs.existsSync(this.sshAskpassPath)) {
+        fs.unlinkSync(this.sshAskpassPath);
+      }
+    } catch {
+      // ignore temp cleanup failure
+    }
+    this.sshAskpassPath = null;
+  }
+
+  private async resolveWindowsOpenSshExe(): Promise<string | null> {
+    if (process.platform === 'win32') {
+      const sys32Ssh = path.join(
+        process.env.SystemRoot || 'C:\\Windows',
+        'System32',
+        'OpenSSH',
+        'ssh.exe'
+      );
+      if (fs.existsSync(sys32Ssh)) return sys32Ssh;
+      return this.findExecutableOnPath('ssh.exe');
+    }
+    return this.findExecutableOnPath('ssh');
+  }
+
   private async startPinggyTunnel(
     localPort: number,
     pinggyToken: string | undefined,
     mainWindow: BrowserWindow | null
   ): Promise<CoopTunnelState> {
     const cleanToken = pinggyToken?.replace(/[^A-Za-z0-9_-]/g, '').trim();
+    const localProbe = await this.pingMinecraftServer('127.0.0.1', localPort, 500);
+    if (!localProbe.online) {
+      this.pushLog(
+        `Warning: 127.0.0.1:${localPort} did not answer Minecraft ping yet (${localProbe.error || 'offline'}). Ensure Open to LAN or server is running on :${localPort}.`,
+        mainWindow
+      );
+    } else {
+      this.pushLog(
+        `Verified local Minecraft server on 127.0.0.1:${localPort} (${localProbe.versionName || 'Online'}).`,
+        mainWindow
+      );
+    }
+
+    const sshExe = await this.resolveWindowsOpenSshExe();
+    if (sshExe) {
+      try {
+        return await this.startPinggyOpenSsh(sshExe, localPort, cleanToken, mainWindow);
+      } catch (cliErr: any) {
+        this.pushLog(
+          `Native OpenSSH fallback triggered (${cliErr?.message || 'error'}); trying pure-JS SSH2...`,
+          mainWindow
+        );
+      }
+    }
+
+    return this.startPinggySsh2Fallback(localPort, cleanToken, mainWindow);
+  }
+
+  private startPinggyOpenSsh(
+    sshExe: string,
+    localPort: number,
+    cleanToken: string | undefined,
+    mainWindow: BrowserWindow | null
+  ): Promise<CoopTunnelState> {
+    const targetHost = cleanToken ? 'a.pinggy.io' : 'free.pinggy.io';
+    const targetUser = cleanToken ? `${cleanToken}+tcp` : 'qr+tcp';
+
+    const askpassFile = path.join(os.tmpdir(), `sculkdock-ssh-askpass-${process.pid}-${Date.now()}.cmd`);
+    fs.writeFileSync(askpassFile, '@echo off\r\necho.\r\n', 'ascii');
+    this.sshAskpassPath = askpassFile;
+
+    return new Promise((resolve, reject) => {
+      const args = [
+        '-tt',
+        '-p',
+        '443',
+        '-o',
+        'StrictHostKeyChecking=no',
+        '-o',
+        process.platform === 'win32' ? 'UserKnownHostsFile=NUL' : 'UserKnownHostsFile=/dev/null',
+        '-o',
+        'PubkeyAuthentication=no',
+        '-o',
+        'PreferredAuthentications=keyboard-interactive,password',
+        '-o',
+        'ServerAliveInterval=15',
+        '-o',
+        'ServerAliveCountMax=3',
+        '-o',
+        'ExitOnForwardFailure=yes',
+        '-R',
+        `0:127.0.0.1:${localPort}`,
+        `${targetUser}@${targetHost}`,
+      ];
+
+      this.pushLog(`Connecting via native OpenSSH (${targetUser}@${targetHost}:443)...`, mainWindow);
+
+      const proc = spawn(sshExe, args, {
+        stdio: ['pipe', 'pipe', 'pipe'],
+        windowsHide: true,
+        shell: false,
+        env: {
+          ...process.env,
+          SSH_ASKPASS: askpassFile,
+          SSH_ASKPASS_REQUIRE: 'force',
+          DISPLAY: 'none:0',
+        },
+      });
+      this.cliProcess = proc;
+
+      let settled = false;
+      let textBuffer = '';
+
+      const timeout = setTimeout(() => {
+        if (!settled && this.state.status !== 'online') {
+          const msg = 'Timed out waiting for OpenSSH Pinggy public address.';
+          this.state.status = 'error';
+          this.state.error = msg;
+          this.pushLog(msg, mainWindow);
+          proc.kill();
+          this.cleanupAskpassFile();
+          settled = true;
+          reject(new Error(msg));
+        }
+      }, 14000);
+
+      const handleChunk = (buf: Buffer) => {
+        const clean = stripAnsiSequences(buf.toString('utf8'));
+        textBuffer += clean;
+        const match = textBuffer.match(/tcp:\/\/([a-zA-Z0-9.-]+:\d{2,5})/);
+        if (match && match[1]) {
+          const publicAddr = match[1];
+          if (this.state.publicAddress !== publicAddr) {
+            this.state.status = 'online';
+            this.state.publicAddress = publicAddr;
+            this.state.expiresInMinutes = cleanToken ? null : 60;
+            this.pushLog(`LIVE PUBLIC IP (OpenSSH -> 127.0.0.1:${localPort}): ${publicAddr}`, mainWindow);
+            if (!settled) {
+              settled = true;
+              clearTimeout(timeout);
+              resolve(this.getTunnelState());
+            }
+          }
+        }
+        if (textBuffer.length > 8192) {
+          textBuffer = textBuffer.slice(-4096);
+        }
+      };
+
+      proc.stdout?.on('data', handleChunk);
+      proc.stderr?.on('data', handleChunk);
+      proc.on('error', (err) => {
+        this.cleanupAskpassFile();
+        if (!settled) {
+          settled = true;
+          clearTimeout(timeout);
+          reject(err);
+        }
+      });
+      proc.on('exit', (code) => {
+        this.cleanupAskpassFile();
+        if (this.cliProcess === proc) {
+          this.cliProcess = null;
+          if (!settled) {
+            settled = true;
+            clearTimeout(timeout);
+            reject(new Error(`OpenSSH exited early with code ${code ?? 1}`));
+            return;
+          }
+          if (this.state.status !== 'idle') {
+            this.state.status = 'idle';
+            this.state.publicAddress = null;
+            this.state.activeConnections = 0;
+            this.pushLog(`Pinggy OpenSSH tunnel closed (exit ${code ?? 0}).`, mainWindow);
+          }
+        }
+      });
+    });
+  }
+
+  private async startPinggySsh2Fallback(
+    localPort: number,
+    cleanToken: string | undefined,
+    mainWindow: BrowserWindow | null
+  ): Promise<CoopTunnelState> {
+    const sshHost = cleanToken ? 'a.pinggy.io' : 'free.pinggy.io';
     const sshUser = cleanToken ? `${cleanToken}+tcp` : 'tcp';
 
     return new Promise((resolve, reject) => {
@@ -348,7 +599,7 @@ export class CoopService {
 
       conn
         .on('ready', () => {
-          this.pushLog('Authenticated with Pinggy relay (a.pinggy.io:443).', mainWindow);
+          this.pushLog(`Authenticated with Pinggy relay (${sshHost}:443).`, mainWindow);
           conn.forwardIn('', 0, (err) => {
             if (err) {
               this.pushLog(`Reverse forward failed: ${err.message}`, mainWindow);
@@ -369,7 +620,7 @@ export class CoopService {
                   this.state.status = 'online';
                   this.state.publicAddress = publicAddr;
                   this.state.expiresInMinutes = cleanToken ? null : 60;
-                  this.pushLog(`LIVE PUBLIC IP: ${publicAddr}`, mainWindow);
+                  this.pushLog(`LIVE PUBLIC IP (JS SSH2 -> 127.0.0.1:${localPort}): ${publicAddr}`, mainWindow);
                   if (!resolved) {
                     resolved = true;
                     clearTimeout(timeout);
@@ -385,13 +636,21 @@ export class CoopService {
         })
         .on('tcp connection', (_info, accept, rejectConn) => {
           const remote = accept();
+          if (!remote) {
+            rejectConn();
+            return;
+          }
           const local = net.connect(localPort, '127.0.0.1');
+          local.setNoDelay(true);
           this.activeSockets.add(local);
           this.state.activeConnections += 1;
           this.state.totalConnections += 1;
           this.emitState(mainWindow);
 
+          let cleaned = false;
           const cleanupPair = () => {
+            if (cleaned) return;
+            cleaned = true;
             if (this.activeSockets.has(local)) {
               this.activeSockets.delete(local);
               this.state.activeConnections = Math.max(0, this.state.activeConnections - 1);
@@ -401,18 +660,17 @@ export class CoopService {
             local.destroy();
           };
 
-          local.on('error', () => {
+          local.once('error', (err) => {
+            this.pushLog(`Local forward 127.0.0.1:${localPort} error: ${err.message}`, mainWindow);
             cleanupPair();
           });
-          remote.on('error', () => {
+          remote.once('error', () => {
             cleanupPair();
           });
-          local.on('close', cleanupPair);
-          remote.on('close', cleanupPair);
+          local.once('close', cleanupPair);
+          remote.once('close', cleanupPair);
           remote.pipe(local);
           local.pipe(remote);
-
-          if (!remote) rejectConn();
         })
         .on('keyboard-interactive', (_n, _i, _l, _p, finish) => finish(['']))
         .on('error', (err) => {
@@ -438,7 +696,7 @@ export class CoopService {
           }
         })
         .connect({
-          host: 'a.pinggy.io',
+          host: sshHost,
           port: 443,
           username: sshUser,
           password: '',
@@ -545,6 +803,8 @@ export class CoopService {
         // ignore kill failure
       }
     }
+
+    this.cleanupAskpassFile();
 
     this.state = {
       ...this.state,

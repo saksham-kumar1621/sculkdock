@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.2] - 2026-12-11
+
+### Co-Op Pinggy Native OpenSSH Engine & Live Java Port Detection
+
+#### Fixed
+- **Native Windows OpenSSH (`ssh.exe`) Pinggy Transport + JS `ssh2` Auto-Fallback (`electron/services/coopService.ts`)**: Upgraded `Co-Op Hub` Pinggy tunnels to use Windows built-in `ssh.exe` (`-R 0:127.0.0.1:<port> qr+tcp@free.pinggy.io:443`) with automatic `SSH_ASKPASS` handling (zero `.ssh\id_ed25519` passphrase prompt blocking) and clean fallback to hardened `ssh2` (`free.pinggy.io`, `local.setNoDelay(true)`, explicit local port error logs) for rock-solid Minecraft multiplayer streaming.
+- **Automatic Live Java Port Discovery (`detectLocalGamePorts`)**: Now scans live listening `java.exe` / `javaw.exe` TCP ports via `tasklist` + `netstat` plus shared Legacy/`.minecraft` `logs/latest.log` files so custom `Open to LAN` ports (like `1212`) are detected automatically with green status badges.
+- **Custom Port Preservation (`src/components/CoopHostView.tsx`)**: Prevents background port scans from overwriting a manually entered custom port unless an active online Minecraft server port is detected.
+
+#### Binary Metadata
+- **File**: `SculkDock-Setup-1.1.2.exe`
+- **Size**: 94,602,065 bytes (90.22 MB)
+- **SHA-256**: `F9A38F5C73319A93C7A38B191020822F2F9AF32621B1C356468A7E753B0C40EE`
+- **Target OS**: Windows 10 & Windows 11 (64-bit / x64)
+
+---
+
 ## [1.1.1] - 2026-12-09
 
 ### Legacy PC & Intel HD Graphics Compatibility + Safe-GPU Auto-Fallback
