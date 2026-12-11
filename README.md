@@ -1,166 +1,191 @@
-# SculkDock — The High-Performance Minecraft Mod Engine
+<div align="center">
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](./LICENSE)
-[![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(64--bit)-06b6d4.svg)](#)
-[![Runtime: Electron 34](https://img.shields.io/badge/Runtime-Electron%2034-38bdf8.svg)](https://www.electronjs.org/)
-[![Tooling: Vite 6](https://img.shields.io/badge/Tooling-Vite%206-a855f7.svg)](https://vitejs.dev/)
-[![Engine: Modrinth v2](https://img.shields.io/badge/API-Modrinth%20v2-8b5cf6.svg)](https://modrinth.com)
-[![Security: ScanRepo Verified](https://img.shields.io/badge/Security-ScanRepo%20Verified-10b981.svg)](https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock)
-[![Architect: Saksham](https://img.shields.io/badge/Architect-Saksham-10b981.svg)](https://github.com/OneSaksham)
-[![Release: v1.1.3](https://img.shields.io/badge/Release-v1.1.3-34d399.svg)](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.3)
-[![Downloads](https://img.shields.io/github/downloads/saksham-kumar1621/sculkdock/total.svg?style=flat&color=10b981)](https://somsubhra.github.io/github-release-stats/?username=saksham-kumar1621&repository=sculkdock)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/hero-light.svg">
+  <img alt="SculkDock — Break blocks. Not your Minecraft installation." src="./docs/assets/hero-dark.svg" width="100%">
+</picture>
 
-SculkDock is an open-source desktop mod management engine and FPS optimization suite for Minecraft. Engineered with zero hardcoded filesystem paths, recursive Modrinth v2 API dependency resolution, and mathematical Golden Ratio (`phi = 1.618`) design aesthetics.
+<br>
+
+<h3>Open-source Minecraft mod engine, Crash Doctor, optimization launcher, and Co-Op suite for Windows.</h3>
+
+<p>
+  <a href="https://github.com/saksham-kumar1621/sculkdock/releases/latest"><strong>Download v1.1.3 (.exe)</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://sculkdock.vercel.app/"><strong>Official Website</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="./docs/INSTALLATION.md"><strong>Documentation</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://github.com/saksham-kumar1621/sculkdock/releases"><strong>Releases</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://github.com/saksham-kumar1621/sculkdock/issues/new/choose"><strong>Report a Bug</strong></a>
+</p>
+
+<p>
+  <a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.3"><img src="https://img.shields.io/badge/Release-v1.1.3-00dc82?style=flat-square&labelColor=090e14" alt="Latest Release v1.1.3"></a>
+  <a href="https://github.com/saksham-kumar1621/sculkdock/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/saksham-kumar1621/sculkdock/ci.yml?branch=main&style=flat-square&label=CI&labelColor=090e14" alt="CI Build Status"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-06b6d4?style=flat-square&labelColor=090e14" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20x64-1e293b?style=flat-square&labelColor=090e14" alt="Windows 10 and 11 x64">
+  <a href="https://github.com/saksham-kumar1621/sculkdock/stargazers"><img src="https://img.shields.io/github/stars/saksham-kumar1621/sculkdock?style=flat-square&label=Stars&color=00dc82&labelColor=090e14" alt="GitHub Stars"></a>
+</p>
+
+</div>
 
 ---
 
-## Mission & Architectural Vision
+Minecraft crashed again? How unexpected.
 
-Modding Minecraft has historically required manual `.jar` file copying, diagnosing unreadable JVM Exit Code 1 crashes, and untangling missing secondary dependencies like Fabric API, Cloth Config, and Indium.
+Modding Java Edition usually turns into a cycle of manual `.jar` shuffling, hunting missing dependencies like Fabric API or Cloth Config, decoding unreadable Exit Code 1 logs, and wrestling with router settings just to play LAN with a friend.
 
-Third-party launchers (such as TL Legacy) store instances in non-standard nested directories (`.tlauncher/legacy/Minecraft/game`), causing generic mod managers to fail silently or corrupt profiles.
+**SculkDock** replaces the guesswork with a single, context-isolated Windows desktop engine. It automatically locates your existing Minecraft launchers, resolves Modrinth v2 dependency trees with hash verification, isolates risky changes behind rollback snapshots, checks your hardware headroom, and opens encrypted Co-Op TCP tunnels without touching your worlds.
 
-SculkDock solves this entirely:
-- **Zero-Hardcoding Discovery**: Dynamically scans standard Windows `%APPDATA%` structures across all major third-party and official launchers.
-- **Recursive Safety Resolver**: Queries Modrinth's official v2 dependency graph to download required secondary libraries in matching version builds automatically.
-- **Non-Destructive Toggling**: Temporarily disable mods via `.jar.disabled` renames without deleting files or losing configurations.
-- **Zero Telemetry Commitment**: No analytics tracking, token grabbers, or third-party advertising.
+*Dependency hunting was never supposed to be a hobby.*
 
 ---
 
-## Supported Minecraft Launchers
+## Interface Showcase
 
-SculkDock automatically detects, validates, and mounts mods into:
+All screenshots below are captured directly from SculkDock `v1.1.3` with sanitized instance paths.
 
-| Launcher Name | Primary Discovered Path | Integration Method |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="./docs/assets/screenshots/overview.png">
+        <img src="./docs/assets/screenshots/overview.png" alt="SculkDock Overview Dashboard and Play Bar" width="100%">
+      </a>
+      <br>
+      <strong>Dashboard &amp; Integrated Play Bar</strong><br>
+      <sub>Auto-detected launcher status, JVM heap target, Crash Doctor banner, offline/Microsoft profile switcher, and 1-click Play controls.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="./docs/assets/screenshots/discover.png">
+        <img src="./docs/assets/screenshots/discover.png" alt="SculkDock Modrinth v2 Catalog Explorer" width="100%">
+      </a>
+      <br>
+      <strong>Modrinth v2 Dependency Explorer</strong><br>
+      <sub>Filter Mods, Shaders, Resource Packs, and <code>.mrpack</code> bundles with automatic dependency staging and SHA-512 checks.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="./docs/assets/screenshots/crash-doctor.png">
+        <img src="./docs/assets/screenshots/crash-doctor.png" alt="SculkDock Crash Doctor Diagnostics Modal" width="100%">
+      </a>
+      <br>
+      <strong>Crash Doctor &amp; Pre-Flight Check</strong><br>
+      <sub>Reads <code>fabric.mod.json</code>, <code>mods.toml</code>, and recent crash logs to flag mismatched loaders or missing APIs before launch.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="./docs/assets/screenshots/modpacks.png">
+        <img src="./docs/assets/screenshots/modpacks.png" alt="SculkDock Hardware Profiler and Modpack Fit Advisor" width="100%">
+      </a>
+      <br>
+      <strong>Hardware-Aware Fit Advisor</strong><br>
+      <sub>Inspects RAM, CPU threads, and GPU tier to score optimization presets and tune safe <code>-Xmx</code> memory limits.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="./docs/assets/screenshots/coop.png">
+        <img src="./docs/assets/screenshots/coop.png" alt="SculkDock Co-Op TCP Tunnel Hub" width="100%">
+      </a>
+      <br>
+      <strong>Co-Op TCP Tunnel &amp; Friends Squad</strong><br>
+      <sub>Detects live Java LAN ports automatically and shares encrypted Pinggy endpoints plus signed <code>SD-FR1:</code> Friend Cards.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="./docs/assets/screenshots/skins.png">
+        <img src="./docs/assets/screenshots/skins.png" alt="SculkDock 3D Skin Library Studio" width="100%">
+      </a>
+      <br>
+      <strong>3D Skin Studio</strong><br>
+      <sub>Preview skins in 3D WebGL (with 2D fallback), query MineSkin feeds, import <code>.png</code> files, and apply cleanly offline via resource pack.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Core Capabilities
+
+| Capability | What SculkDock Does |
+| :--- | :--- |
+| **Universal Launcher Discovery** | Automatically scans 12+ launchers including Legacy Launcher (`TL Legacy`), TLauncher, Official/MS Store, Modrinth App, Prism, MultiMC, CurseForge, ATLauncher, Feather, Lunar, Badlion, SKLauncher, and custom folders on any drive. |
+| **Modrinth v2 Dependency Graph** | Queries `api.modrinth.com/v2` recursively to pull required libraries (`Fabric API`, `Cloth Config`, `Indium`) matching your exact game version and loader, verified with SHA-512/SHA-1 hashes. |
+| **Crash Doctor & Vault Rollback** | Inspects installed mod archives before launch, creates automatic Vault snapshots (`VaultProfileService`), and toggles mods non-destructively using `.jar.disabled`. World `saves/` are never touched. |
+| **Ready-to-Play Optimization Stacks** | 1-click launch presets pairing Vanilla, Fabric (`Sodium`, `Lithium`, `Iris`, `FerriteCore`), NeoForge, Forge (`Embeddium`, `Oculus`), and Vivecraft with shared Legacy/`.minecraft` cache reuse. |
+| **Co-Op TCP Tunnel & Friends Squad** | Auto-discovers running Java LAN/server ports (`tasklist` + `netstat` + `latest.log`), opens Pinggy tunnels via native Windows `ssh.exe` (with pure-JS `ssh2` and `bore.exe` fallbacks), and syncs signed `SD-FR1:` Friend Cards over a zero-storage Cloudflare Workers relay. |
+| **Portable Java & Safe-GPU Fallback** | Downloads portable Eclipse Temurin JRE 8/17/21 without administrator prompts, streams 5,000+ asset checks asynchronously (`setImmediate` + `createReadStream`), and auto-enables `--safe-gpu` software mode on legacy Intel HD iGPUs. |
+
+---
+
+## Co-Op & Multiplayer Flow
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/coop-flow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/coop-flow-light.svg">
+  <img alt="SculkDock Co-Op TCP Tunnel and Friends Squad Pipeline" src="./docs/assets/coop-flow-dark.svg" width="100%">
+</picture>
+
+*Less configuring. More playing.*
+
+---
+
+## Compatibility Matrix
+
+| Dimension | Supported Targets | Notes |
 | :--- | :--- | :--- |
-| **Legacy Launcher (TL Legacy)** | `%APPDATA%\.tlauncher\legacy\Minecraft\game` | Native Directory Parser |
-| **TLauncher (Standard)** | `%APPDATA%\.minecraft` | Version Manifest Scanner |
-| **Prism Launcher** | `%APPDATA%\PrismLauncher\instances` | Custom Instance Sandboxing |
-| **Modrinth App** | `%APPDATA%\com.modrinth.theseus\profiles` | Profile Index Synchronization |
-| **CurseForge Client** | `%USERPROFILE%\curseforge\minecraft\Instances` | Instance Directory Hook |
-| **Official Mojang Launcher** | `%APPDATA%\.minecraft` | Fabric & Forge Profile Hook |
-| **Custom Folder** | Any folder on local drives C:, D:, E: | 1-Click Folder Picker |
+| **Operating System** | Windows 10 & Windows 11 (`64-bit x64`) | Required by Electron 34 (Chromium 132). Legacy Intel HD 2500/4000 GPUs supported via automatic `--safe-gpu` fallback. |
+| **Launchers** | Legacy (`TL Legacy`), TLauncher, Official/MS Store, Modrinth App, Prism, MultiMC, CurseForge, ATLauncher, Feather, Lunar, Badlion, GDLauncher, SKLauncher | Also supports binding any custom directory on `C:`, `D:`, `E:` or live running Java games. |
+| **Mod Loaders** | `Fabric`, `NeoForge`, `Forge`, `Quilt` | Managed through `RuntimeService` and `ModrinthClient`. |
+| **Content Formats** | `.jar` mods, `.zip` shaders, `.zip` resource packs, `.mrpack` modpacks, `.png` skins | Non-destructive `.jar.disabled` toggle preserves configs and avoids accidental loss. |
+| **Java Runtimes** | Eclipse Temurin JRE `8`, `17`, `21` (`x64`) | Auto-selected by Minecraft release version (`1.7.2` through `26.x`). |
+
+Full details: [`docs/COMPATIBILITY.md`](./docs/COMPATIBILITY.md)
 
 ---
 
-## Core Features
+## Installation & Quick Start
 
-### 1. Recursive Dependency Resolution (Zero Exit Code 1)
-When downloading mods like Iris Shaders or Sodium, SculkDock queries the Modrinth API v2 dependency tree. It identifies required libraries (e.g., Fabric API, Cloth Config, Indium) and pulls the exact matching loader and game version build automatically.
+1. **Download** [`SculkDock-Setup-1.1.3.exe`](https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.1.3/SculkDock-Setup-1.1.3.exe) (`90.30 MB`) from [GitHub Releases](https://github.com/saksham-kumar1621/sculkdock/releases/latest) or [sculkdock.vercel.app/download](https://sculkdock.vercel.app/download).
+2. **Verify Checksum (PowerShell):**
+   ```powershell
+   Get-FileHash .\SculkDock-Setup-1.1.3.exe -Algorithm SHA256
+   ```
+   Expected SHA-256 (`v1.1.3`):
+   ```text
+   DF77ECAE68CB24D23EC45165707560B013A90C6AB8096D1A3EC28FCC4632FDC1
+   ```
+3. **Run the Installer:** Standard user permissions only — if Windows SmartScreen prompts for an unsigned open-source binary, choose **More info &rarr; Run anyway**.
+4. **Pick Your Instance:** Launch SculkDock, confirm your detected Minecraft directory (or choose a custom folder), and start installing mods or playing immediately.
 
-### 2. Curated 1-Click Mod Packs
-- **Low-End PC FPS Booster**:
-  - **Sodium**: Modern OpenGL vertex shader replacement.
-  - **Lithium**: Physics, chunk ticking, and mob AI math optimizer.
-  - **FerriteCore**: Reduces Minecraft heap memory usage by up to 40%.
-  - **Entity Culling**: Asynchronous raytracing to skip hidden mob and tile entity rendering.
-  - **ImmediatelyFast**: HUD, font, and inventory render batching.
-- **Shaders Ready Pack**:
-  - Iris Shaders, Sodium, Indium, and Cloth Config pre-configured for BSL and Complementary.
-- **Essential Quality of Life Pack**:
-  - AppleSkin (Food saturation HUD), Mod Menu, Continuity (Connected textures), Mouse Tweaks.
-
-### 3. Strict Security & Zero Telemetry
-- Evaluated and audited publicly on [ScanRepo](https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock) (zero code execution, exfiltration, obfuscation, or injection findings).
-- **100% Free 3D Skin Library (`skinview3d`)**: Rotate 3D skins (`Classic Steve 4px` / `Slim Alex 3px`), browse curated collections & live MineSkin feeds, look up any Java player's skin by username, import `.png` files, or apply cleanly via offline `SculkDock-Active-Skin.zip` Resource Pack without touching launcher accounts.
-- **Automatic In-App Update Notifier (`GitHub Releases`)**: Alerts users inside the app on launch (banner, toast, header/sidebar badges, release changelog modal & copyable SHA-256 checksum) whenever a newer SculkDock version ships.
-- Interactive **7-Step In-App Tutorial** (`F1` / Header `Tutorial`) + live illustrated web walkthrough at [https://sculkdock.vercel.app/tutorial](https://sculkdock.vercel.app/tutorial).
-- **Crash Doctor** & **Cross-Version MC Migrator** to diagnose Exit Code 1 conflicts and upgrade worlds safely with Vault snapshots.
-- **System-Aware Modpack & Hardware Advisor** reading RAM, CPU threads, and GPU tier to prevent lag traps.
-- Runs under standard unprivileged user permissions (no Administrator access required).
+Need help with older GPUs, `Invalid session` on Open to LAN, or custom ports? Read [`docs/TROUBLESHOOTING.md`](./docs/TROUBLESHOOTING.md).
 
 ---
 
-## Performance Benchmarks & Testing Methodology
+## Technical Architecture
 
-All benchmark numbers published by SculkDock are grounded in reproducible test procedures.
+Good software gives users control — and refuses to execute untrusted renderer code against local filesystems.
 
-### Test Environment Specifications
-- **Processor**: Intel Core i5-8250U (4 Cores, 8 Threads @ 1.60GHz base / 3.40GHz turbo)
-- **Graphics**: Intel UHD Graphics 620 (Shared VRAM)
-- **Memory**: 8 GB DDR4-2400 MHz (4 GB allocated to Minecraft JVM)
-- **Operating System**: Windows 11 Home 64-bit (Build 22631)
-- **Java Runtime**: Eclipse Temurin OpenJDK 17.0.8 (64-bit)
-- **Game Version**: Minecraft 1.20.1 Fabric Loader (Fabric API 0.92.2)
-- **Video Settings**: 1080p Fullscreen, Render Distance: 8 chunks, Simulation Distance: 6 chunks, Graphics: Fancy
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/architecture-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/architecture-light.svg">
+  <img alt="SculkDock Technical Architecture Diagram" src="./docs/assets/architecture-dark.svg" width="100%">
+</picture>
 
-### Standardized Test Protocol
-A 180-second automated flight path was recorded in a freshly generated Taiga/Forest biome (Seed: `10556818864153947741`) with chunk generation active. Metrics were captured using the Spark profiler (`/spark sampler`) and MangoHud.
+- **Renderer Isolation:** `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, strict CSP headers, and typed `contextBridge` API (`electron/preload.ts`).
+- **Path & Credential Guards:** Every IPC handler validates sender origin (`assertValidSender`) and enforces authorized instance root containment (`electron/services/pathSafety.ts`). Optional Microsoft OAuth tokens and Ed25519 keys are encrypted using Windows DPAPI (`safeStorage`).
+- **Non-Blocking IO:** Asset and library verification streams hashes asynchronously (`fs.createReadStream` + `setImmediate`), keeping the UI responsive across 5,000+ file scans.
 
-| Metric | Vanilla 1.20.1 Default | SculkDock FPS Booster Pack | Uplift / Improvement |
-| :--- | :--- | :--- | :--- |
-| **Average Framerate** | 28 FPS | 112 FPS | **+300% framerate increase** |
-| **1% Low Framerate** | 9 FPS (Micro-stutters) | 58 FPS (Fluid) | **+544% consistency improvement** |
-| **Allocated JVM Memory** | 3,150 MB | 1,420 MB | **-55% memory overhead reduction** |
-| **Startup to Title Screen**| 24.2 seconds | 11.8 seconds | **-51% faster launch time** |
-
-*Note: Results vary based on CPU single-thread performance, integrated vs. dedicated GPU bandwidth, and active shader pipelines.*
+Deep dive: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) &nbsp;&middot;&nbsp; [`SECURITY.md`](./SECURITY.md)
 
 ---
 
-## Download & Installation
+## Developer Setup
 
-### Latest Production Release
+Prerequisites: **Node.js 20 LTS+** and **npm 10+** on Windows 10/11 `x64`.
 
-- **Version**: `v1.1.3 Stable`
-- **Release Date**: December 11, 2026
-- **Architecture**: Windows 10 & 11 (64-bit / x64)
-- **Installer Binary**: [SculkDock-Setup-1.1.3.exe (90.30 MB)](https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.1.3/SculkDock-Setup-1.1.3.exe)
-- **Release Notes**: [GitHub Releases v1.1.3](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.3)
-
-### Checksum Verification
-
-To verify binary integrity before installation, open PowerShell and run:
-
-```powershell
-Get-FileHash .\SculkDock-Setup-1.1.3.exe -Algorithm SHA256
-```
-
-Expected SHA-256 Output:
-```text
-DF77ECAE68CB24D23EC45165707560B013A90C6AB8096D1A3EC28FCC4632FDC1
-```
-
-### Windows SmartScreen Note
-Because SculkDock is an open-source project without a commercial enterprise EV code-signing certificate ($500+/year), Windows SmartScreen may show an "Unrecognized app" dialogue on first launch:
-1. Click **More info**.
-2. Click **Run anyway**.
-3. You can review the full source code or compile the binary yourself using the instructions below.
-
-### Uninstallation
-SculkDock can be removed at any time through Windows Settings:
-1. Open **Settings** -> **Apps** -> **Installed apps**.
-2. Locate **SculkDock** and click **Uninstall**.
-3. Alternatively, run `Uninstall SculkDock.exe` located in the application installation directory.
-4. *Your Minecraft worlds, saves, and server lists remain 100% untouched.*
-
----
-
-## Troubleshooting Guide
-
-### 1. Game Crashes with "Exit Code 1" on Launch
-- **Cause**: Incompatible mod version or missing required library.
-- **Fix**: Open SculkDock, navigate to the active instance, and check for missing secondary dependencies. Ensure that Forge and Fabric mods are not mixed in the same instance folder.
-
-### 2. SculkDock Cannot Find Your Launcher Directory
-- **Cause**: Minecraft or launcher is installed in a non-default directory or portable drive.
-- **Fix**: In SculkDock header, click **Change Folder** and navigate directly to your game's root directory containing the `.minecraft` or `game` folder.
-
-### 3. Java Runtime Missing
-- **Cause**: Minecraft 1.20+ requires Java 17 or higher (64-bit).
-- **Fix**: Install OpenJDK 17 or 21 from [Adoptium / Eclipse Temurin](https://adoptium.net/).
-
----
-
-## Developer Setup & Build from Source
-
-### Prerequisites
-- Node.js 20 LTS or higher
-- npm (v10+)
-- Windows 10 or 11 (64-bit)
-
-### Build Instructions
 ```bash
 # 1. Clone repository
 git clone https://github.com/saksham-kumar1621/sculkdock.git
@@ -169,51 +194,58 @@ cd sculkdock
 # 2. Install dependencies
 npm install
 
-# 3. Type check
+# 3. Typecheck renderer and Electron main/preload
 npx tsc --noEmit
+npx tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --esModuleInterop --skipLibCheck electron/main.ts electron/preload.ts
 
-# 4. Start local development server (Electron + Vite HMR)
+# 4. Run development app (Vite + Electron HMR)
 npm run dev
 
-# 5. Build production executable (.exe via electron-builder)
+# 5. Build production bundle or Windows NSIS installer
+npm run build
 npm run build:win
 ```
 
-Packaged NSIS installer output will be located in `release/SculkDock Setup 1.0.3.exe`.
+See [`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md) for packaging options (`--config.electronDist`) and Cloudflare Workers relay setup (`relay/worker.ts`).
 
 ---
 
-## Tech Stack Overview
+## Documentation Index
 
-| Layer | Technologies |
+| Document | Description |
 | :--- | :--- |
-| **Desktop Runtime** | Electron 34.2.0, Context Isolation, Secure IPC |
-| **Frontend Framework** | React 19.0.0, TypeScript 5.7.3 |
-| **Tooling & Bundler** | Vite 6.1.0, vite-plugin-electron 0.29.0, electron-builder 26.18.0 |
-| **Styling & Icons** | Tailwind CSS 3.4.17, Lucide React 0.475.0, Framer Motion 12.4.7 |
-| **Remote Integration** | Modrinth v2 REST API, GitHub Releases API |
-| **Marketing Site** | Static HTML5, Tailwind CSS, Vercel Web Analytics |
+| [`docs/INSTALLATION.md`](./docs/INSTALLATION.md) | Setup steps, SHA-256 verification, SmartScreen guidance, `--safe-gpu` mode |
+| [`docs/COMPATIBILITY.md`](./docs/COMPATIBILITY.md) | Supported OS, launchers, loaders, optimization stacks, Java matrix |
+| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Process isolation, 21 backend services, async asset stream, Safe-GPU lifecycle |
+| [`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md) | Local dev, TypeScript checks, NSIS packaging, Workers relay setup |
+| [`docs/TROUBLESHOOTING.md`](./docs/TROUBLESHOOTING.md) | Exit Code 1, `Invalid session`, Pinggy port discovery, i5 3rd Gen / Intel HD fixes |
+| [`docs/FAQ.md`](./docs/FAQ.md) | Privacy, offline skins, launcher safety, world save guarantees |
+| [`CHANGELOG.md`](./CHANGELOG.md) | Full release history and binary SHA-256 metadata |
+| [`SECURITY.md`](./SECURITY.md) | Threat model, verified outbound endpoints, vulnerability reporting |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Development workflow, coding standards, security invariants |
 
 ---
 
-## Security Policy
+## Contributing & Community
 
-SculkDock follows responsible vulnerability disclosure practices. For details or to report an issue, please read [SECURITY.md](./SECURITY.md).
+Found a compatibility edge case or want to add a launcher parser? Contributions are welcome:
 
----
-
-## Creator & Maintainer
-
-Engineered and maintained by **Saksham**:
-- **GitHub**: [@OneSaksham](https://github.com/OneSaksham)
-- **Instagram**: [@one._saksham._](https://www.instagram.com/one._saksham._/)
-- **Live Landing Page**: [https://sculkdock.vercel.app/](https://sculkdock.vercel.app/)
+- Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) and our [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md).
+- Open a structured [Bug Report](https://github.com/saksham-kumar1621/sculkdock/issues/new?template=bug_report.yml) or [Feature Request](https://github.com/saksham-kumar1621/sculkdock/issues/new?template=feature_request.yml).
+- Check [`SUPPORT.md`](./SUPPORT.md) before filing duplicate diagnostics.
 
 ---
 
-## License
+<div align="center">
 
-This project is licensed under the [MIT License](./LICENSE) — Copyright (c) 2026 Saksham.
+**Go break some blocks, not your Minecraft installation.**
 
-### Legal Disclaimer
-SculkDock is an independent open-source tool. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft is a registered trademark of Mojang Synergies AB. Modrinth is a registered trademark of Rinth, Inc.
+If SculkDock saved your modpack, consider giving the repository a star.
+
+Maintained by **Saksham** ([@OneSaksham](https://github.com/OneSaksham)) &nbsp;&middot;&nbsp; [sculkdock.vercel.app](https://sculkdock.vercel.app/) &nbsp;&middot;&nbsp; [MIT License](./LICENSE)
+
+<br>
+
+<sub>SculkDock is an independent open-source project. Not an official Minecraft product. Not approved by or associated with Mojang Synergies AB or Microsoft Corporation. Modrinth is a registered trademark of Rinth, Inc.</sub>
+
+</div>
