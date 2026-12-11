@@ -68,6 +68,28 @@
   --nav-h: 72px;
 }
 
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: sdRouteOut 180ms ease-out both;
+}
+
+::view-transition-new(root) {
+  animation: sdRouteIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sdRouteOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes sdRouteIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
 *,
 *::before,
 *::after {
@@ -255,6 +277,8 @@ html[data-quality="lightweight"] .sd-ambient-grid {
 .mc-btn-green,
 .mc-btn-sculk,
 .mc-btn-danger {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -271,10 +295,38 @@ html[data-quality="lightweight"] .sd-ambient-grid {
   max-width: 100%;
   text-align: center;
   transition:
-    background-color 110ms ease,
+    background-color 140ms ease,
     transform var(--dur-press) ease,
     box-shadow var(--dur-press) ease,
-    color 110ms ease;
+    color 140ms ease;
+}
+
+.mc-btn svg,
+.mc-btn-green svg,
+.mc-btn-sculk svg {
+  transition: transform 200ms var(--ease-out-ui);
+}
+
+.mc-btn-green:hover:not(:disabled) svg,
+.mc-btn-sculk:hover:not(:disabled) svg,
+.mc-btn:hover:not(:disabled) svg {
+  transform: translate3d(2px, -1px, 0);
+}
+
+.mc-btn-green::after,
+.mc-btn-sculk::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.14) 50%, transparent 75%);
+  transform: translate3d(-120%, 0, 0);
+  transition: transform 420ms var(--ease-expo);
+  pointer-events: none;
+}
+
+.mc-btn-green:hover:not(:disabled)::after,
+.mc-btn-sculk:hover:not(:disabled)::after {
+  transform: translate3d(120%, 0, 0);
 }
 
 @media (min-width: 560px) {
@@ -627,6 +679,7 @@ html[data-quality="lightweight"] .sd-ambient-grid {
 }
 
 .sd-nav-link {
+  position: relative;
   padding: 7px 10px;
   font-family: var(--font-pixel);
   font-size: 0.74rem;
@@ -634,12 +687,37 @@ html[data-quality="lightweight"] .sd-ambient-grid {
   border: 2px solid transparent;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.sd-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 2px;
+  height: 2px;
+  background: #55ff55;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms var(--ease-out-ui);
 }
 
 .sd-nav-link:hover {
   color: var(--mc-highlight-yellow);
   background: rgba(255, 255, 255, 0.04);
+}
+
+.sd-nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+.sd-brand-mark img {
+  transition: transform 280ms var(--ease-out-ui);
+}
+
+.sd-brand:hover .sd-brand-mark img {
+  transform: scale(1.08) rotate(-4deg);
 }
 
 .sd-nav-link[aria-current="page"] {
@@ -983,9 +1061,14 @@ html[data-quality="lightweight"] .sd-hero-window {
 
 .sd-graph-edge.is-active {
   stroke: #55ff55;
-  stroke-dasharray: 240;
+  stroke-dasharray: 260;
   stroke-dashoffset: 0;
-  transition: stroke 260ms ease, stroke-dashoffset 480ms var(--ease-out-ui);
+  animation: sdConduitDraw 620ms var(--ease-expo) both;
+}
+
+@keyframes sdConduitDraw {
+  from { stroke-dashoffset: 260; }
+  to { stroke-dashoffset: 0; }
 }
 
 /* Native Skin Viewport */
@@ -1035,6 +1118,14 @@ html[data-quality="lightweight"] .sd-hero-window {
   border-bottom: none;
 }
 
+.sd-table tbody tr {
+  transition: background-color 160ms ease;
+}
+
+.sd-table tbody tr:hover {
+  background-color: rgba(85, 255, 85, 0.04);
+}
+
 /* FAQ Accordion */
 .sd-faq-item {
   border-bottom: 2px solid #171b24;
@@ -1051,6 +1142,20 @@ html[data-quality="lightweight"] .sd-hero-window {
   font-family: var(--font-pixel);
   font-size: 0.9rem;
   color: var(--mc-ink);
+  transition: color 140ms ease;
+}
+
+.sd-faq-item summary svg {
+  transition: transform 240ms var(--ease-out-ui);
+  flex-shrink: 0;
+}
+
+.sd-faq-item[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.sd-faq-item summary:hover {
+  color: var(--mc-highlight-yellow);
 }
 
 .sd-faq-item summary::-webkit-details-marker {
@@ -1065,36 +1170,149 @@ html[data-quality="lightweight"] .sd-hero-window {
   max-width: 72ch;
 }
 
-/* Pixel-Mask & Crisp Reveal Choreography */
-[data-reveal] {
-  opacity: 1;
-  transform: translateY(0);
+/* ============================================================================
+   GLOBAL MOTION SYSTEM: ONE-SHOT KEYFRAMES FROM ALREADY-VISIBLE DEFAULTS
+   Guarantees zero stuck-hidden text, zero CSS transition races, and 60fps
+   compositor-only animation across words, wipes, blocks, rows, and conduits.
+   ============================================================================ */
+.sd-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.06em 0.04em 0.18em;
+  margin: -0.06em -0.04em -0.18em;
 }
 
-.js-motion [data-reveal] {
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity var(--dur-reveal) var(--ease-out-ui),
-    transform var(--dur-reveal) var(--ease-out-ui);
+.sd-word {
+  display: inline-block;
 }
 
-.js-motion [data-reveal].is-revealed {
-  opacity: 1;
-  transform: translateY(0);
+@keyframes sdWordRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 102%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-html[data-quality="lightweight"] [data-reveal] {
+@keyframes sdBlueprintWipe {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes sdRiseIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sdBlockAssemble {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sdRowSlide {
+  from {
+    opacity: 0;
+    transform: translate3d(-10px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.sd-display.is-revealed .sd-word {
+  animation: sdWordRise 360ms var(--ease-expo) var(--word-delay, 0ms) both;
+}
+
+[data-anim="wipe"].is-revealed {
+  animation: sdBlueprintWipe 420ms var(--ease-expo) both;
+}
+
+[data-anim="rise"].is-revealed {
+  animation: sdRiseIn 380ms var(--ease-out-ui) 60ms both;
+}
+
+[data-anim="tag"].is-revealed {
+  animation: sdRowSlide 300ms var(--ease-out-ui) both;
+}
+
+[data-anim="block"].is-revealed {
+  animation: sdBlockAssemble 360ms var(--ease-out-ui) var(--stagger-delay, 0ms) both;
+}
+
+[data-anim="row"].is-revealed {
+  animation: sdRowSlide 300ms var(--ease-out-ui) var(--stagger-delay, 0ms) both;
+}
+
+[data-reveal].is-revealed {
+  animation: sdRiseIn 380ms var(--ease-out-ui) both;
+}
+
+/* Panel & icon hover depth transitions */
+.mc-panel {
+  transition: transform 240ms var(--ease-out-ui), border-color 180ms ease;
+}
+
+.sd-grid-3 .mc-panel:hover,
+.sd-grid-2 .mc-panel:hover {
+  transform: translate3d(0, -2px, 0);
+  border-color: #2c3444;
+}
+
+/* Mobile drawer reveal */
+.sd-mobile-drawer:not([hidden]) {
+  animation: sdDrawerIn 220ms var(--ease-out-ui) both;
+}
+
+@keyframes sdDrawerIn {
+  from { opacity: 0; transform: translate3d(0, -10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Lightweight & Reduced Motion safety */
+html[data-quality="lightweight"] [data-reveal],
+html[data-quality="lightweight"] [data-anim],
+html[data-quality="lightweight"] .sd-display,
+html[data-quality="lightweight"] .sd-display .sd-word {
   opacity: 1 !important;
   transform: none !important;
-  transition: none !important;
+  clip-path: none !important;
+  animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
+  [data-reveal],
+  [data-anim],
+  .sd-display,
+  .sd-display .sd-word {
     opacity: 1 !important;
     transform: none !important;
-    transition: none !important;
+    clip-path: none !important;
+    animation: none !important;
   }
   html {
     scroll-behavior: auto;

@@ -1,4 +1,5 @@
 import './styles/main.css';
+import { initGlobalMotion, animateSwap } from './motion';
 
 export type QualityTier = 'high' | 'balanced' | 'lightweight';
 
@@ -137,47 +138,6 @@ function initMobileDrawer(): void {
   });
 }
 
-function initRevealChoreography(): void {
-  const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
-  if (!targets.length) return;
-
-  const tier = getQualityTier();
-  if (tier === 'lightweight' || !('IntersectionObserver' in window)) {
-    targets.forEach((el) => el.classList.add('is-revealed'));
-    return;
-  }
-
-  document.documentElement.classList.add('js-motion');
-
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const el = entry.target as HTMLElement;
-        const delay = Number(el.getAttribute('data-delay') || '0');
-        if (delay > 0) el.style.transitionDelay = `${Math.min(delay, 260)}ms`;
-        el.classList.add('is-revealed');
-        io.unobserve(el);
-      });
-    },
-    { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
-  );
-
-  targets.forEach((el) => {
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.95) {
-      el.classList.add('is-revealed');
-    } else {
-      io.observe(el);
-    }
-  });
-
-  // Safety fallback so scrolled fast sections never remain invisible
-  window.setTimeout(() => {
-    targets.forEach((el) => el.classList.add('is-revealed'));
-  }, 4500);
-}
-
 export function bindCopyButtons(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-copy-text]').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -187,11 +147,14 @@ export function bindCopyButtons(): void {
       try {
         await navigator.clipboard.writeText(text);
         btn.textContent = btn.getAttribute('data-copied-label') || 'Copied';
+        btn.classList.add('mc-btn-green');
+        animateSwap(btn, 'fade');
       } catch {
         btn.textContent = 'Copy manually';
       }
       window.setTimeout(() => {
         btn.textContent = orig;
+        btn.classList.remove('mc-btn-green');
       }, 1800);
     });
   });
@@ -220,7 +183,7 @@ function initCore(): void {
 
   initScrollConduit();
   initMobileDrawer();
-  initRevealChoreography();
+  initGlobalMotion();
   bindCopyButtons();
 }
 

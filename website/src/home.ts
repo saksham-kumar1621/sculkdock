@@ -1,4 +1,5 @@
 import { getQualityTier, onQualityChange, type QualityTier } from './core';
+import { animateSwap, staggerChildren } from './motion';
 import type { HeroSceneController } from './heroScene';
 import type { SkinPresetKey, SkinStageController } from './skinViewer';
 
@@ -26,6 +27,7 @@ async function initHeroCoreStage(): Promise<void> {
       const data = heroScreens[key] || heroScreens.overview;
       heroImg.src = data.src;
       heroImg.alt = data.alt;
+      animateSwap(heroImg, 'fade');
       quickTabs.querySelectorAll<HTMLButtonElement>('[data-hero-screen]').forEach((b) => {
         const active = b === btn;
         b.classList.toggle('is-active', active);
@@ -108,6 +110,8 @@ function initChaosToOrderToggle(): void {
       </div>`
       )
       .join('');
+    animateSwap(titleEl, 'x');
+    staggerChildren(listEl, '.mc-slot', 48);
 
     wrap.querySelectorAll<HTMLButtonElement>('[data-chaos-mode]').forEach((btn) => {
       const active = btn.getAttribute('data-chaos-mode') === key;
@@ -185,6 +189,8 @@ function initShowcaseInspector(): void {
     img.alt = data.alt;
     bar.textContent = data.bar;
     caption.textContent = data.caption;
+    animateSwap(img, 'fade');
+    animateSwap(caption, 'y');
     tabs.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => {
       const active = b === btn;
       b.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -252,6 +258,7 @@ function initDependencyGraph(): void {
     dep2.textContent = d.deps[1];
     dep3.textContent = d.deps[2];
     logBox.innerHTML = d.logs.map((line) => `<div>${line}</div>`).join('');
+    staggerChildren(logBox, 'div', 45);
     document.querySelectorAll<SVGPathElement>('.sd-graph-edge').forEach((edge) => {
       edge.classList.remove('is-active');
       void edge.getBoundingClientRect();
@@ -305,6 +312,8 @@ function initCrashDoctorSim(): void {
     statusEl.textContent = c.status;
     traceEl.textContent = c.trace;
     fixEl.innerHTML = `<strong style="color:var(--mc-emerald-bright);display:block;margin-bottom:4px">${c.fixTitle}</strong><span>${c.fixDesc}</span>`;
+    animateSwap(traceEl, 'x');
+    animateSwap(fixEl, 'y');
     wrap.querySelectorAll<HTMLButtonElement>('[data-crash-case]').forEach((b) => {
       const active = b.getAttribute('data-crash-case') === key;
       b.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -367,6 +376,8 @@ function initPerformanceStackExplorer(): void {
     barChunk.style.transform = `scaleX(${s.chunk})`;
     barMem.style.transform = `scaleX(${s.mem})`;
     modsEl.innerHTML = s.mods.map((m) => `<span class="mc-badge">${m}</span>`).join('');
+    animateSwap(titleEl, 'x');
+    staggerChildren(modsEl, '.mc-badge', 40);
     wrap.querySelectorAll<HTMLButtonElement>('[data-perf-stack]').forEach((b) => {
       const active = b.getAttribute('data-perf-stack') === key;
       b.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -427,6 +438,9 @@ function initLauncherNetwork(): void {
     nameEl.textContent = item.name;
     pathEl.textContent = item.path;
     noteEl.textContent = item.note;
+    animateSwap(nameEl, 'x');
+    animateSwap(pathEl, 'fade');
+    animateSwap(noteEl, 'y');
     wrap.querySelectorAll<HTMLButtonElement>('[data-launcher-key]').forEach((b) => {
       const active = b.getAttribute('data-launcher-key') === key;
       b.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -472,6 +486,8 @@ function initCoopSimulator(): void {
     endpointEl.textContent = m.endpoint;
     transportEl.textContent = m.transport;
     detailEl.textContent = m.detail;
+    animateSwap(endpointEl, 'fade');
+    animateSwap(detailEl, 'y');
     wrap.querySelectorAll<HTMLButtonElement>('[data-coop-mode]').forEach((b) => {
       const active = b.getAttribute('data-coop-mode') === key;
       b.setAttribute('aria-selected', active ? 'true' : 'false');

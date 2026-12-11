@@ -1,4 +1,5 @@
 import { getQualityTier, onQualityChange } from './core';
+import { animateSwap, staggerChildren } from './motion';
 import type { SkinPresetKey, SkinStageController } from './skinViewer';
 
 /* ============================================================================
@@ -145,6 +146,7 @@ function initModpacksPage(): void {
       </article>`
       )
       .join('');
+    staggerChildren(grid, 'article', 45);
   };
 
   const fetchPacks = async (style: string) => {
@@ -288,6 +290,10 @@ function initTutorialPage(): void {
     bulletsEl.innerHTML = s.bullets.map((b) => `<li>${b}</li>`).join('');
     imgEl.src = s.img;
     imgEl.alt = s.title;
+    animateSwap(titleEl, 'x');
+    animateSwap(summaryEl, 'y');
+    animateSwap(imgEl, 'fade');
+    staggerChildren(bulletsEl, 'li', 45);
     navList.querySelectorAll<HTMLButtonElement>('[data-step-idx]').forEach((btn, i) => {
       btn.classList.toggle('is-active', i === idx);
       btn.setAttribute('aria-current', i === idx ? 'step' : 'false');
@@ -443,6 +449,7 @@ function initFeaturesPage(): void {
     };
     const render = (k: string) => {
       crashOut.innerHTML = cases[k] || cases.dep;
+      animateSwap(crashOut, 'y');
       crashTabs.querySelectorAll('[data-feat-crash]').forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-feat-crash') === k));
     };
     crashTabs.addEventListener('click', (ev) => {
@@ -469,6 +476,7 @@ function initGuidesPage(): void {
     cards.forEach((card) => {
       const match = topic === 'all' || card.getAttribute('data-guide-topic') === topic;
       card.hidden = !match;
+      if (match) animateSwap(card, 'y');
     });
   });
 }
