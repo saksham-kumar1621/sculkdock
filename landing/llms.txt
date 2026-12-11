@@ -1,22 +1,22 @@
 # SculkDock
 
-> Free, MIT open-source Windows desktop mod engine, hardware-aware modpack advisor, Crash Doctor, cross-version MC migrator, and 3D Skin Library for Minecraft Java Edition.
+> Open-source Windows Minecraft mod engine, Crash Doctor diagnostics lab, hardware-aware modpack advisor, 3D Skin Studio, and Co-Op LAN TCP relay suite.
 
 ## Key Facts
-- Author: Saksham (https://github.com/OneSaksham)
+- Author: ~One Saksham (https://github.com/OneSaksham)
 - Repository: https://github.com/saksham-kumar1621/sculkdock
 - Website: https://sculkdock.vercel.app/
 - Latest Release: v1.1.3 (https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.3)
-- Platform: Windows 10 & Windows 11 (x64), zero administrator rights required
-- Security Scan: SAFE (8/100) on ScanRepo (https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock)
+- Platform: Windows 10 & Windows 11 (64-bit x64), zero administrator rights required
+- Automated Repository Scan: https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock
 
 ## Primary Pages
 - Home: https://sculkdock.vercel.app/
 - Download (Windows .exe + SHA-256): https://sculkdock.vercel.app/download
+- Features Lab: https://sculkdock.vercel.app/features
+- Modpacks Advisor: https://sculkdock.vercel.app/modpacks
+- 3D Skin Studio: https://sculkdock.vercel.app/minecraft-skin-library
 - Interactive 7-Step Tutorial: https://sculkdock.vercel.app/tutorial
-- Features (Crash Doctor, MC Migrator, Java 21): https://sculkdock.vercel.app/features
-- Modpacks & Hardware Fit Advisor: https://sculkdock.vercel.app/modpacks
-- Free 3D Minecraft Skin Library: https://sculkdock.vercel.app/minecraft-skin-library
-- Low-End PC FPS Booster Guide (+338% Uplift): https://sculkdock.vercel.app/fps-booster-minecraft
-- TLauncher & TL Legacy 1-Click Mod Guide: https://sculkdock.vercel.app/tlauncher-mod-installer
 - Guides Hub: https://sculkdock.vercel.app/guides
+- FPS Optimization Guide: https://sculkdock.vercel.app/fps-booster-minecraft
+- TLauncher & TL Legacy Setup Guide: https://sculkdock.vercel.app/tlauncher-mod-installer

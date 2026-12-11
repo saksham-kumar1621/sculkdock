@@ -1,458 +1,269 @@
 <!DOCTYPE html>
-<html lang="en" data-mc-theme="dark">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SculkDock Features — Crash Doctor, MC Migrator &amp; Free 3D Skins</title>
-  <meta name="description" content="Explore SculkDock features: Crash Doctor Exit Code 1 repair, safe 1.20.1 to 1.21.4 MC migrator, portable Temurin Java 21, hardware modpacks, and 3D skin library.">
-  <meta name="keywords" content="SculkDock features, Minecraft Crash Doctor, Exit Code 1 fixer, Minecraft version migrator, Minecraft 3D skin library, Fabric loader auto installer, Minecraft Java 21 installer">
+  <title>SculkDock Features Lab — Crash Doctor, Co-Op Hub & Mod Engine</title>
+  <meta name="description" content="Explore Crash Doctor diagnostics, Vault Snapshots, portable Temurin Java 21, Safe-GPU legacy compatibility, Co-Op TCP tunneling, and Friends Squad.">
   <meta name="author" content="Saksham">
-  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-  <meta name="google-site-verification" content="google022aac77f11d1b63">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://sculkdock.vercel.app/features">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SculkDock">
+  <meta property="og:title" content="SculkDock Features Lab — Crash Doctor, Co-Op Hub & Mod Engine">
+  <meta property="og:description" content="Explore Crash Doctor diagnostics, Vault Snapshots, portable Temurin Java 21, Safe-GPU legacy compatibility, Co-Op TCP tunneling, and Friends Squad.">
   <meta property="og:url" content="https://sculkdock.vercel.app/features">
-  <meta property="og:title" content="SculkDock Features — Crash Doctor, MC Migrator &amp; Free 3D Skins">
-  <meta property="og:description" content="Crash Doctor log diagnostics, safe Vault snapshot rollback, cross-version MC migrator, portable Java 21, and Free 3D Skin Studio for Windows Minecraft players.">
-  <meta property="og:image" content="https://sculkdock.vercel.app/banner-default.jpg">
+  <meta property="og:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SculkDock Features — Crash Doctor, MC Migrator &amp; Free 3D Skins">
-  <meta name="twitter:description" content="Automated Minecraft mod engine: Crash Doctor, safe 1.21.4 migrator, portable Java 21 installer, and free 3D skin library.">
-  <meta name="twitter:image" content="https://sculkdock.vercel.app/banner-default.jpg">
-  <meta name="theme-color" content="#0d1118">
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="twitter:title" content="SculkDock Features Lab — Crash Doctor, Co-Op Hub & Mod Engine">
+  <meta name="twitter:description" content="Explore Crash Doctor diagnostics, Vault Snapshots, portable Temurin Java 21, Safe-GPU legacy compatibility, Co-Op TCP tunneling, and Friends Squad.">
+  <meta name="twitter:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/sculkdock-site.css">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://sculkdock.vercel.app/" },
-          { "@type": "ListItem", "position": 2, "name": "Features", "item": "https://sculkdock.vercel.app/features" }
-        ]
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "How does SculkDock Crash Doctor fix Minecraft Exit Code 1 automatically?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Crash Doctor reads latest.log stack traces, checks duplicate rendering mods like OptiFine + Sodium, detects missing Fabric API or Cloth Config libraries, creates an automatic Vault Snapshot backup, and resolves conflicts without deleting your saved worlds."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can SculkDock upgrade Minecraft 1.20.1 modpacks to 1.21.4 without losing saves?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. The Cross-Version Migrator clones your working instance into a separate Vault profile, fetches updated Modrinth builds for the target Minecraft version, safely stages unsupported mods as .jar.disabled, and provisions portable Java 21."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Is the SculkDock 3D Skin Library completely free?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. You can browse curated collections and MineSkin feeds, look up any Java username, preview Classic Steve and Slim Alex models in 3D, export raw .png skins, and apply offline Resource Packs for 100% free."
-            }
-          }
-        ]
-      }
-    ]
-  }
-  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="./assets/v2/sculkdock.css">
+  
 </head>
-<body class="text-slate-100 antialiased selection:bg-[#55ff55] selection:text-black">
-  <div class="mc-panorama-bg" aria-hidden="true"></div>
+<body data-page="features">
+  <a href="#main-content" class="sd-skip-link">Skip to content</a>
+  <div class="sd-progress-rail" aria-hidden="true"><div class="sd-progress-fill" id="sdScrollFill"></div></div>
+  <div class="sd-ambient-field" aria-hidden="true"></div>
+  <div class="sd-ambient-grid" aria-hidden="true"></div>
 
-  <!-- SHARED MULTI-PAGE HEADER -->
-  <header class="sticky top-0 z-50 mc-panel border-t-0 border-l-0 border-r-0 border-b-2 px-3 sm:px-8 py-3">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
-      <a href="./index.html" class="flex items-center gap-2 sm:gap-3 min-w-0 shrink group" aria-label="SculkDock Home">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 mc-slot flex items-center justify-center p-1 shrink-0">
-          <img src="./logo.svg" alt="SculkDock Monogram" class="w-full h-full object-contain">
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 sm:gap-2">
-            <span class="font-bold text-sm sm:text-base mc-panel-text tracking-tight leading-none truncate">SculkDock</span>
-            <span class="hidden sm:inline text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] leading-none shrink-0">v1.0</span>
-          </div>
-          <span class="text-xs font-mono mc-panel-muted block mt-0.5 truncate">by <span class="mc-panel-text font-semibold">Saksham</span></span>
-        </div>
+  <header class="sd-nav-wrap">
+    <div class="sd-shell sd-nav-inner">
+      <a href="/" class="sd-brand" aria-label="SculkDock Home">
+        <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
+        <span>
+          <span class="sd-brand-name">SculkDock</span>
+          <span class="sd-brand-sub sd-mono">v1.1.3 · MIT Open Source</span>
+        </span>
       </a>
 
-      <nav class="hidden lg:flex items-center gap-1 text-xs font-medium mc-panel-text" aria-label="Primary Navigation">
-        <a href="./index.html" class="sd-nav-link hover:text-[#55ff55]">Home</a>
-        <a href="./features.html" class="sd-nav-link hover:text-[#55ff55]">Features</a>
-        <a href="./modpacks.html" class="sd-nav-link hover:text-[#55ff55]">Modpacks</a>
-        <a href="./tutorial.html" class="sd-nav-link hover:text-[#55ff55]">Tutorial</a>
-        <a href="./guides.html" class="sd-nav-link hover:text-[#55ff55]">Guides</a>
-        <a href="./download.html" class="sd-nav-link hover:text-[#55ff55]">Download</a>
+      <nav class="sd-nav-links" aria-label="Primary navigation">
+        <a href="/" class="sd-nav-link">Overview</a>
+          <a href="/features" class="sd-nav-link" aria-current="page">Features Lab</a>
+          <a href="/modpacks" class="sd-nav-link">Modpacks</a>
+          <a href="/minecraft-skin-library" class="sd-nav-link">Skin Studio</a>
+          <a href="/tutorial" class="sd-nav-link">Tutorial</a>
+          <a href="/guides" class="sd-nav-link">Guides</a>
       </nav>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="landingThemeBtn" type="button" onclick="toggleLandingTheme()"
-          class="mc-btn px-2.5 py-1.5 text-[11px] flex items-center gap-1.5"
-          aria-label="Toggle Minecraft GUI Style">
-          <span id="landingThemeSwatch" class="w-2.5 h-2.5 bg-[#2a2e38] border border-black inline-block"></span>
-          <span class="hidden sm:inline" id="landingThemeLabel">Dark GUI</span>
+      <div class="sd-nav-actions">
+        <button type="button" class="sd-quality-btn" data-cycle-quality title="Cycle visual motion quality (High, Balanced, Lightweight)">
+          <span class="sd-quality-dot" aria-hidden="true"></span>
+          <span data-quality-label class="sd-mono">Motion: High</span>
         </button>
-
-        <a href="./download.html" class="mc-btn-green inline-flex items-center gap-1.5 text-xs px-3 py-1.5 shrink-0">
-          <span class="hidden sm:inline">Download v1.0</span>
-          <span class="sm:hidden">Get App</span>
+        <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="sd-btn sd-btn--ghost sd-btn--sm sd-hide-xs" aria-label="SculkDock on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>GitHub</span>
         </a>
-
-        <button id="sdMobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-expanded="false" aria-label="Open menu"
-          class="lg:hidden mc-btn px-2.5 py-1.5 text-xs">
-          Menu
+        <a href="/download" class="sd-btn sd-btn--primary sd-btn--sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download</span>
+        </a>
+        <button type="button" id="sdMobileBtn" class="sd-hamburger" aria-expanded="false" aria-controls="sdMobileDrawer" aria-label="Toggle navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
       </div>
-    </div>
-
-    <!-- Mobile Navigation Drawer -->
-    <div id="sdMobileDrawer" class="hidden lg:hidden pt-3 mt-3 border-t-2 border-black/40">
-      <nav class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs" aria-label="Mobile Navigation">
-        <a href="./index.html" class="sd-nav-link mc-btn text-center py-2">Home</a>
-        <a href="./features.html" class="sd-nav-link mc-btn text-center py-2">Features</a>
-        <a href="./modpacks.html" class="sd-nav-link mc-btn text-center py-2">Modpacks</a>
-        <a href="./tutorial.html" class="sd-nav-link mc-btn text-center py-2">Tutorial</a>
-        <a href="./guides.html" class="sd-nav-link mc-btn text-center py-2">Guides</a>
-        <a href="./download.html" class="sd-nav-link mc-btn-green text-center py-2">Download</a>
-      </nav>
     </div>
   </header>
 
-  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-10 overflow-x-hidden">
-    <!-- Hero Header Slab -->
-    <section class="mc-panel p-5 sm:p-10 space-y-5" data-reveal>
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="space-y-3 max-w-3xl min-w-0">
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] text-xs font-mono">
-            <span class="w-2 h-2 bg-[#55ff55] sd-pulse-dot"></span>
-            <span>7 Integrated Desktop Systems · Zero Manual JAR Copying</span>
-          </div>
-          <h1 class="text-2xl sm:text-5xl font-bold mc-panel-text tracking-tight leading-tight break-words">
-            Built to stop Exit Code 1 before Minecraft even launches.
-          </h1>
-          <p class="text-sm sm:text-base font-mono mc-panel-muted leading-relaxed">
-            Every system inside SculkDock talks directly to Modrinth v2, Eclipse Temurin runtimes, and your local launcher files safely behind SHA-512 verification and atomic snapshots.
-          </p>
-        </div>
+  <nav id="sdMobileDrawer" class="sd-mobile-drawer" aria-label="Mobile navigation" hidden>
+    <a href="/" class="sd-nav-link">Overview</a>
+      <a href="/features" class="sd-nav-link" aria-current="page">Features Lab</a>
+      <a href="/modpacks" class="sd-nav-link">Modpacks</a>
+      <a href="/minecraft-skin-library" class="sd-nav-link">Skin Studio</a>
+      <a href="/tutorial" class="sd-nav-link">Tutorial</a>
+      <a href="/guides" class="sd-nav-link">Guides</a>
+      <a href="/download" class="sd-nav-link">Download v1.1.3 (.exe)</a>
+    <div class="pt-3 mt-2" style="border-top:1px solid var(--sd-line)">
+      <button type="button" class="sd-btn sd-btn--ghost sd-btn--sm w-full" data-cycle-quality>
+        <span class="sd-quality-dot" aria-hidden="true"></span>
+        <span data-quality-label class="sd-mono">Motion: High</span>
+      </button>
+    </div>
+  </nav>
 
-        <div class="flex flex-wrap gap-3 shrink-0">
-          <a href="./modpacks.html" class="mc-btn px-4 py-2.5 text-xs">Try Hardware Advisor &rarr;</a>
-          <a href="./download.html" class="mc-btn-green px-5 py-2.5 text-xs">Download Installer</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive 1: Crash Doctor Live Fix Simulator -->
-    <section class="mc-panel p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" data-reveal>
-      <div class="lg:col-span-5 space-y-4">
-        <span class="text-xs font-mono px-2 py-0.5 bg-[#3d1414] text-[#ff7b7b] border border-[#8b2b2b] inline-block">
-          PRIORITY 1 · CRASH DOCTOR
-        </span>
-        <h2 class="text-2xl font-bold mc-panel-text">Pre-Flight Conflict &amp; Crash Log Analyzer</h2>
-        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
-          Reads <code class="text-[#55ff55]">fabric.mod.json</code>, <code class="text-[#55ff55]">mods.toml</code>, and <code class="text-[#55ffff]">latest.log</code> automatically. Test how Crash Doctor handles three real failure triggers below:
+  <main id="main-content" class="sd-main">
+    
+    <section class="sd-scene sd-scene--hero" aria-labelledby="feat-title">
+      <div class="sd-shell">
+        <span class="sd-pill sd-pill--emerald sd-mono">Architecture & Capabilities · v1.1.3</span>
+        <h1 id="feat-title" class="sd-display mt-4">An engineering lab,<br>not another JAR folder.</h1>
+        <p class="sd-lead mt-4">
+          Every module inside SculkDock solves a specific source of Minecraft downtime—missing dependencies, version drift, Java mismatches, GPU crashes on older PCs, or router-blocked LAN play.
         </p>
 
-        <div class="space-y-2">
-          <button type="button" onclick="simCrash('dep')" id="crash-btn-dep" class="crash-sim-btn mc-btn-green w-full p-3 text-left text-xs">
-            <div class="font-bold">1. Missing Dependency (Fabric API)</div>
-            <div class="font-mono opacity-85 mt-0.5">Iris/ModMenu crashes silently without matching API</div>
-          </button>
-          <button type="button" onclick="simCrash('conflict')" id="crash-btn-conflict" class="crash-sim-btn mc-btn w-full p-3 text-left text-xs">
-            <div class="font-bold">2. OptiFine + Sodium Rendering Clash</div>
-            <div class="font-mono opacity-85 mt-0.5">Duplicate OpenGL pipeline crashes on Mixin load</div>
-          </button>
-          <button type="button" onclick="simCrash('java')" id="crash-btn-java" class="crash-sim-btn mc-btn w-full p-3 text-left text-xs">
-            <div class="font-bold">3. MC 1.21.4 Running on Legacy Java 17</div>
-            <div class="font-mono opacity-85 mt-0.5">ClassFileVersion 65 mismatch at bootstrap</div>
-          </button>
-        </div>
-      </div>
-
-      <div class="lg:col-span-7 mc-well p-5 space-y-4">
-        <div class="flex items-center justify-between border-b border-obsidian-800 pb-3 text-xs font-mono">
-          <span class="text-slate-300">CrashDoctor.scanHealth() &amp; Pre-Install Gate</span>
-          <span id="crashStatusBadge" class="px-2 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] font-bold">
-            Auto-Fix Ready
-          </span>
-        </div>
-
-        <div id="crashOutput" class="font-mono text-xs space-y-2.5 min-h-[190px]">
-          <div class="mc-slot p-3 border-l-4 border-l-[#ffaa00] space-y-1">
-            <div class="text-[#ffaa00] font-bold">[DETECTED] Iris Shaders requires "fabric-api" (&gt;=0.100.0)</div>
-            <div class="text-slate-300">Snapshot Protection: Pre-fix Vault Snapshot <span class="text-[#55ffff]">snap-auto-01</span> armed cleanly.</div>
+        <div class="sd-grid-12 mt-8">
+          <div class="sd-col-6">
+            <div class="sd-surface p-6">
+              <h2 class="sd-h3">Interactive Crash Doctor Sandbox</h2>
+              <p class="sd-copy mt-2" style="font-size:0.9rem">
+                Test how SculkDock inspects <code class="sd-mono">latest.log</code> faults before changing a single byte of your instance.
+              </p>
+              <div class="sd-tabs mt-4" id="sdFeatCrashTabs" role="tablist">
+                <button type="button" class="sd-tab is-active" data-feat-crash="dep">Missing Dep</button>
+                <button type="button" class="sd-tab" data-feat-crash="conflict">Duplicate ID</button>
+                <button type="button" class="sd-tab" data-feat-crash="java">Java Mismatch</button>
+              </div>
+              <div id="sdFeatCrashOut" class="sd-well p-5 mt-4"></div>
+            </div>
           </div>
-          <div class="mc-slot p-3 border-l-4 border-l-[#55ff55] space-y-1">
-            <div class="text-[#55ff55] font-bold">[1-CLICK ACTION] Fetch Fabric API (MC 1.20.1 Fabric) via Modrinth v2</div>
-            <div class="text-slate-300">Verified SHA-512 hash check &rarr; Atomic commit into active <code class="text-white">mods/</code> folder.</div>
+
+          <div class="sd-col-6">
+            <div class="sd-app-frame">
+              <div class="sd-app-frame-bar">
+                <span>Crash Doctor · Real Desktop Capture</span>
+                <span class="sd-mono">latest.log + Vault Guard</span>
+              </div>
+              <img src="./assets/screens/crash-doctor.png" alt="SculkDock Crash Doctor scanning latest.log" width="1280" height="800" loading="lazy">
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Interactive 2: Safe MC Version Upgrade Migrator Flow -->
-    <section class="mc-panel p-6 sm:p-8 space-y-5" data-reveal>
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div class="space-y-2 max-w-2xl">
-          <span class="text-xs font-mono px-2 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] inline-block">
-            PRIORITY 6 · BULK UPDATER &amp; VERSION MIGRATOR
-          </span>
-          <h2 class="text-2xl font-bold mc-panel-text">Upgrade MC 1.20.1 &rarr; 1.21.4 Without Losing Mods</h2>
-          <p class="text-xs sm:text-sm font-mono mc-panel-muted">
-            Most players nuke their modpack when jumping Minecraft updates. SculkDock runs an isolated 4-stage pipeline:
-          </p>
+    <section class="sd-scene" aria-labelledby="feat-systems-title" data-reveal>
+      <div class="sd-shell">
+        <h2 id="feat-systems-title" class="sd-h2">Core Systems</h2>
+        <div class="sd-grid-3 mt-6">
+          <article class="sd-surface p-6">
+            <h3 class="sd-h3">Zero-Freeze Async Verifier</h3>
+            <p class="sd-copy mt-2" style="font-size:0.9rem">
+              Uses asynchronous size pre-checks, streaming SHA-1 verification across 5,000+ asset files, and periodic <code class="sd-mono">setImmediate</code> event-loop yields so Windows never marks the UI Not Responding.
+            </p>
+          </article>
+          <article class="sd-surface p-6">
+            <h3 class="sd-h3">Vault Snapshots & Rollback</h3>
+            <p class="sd-copy mt-2" style="font-size:0.9rem">
+              Stores content-addressed checkpoints of <code class="sd-mono">mods/</code> and <code class="sd-mono">config/</code> prior to updates or fixes while leaving <code class="sd-mono">saves/</code> untouched.
+            </p>
+          </article>
+          <article class="sd-surface p-6">
+            <h3 class="sd-h3">Portable Temurin Java 8/17/21</h3>
+            <p class="sd-copy mt-2" style="font-size:0.9rem">
+              Provisions SHA-256 verified Eclipse Temurin runtimes cleanly inside AppData with zero System PATH changes or administrator elevation.
+            </p>
+          </article>
+          <article class="sd-surface p-6">
+            <h3 class="sd-h3">Co-Op TCP Relay & SLP Pinger</h3>
+            <p class="sd-copy mt-2" style="font-size:0.9rem">
+              Detects listening Open to LAN Java ports via <code class="sd-mono">tasklist</code> + <code class="sd-mono">netstat</code> and streams through native OpenSSH Pinggy TLS:443, JS <code class="sd-mono">ssh2</code> fallback, or optional <code class="sd-mono">bore.exe</code>.
+            </p>
+          </article>
+          <article class="sd-surface p-6">
+            <h3 class="sd-h3">Friends Squad (Ed25519)</h3>
+            <p class="sd-copy mt-2" style="font-size:0.9rem">
+              Shares cryptographic <code class="sd-mono">SD-FR1:</code> cards protected locally via Windows DPAPI and relays live Pinggy join endpoints over Cloudflare Workers Durable Objects.
+            </p>
+          </article>
+          <article class="sd-surface p-6">
+            <h3 class="sd-h3">Safe-GPU Legacy PC Mode</h3>
+            <p class="sd-copy mt-2" style="font-size:0.9rem">
+              Automatically recovers older Intel HD / WDDM drivers via <code class="sd-mono">--safe-gpu</code> SwiftShader fallback and disables blur drifts for low-end laptops.
+            </p>
+          </article>
         </div>
-        <span class="mc-slot px-3 py-1.5 text-xs font-mono text-[#ffffa0]">Zero Data Loss</span>
-      </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
-        <div class="mc-slot mc-spotlight p-4 space-y-2" data-reveal data-delay="40">
-          <div class="text-[#55ff55] font-bold">01 · Auto Snapshot</div>
-          <p class="text-slate-300 leading-relaxed">Captures a full content-addressed recovery snapshot before changing any JAR.</p>
-        </div>
-        <div class="mc-slot mc-spotlight p-4 space-y-2" data-reveal data-delay="90">
-          <div class="text-[#55ffff] font-bold">02 · Cloned Vault</div>
-          <p class="text-slate-300 leading-relaxed">Creates a separate Vault profile so your working 1.20.1 setup remains untouched.</p>
-        </div>
-        <div class="mc-slot mc-spotlight p-4 space-y-2" data-reveal data-delay="140">
-          <div class="text-[#ffff55] font-bold">03 · .jar.disabled Stage</div>
-          <p class="text-slate-300 leading-relaxed">Outdated/unported mods safely stage as <code class="text-white">.jar.disabled</code> with 1-click Find Alternative.</p>
-        </div>
-        <div class="mc-slot mc-spotlight p-4 space-y-2" data-reveal data-delay="190">
-          <div class="text-[#55ff55] font-bold">04 · Runtime &amp; Rollback</div>
-          <p class="text-slate-300 leading-relaxed">Installs target Fabric/NeoForge + Temurin Java 21, and rolls back automatically on error.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Remaining 4 System Pillars Bento -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <article class="mc-panel mc-spotlight p-6 space-y-3" data-reveal>
-        <div class="flex items-center justify-between text-xs font-mono">
-          <span class="text-[#55ff55] font-bold">Hardware-Matched Modpacks</span>
-          <a href="./modpacks.html" class="text-[#55ffff] hover:underline">Open Advisor &rarr;</a>
-        </div>
-        <h3 class="text-lg font-bold mc-panel-text">Per-PC Spec Profiling &amp; Fit Badges</h3>
-        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
-          Reads your exact RAM, CPU threads, and GPU adapter via Windows WMI. Recommends safe <code class="text-[#55ff55]">-Xmx</code> heap bounds and badges every modpack as Ideal, Playable, or Too Heavy before downloading.
-        </p>
-      </article>
-
-      <article class="mc-panel mc-spotlight p-6 space-y-3" data-reveal data-delay="70">
-        <div class="flex items-center justify-between text-xs font-mono">
-          <span class="text-[#55ffff] font-bold">Loader &amp; Temurin Java Setup</span>
-          <span class="text-slate-400">Zero Admin Required</span>
-        </div>
-        <h3 class="text-lg font-bold mc-panel-text">Fabric, Forge, NeoForge, Quilt + Java 8/17/21</h3>
-        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
-          Downloads SHA-256 verified portable Eclipse Temurin JREs directly inside your instance and writes launcher JSON profiles cleanly with automated config backups.
-        </p>
-      </article>
-
-      <article class="mc-panel mc-spotlight p-6 space-y-3" data-reveal data-delay="110">
-        <div class="flex items-center justify-between text-xs font-mono">
-          <span class="text-[#ffff55] font-bold">Shaders &amp; Resource Packs Engine</span>
-          <span class="text-slate-400">Iris · Oculus · Ordering</span>
-        </div>
-        <h3 class="text-lg font-bold mc-panel-text">No Manual Shader Zip Hunting</h3>
-        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
-          Auto-pairs Iris + Sodium for shaders, writes <code class="text-white">iris.properties</code> active shader selections, and reorders Resource Pack priority in <code class="text-white">options.txt</code> cleanly.
-        </p>
-      </article>
-
-      <article class="mc-panel mc-spotlight p-6 space-y-3" data-reveal data-delay="150">
-        <div class="flex items-center justify-between text-xs font-mono">
-          <span class="text-[#55ff55] font-bold">Shareable .mrpack &amp; SD1 Codes</span>
-          <span class="text-slate-400">Zero Server Backend</span>
-        </div>
-        <h3 class="text-lg font-bold mc-panel-text">Send Exact Modpacks Over Discord</h3>
-        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
-          Exports official Modrinth v1 <code class="text-white">.mrpack</code> archives (plus optional safe config overrides) or compact gzipped <code class="text-[#55ff55]">SD1:...</code> share strings compatible with legacy <code class="text-slate-300">MV1:</code> codes.
-        </p>
-      </article>
-
-      <article class="mc-panel mc-spotlight p-6 space-y-3 md:col-span-2" data-reveal data-delay="190">
-        <div class="flex items-center justify-between text-xs font-mono">
-          <span class="text-[#55ff55] font-bold">100% Free 3D Skin Studio</span>
-          <a href="./minecraft-skin-library.html" class="text-[#55ffff] hover:underline">Explore Skin Library &rarr;</a>
-        </div>
-        <h3 class="text-lg font-bold mc-panel-text">360° 3D Skin Library &amp; Offline Resource Pack Applier</h3>
-        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
-          Preview skins in live 3D (<code class="text-[#55ff55]">Classic Steve 4px</code> &amp; <code class="text-[#55ffff]">Slim Alex 3px</code>, Walk/Run/Idle poses), fetch any player&apos;s skin by username or browse MineSkin community feeds, import custom <code class="text-white">.png</code> files, and equip cleanly via offline <code class="text-white">SculkDock-Active-Skin.zip</code> without touching launcher accounts.
-        </p>
-      </article>
-    </section>
-
-    <!-- Feature Comparison Matrix (SEO & User Clarity) -->
-    <section class="mc-panel p-6 sm:p-8 space-y-5" data-reveal>
-      <div class="space-y-1.5">
-        <h2 class="text-xl sm:text-2xl font-bold mc-panel-text">How SculkDock Compares to Traditional Mod Workflows</h2>
-        <p class="text-xs sm:text-sm font-mono mc-panel-muted">
-          Instead of forcing you to switch launchers, SculkDock supercharges Official Minecraft, TL Legacy, TLauncher, Prism, SKlauncher, and CurseForge folders simultaneously.
-        </p>
-      </div>
-      <div class="overflow-x-auto mc-well p-3">
-        <table class="w-full text-left text-xs font-mono border-collapse">
-          <thead>
-            <tr class="border-b-2 border-black text-[#55ff55]">
-              <th class="p-3">Capability</th>
-              <th class="p-3">SculkDock v1.1.3</th>
-              <th class="p-3 text-slate-400">Manual .JAR Copying</th>
-              <th class="p-3 text-slate-400">Single-Launcher Apps</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-black/40 text-slate-200">
-            <tr>
-              <td class="p-3 font-bold text-white">Multi-Launcher Detection</td>
-              <td class="p-3 text-[#55ff55]">Auto-scans 6+ launchers + custom D:/E: folders</td>
-              <td class="p-3 text-slate-400">Manual AppData hunting</td>
-              <td class="p-3 text-slate-400">Locked to own launcher</td>
-            </tr>
-            <tr>
-              <td class="p-3 font-bold text-white">PC Hardware &amp; Lag Warning</td>
-              <td class="p-3 text-[#55ff55]">Reads RAM/CPU/GPU &amp; flags lag traps</td>
-              <td class="p-3 text-slate-400">Trial &amp; crash guessing</td>
-              <td class="p-3 text-slate-400">None</td>
-            </tr>
-            <tr>
-              <td class="p-3 font-bold text-white">Crash Doctor Diagnostics</td>
-              <td class="p-3 text-[#55ff55]">Parses latest.log + Snapshot &amp; Fix</td>
-              <td class="p-3 text-slate-400">Read Java stack traces manually</td>
-              <td class="p-3 text-slate-400">Raw log viewer only</td>
-            </tr>
-            <tr>
-              <td class="p-3 font-bold text-white">1.20.1 &rarr; 1.21.4 Migration</td>
-              <td class="p-3 text-[#55ff55]">Vault clone + Find Alternative</td>
-              <td class="p-3 text-slate-400">Re-download every mod manually</td>
-              <td class="p-3 text-slate-400">New profile from scratch</td>
-            </tr>
-            <tr>
-              <td class="p-3 font-bold text-white">3D Skin Library + Offline Pack</td>
-              <td class="p-3 text-[#55ff55]">Built-in 3D viewer + 1-click Resource Pack</td>
-              <td class="p-3 text-slate-400">External browser sites</td>
-              <td class="p-3 text-slate-400">Account-tied only</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Engineering FAQ -->
-    <section class="mc-panel p-6 sm:p-8 space-y-4" data-reveal>
-      <h2 class="text-xl font-bold mc-panel-text">Frequently Asked Questions About SculkDock Features</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
-        <div class="mc-slot p-4 space-y-2">
-          <h3 class="text-sm font-bold text-[#55ff55]">Does SculkDock modify my worlds?</h3>
-          <p class="text-slate-300 leading-relaxed">Never. World <code class="text-white">saves/</code> stay 100% untouched. Before editing configs or mods, SculkDock stores a content-addressed Vault Snapshot.</p>
-        </div>
-        <div class="mc-slot p-4 space-y-2">
-          <h3 class="text-sm font-bold text-[#55ffff]">Why does Java 21 fail on older setups?</h3>
-          <p class="text-slate-300 leading-relaxed">Minecraft 1.20.5+ and 1.21.x require Java 21, while 1.18–1.20.4 need Java 17. SculkDock installs portable Adoptium Temurin runtimes automatically.</p>
-        </div>
-        <div class="mc-slot p-4 space-y-2">
-          <h3 class="text-sm font-bold text-[#ffffa0]">How are mod downloads verified?</h3>
-          <p class="text-slate-300 leading-relaxed">Every Modrinth download streams through HTTPS and checks its SHA-512 cryptographic digest before moving into your active <code class="text-white">mods/</code> folder.</p>
+        <div class="sd-table-wrap mt-8">
+          <table class="sd-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>SculkDock v1.1.3</th>
+                <th>Manual Folder Copying</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Multi-Launcher Detection</strong></td>
+                <td style="color:var(--sd-emerald-bright)">Official, TL Legacy, TLauncher, Prism, Modrinth, CurseForge + custom D:/E:</td>
+                <td>Manual %APPDATA% path lookup</td>
+              </tr>
+              <tr>
+                <td><strong>Dependency & Hash Verification</strong></td>
+                <td style="color:var(--sd-emerald-bright)">Recursive Modrinth v2 graph + SHA-512 verification</td>
+                <td>Manual hunt per dependency</td>
+              </tr>
+              <tr>
+                <td><strong>Crash Diagnostics & Recovery</strong></td>
+                <td style="color:var(--sd-emerald-bright)">Crash Doctor + Pre-fix Vault Snapshots</td>
+                <td>Raw stack trace debugging</td>
+              </tr>
+              <tr>
+                <td><strong>Co-Op LAN Sharing</strong></td>
+                <td style="color:var(--sd-emerald-bright)">Built-in Pinggy OpenSSH/ssh2 + Bore + Friends Squad</td>
+                <td>Router port forwarding or paid host</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
+  
   </main>
 
-  <!-- SHARED FOOTER -->
-  <footer class="mc-panel border-b-0 border-l-0 border-r-0 border-t-2 mt-14 px-4 sm:px-8 py-10 relative z-10">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono">
-      <div class="flex items-center gap-3">
-        <img src="./logo.svg" alt="SculkDock" class="w-7 h-7">
-        <span class="mc-panel-text font-bold">SculkDock — Open-Source Minecraft Mod Engine by Saksham</span>
+  <footer class="sd-footer">
+    <div class="sd-shell">
+      <div class="sd-footer-grid">
+        <div>
+          <a href="/" class="sd-brand">
+            <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="22" height="22"></span>
+            <span class="sd-brand-name">SculkDock</span>
+          </a>
+          <p class="sd-copy mt-3" style="font-size:0.88rem;max-width:34ch">
+            An open-source Minecraft mod engine, crash doctor, optimization launcher, and co-op connectivity suite built for clarity on Windows.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button type="button" class="sd-tab sd-mono" style="font-size:0.74rem;padding:4px 9px" data-set-quality="high" aria-pressed="false">High</button>
+            <button type="button" class="sd-tab sd-mono" style="font-size:0.74rem;padding:4px 9px" data-set-quality="balanced" aria-pressed="false">Balanced</button>
+            <button type="button" class="sd-tab sd-mono" style="font-size:0.74rem;padding:4px 9px" data-set-quality="lightweight" aria-pressed="false">Lightweight</button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="sd-footer-title">Platform</h3>
+          <ul class="sd-footer-list">
+            <li><a href="/">Overview</a></li>
+            <li><a href="/features">Features Lab</a></li>
+            <li><a href="/modpacks">Modpacks Advisor</a></li>
+            <li><a href="/minecraft-skin-library">3D Skin Studio</a></li>
+            <li><a href="/download">Download v1.1.3</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="sd-footer-title">Guides</h3>
+          <ul class="sd-footer-list">
+            <li><a href="/tutorial">Interactive 7-Step Tutorial</a></li>
+            <li><a href="/guides">Documentation & Guides Hub</a></li>
+            <li><a href="/fps-booster-minecraft">FPS Optimization Guide</a></li>
+            <li><a href="/tlauncher-mod-installer">TLauncher & TL Legacy Setup</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="sd-footer-title">Open Source</h3>
+          <ul class="sd-footer-list">
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.3" target="_blank" rel="noopener noreferrer">Release v1.1.3</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security Policy</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a></li>
+          </ul>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-4 mc-panel-muted">
-        <a href="./index.html" class="hover:text-[#55ff55]">Home</a>
-        <a href="./modpacks.html" class="hover:text-[#55ff55]">Modpacks</a>
-        <a href="./tutorial.html" class="hover:text-[#55ff55]">Tutorial</a>
-        <a href="./minecraft-skin-library.html" class="hover:text-[#55ff55]">Skins</a>
-        <a href="./guides.html" class="hover:text-[#55ff55]">Guides</a>
-        <a href="./download.html" class="hover:text-[#55ff55]">Download</a>
-        <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="hover:text-[#55ff55]">GitHub</a>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 mt-8 pt-6 sd-mono" style="border-top:1px solid var(--sd-line);font-size:0.78rem;color:var(--sd-ink-muted)">
+        <span>SculkDock v1.1.3 · Built by ~One Saksham · MIT License</span>
+        <span>Not affiliated with Mojang Studios or Microsoft.</span>
       </div>
     </div>
   </footer>
 
-  <script src="./assets/sculkdock-site.js"></script>
-  <script>
-    const crashCases = {
-      dep: {
-        badge: '1 Missing Dep Found',
-        badgeCls: 'px-2 py-0.5 bg-[#3b3314] text-[#ffff55] border border-[#78651e] font-bold',
-        html: `
-          <div class="mc-slot p-3 border-l-4 border-l-[#ffaa00] space-y-1">
-            <div class="text-[#ffaa00] font-bold">[DETECTED] Iris Shaders requires "fabric-api" (&gt;=0.100.0)</div>
-            <div class="text-slate-300">Snapshot Protection: Pre-fix Vault Snapshot <span class="text-[#55ffff]">snap-auto-01</span> armed cleanly.</div>
-          </div>
-          <div class="mc-slot p-3 border-l-4 border-l-[#55ff55] space-y-1">
-            <div class="text-[#55ff55] font-bold">[1-CLICK ACTION] Fetch Fabric API (MC 1.20.1 Fabric) via Modrinth v2</div>
-            <div class="text-slate-300">Verified SHA-512 hash check &rarr; Atomic commit into active <code class="text-white">mods/</code> folder.</div>
-          </div>`
-      },
-      conflict: {
-        badge: 'Duplicate Engine Blocked',
-        badgeCls: 'px-2 py-0.5 bg-[#3d1414] text-[#ff7b7b] border border-[#8b2b2b] font-bold',
-        html: `
-          <div class="mc-slot p-3 border-l-4 border-l-[#ff5555] space-y-1">
-            <div class="text-[#ff7b7b] font-bold">[CRITICAL] OptiFine_1.20.1.jar clashes with Sodium 0.5.8 rendering engine</div>
-            <div class="text-slate-300">Launching together causes immediate OpenGL Mixin crash (Exit Code 1).</div>
-          </div>
-          <div class="mc-slot p-3 border-l-4 border-l-[#55ff55] space-y-1">
-            <div class="text-[#55ff55] font-bold">[1-CLICK ACTION] Isolate OptiFine safely as .jar.disabled</div>
-            <div class="text-slate-300">Preserves Iris + Sodium shader support with 0 deleted files and instant rollback.</div>
-          </div>`
-      },
-      java: {
-        badge: 'JVM Mismatch Detected',
-        badgeCls: 'px-2 py-0.5 bg-[#102935] text-[#55ffff] border border-[#266075] font-bold',
-        html: `
-          <div class="mc-slot p-3 border-l-4 border-l-[#55ffff] space-y-1">
-            <div class="text-[#55ffff] font-bold">[RUNTIME] MC 1.21.4 requires Java 21 (Current launcher bound: Java 17)</div>
-            <div class="text-slate-300">Zero-Admin fix ready using official Adoptium Eclipse Temurin API.</div>
-          </div>
-          <div class="mc-slot p-3 border-l-4 border-l-[#55ff55] space-y-1">
-            <div class="text-[#55ff55] font-bold">[1-CLICK ACTION] Provision Portable Temurin JRE 21 &amp; Bind Config</div>
-            <div class="text-slate-300">SHA-256 verified unpack into <code class="text-white">.modvault/runtimes/java-21</code> + config backup.</div>
-          </div>`
-      }
-    };
-
-    function simCrash(key) {
-      document.querySelectorAll('.crash-sim-btn').forEach((b) => {
-        b.classList.remove('mc-btn-green');
-        b.classList.add('mc-btn');
-      });
-      const active = document.getElementById('crash-btn-' + key);
-      if (active) {
-        active.classList.remove('mc-btn');
-        active.classList.add('mc-btn-green');
-      }
-      const data = crashCases[key];
-      if (!data) return;
-      const badge = document.getElementById('crashStatusBadge');
-      const out = document.getElementById('crashOutput');
-      badge.textContent = data.badge;
-      badge.className = data.badgeCls;
-      out.innerHTML = data.html;
-    }
-  </script>
+  <script type="module" src="./assets/v2/core.js"></script>
+  
+  <script type="module" src="./assets/v2/pages.js"></script>
 </body>
 </html>

@@ -1,489 +1,215 @@
 <!DOCTYPE html>
-<html lang="en" data-mc-theme="dark">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SculkDock Modpacks Advisor — Best Packs for Your PC RAM</title>
-  <meta name="description" content="Test your 4GB, 8GB, 16GB or 32GB PC against live Modrinth modpacks. Get safe -Xmx RAM limits and Fit Scores before installing Fabric performance bundles.">
-  <meta name="keywords" content="best Minecraft modpacks for low end pc, 4GB RAM Minecraft modpack, 8GB RAM Minecraft shaders, Minecraft JVM Xmx calculator, Modrinth modpack advisor">
+  <title>SculkDock Modpacks Advisor — Safe JVM RAM & Live Modrinth Fit Scores</title>
+  <meta name="description" content="Check safe -Xmx JVM heap targets for 4GB, 8GB, 16GB, and 32GB PCs and score live Modrinth modpacks honestly before downloading.">
   <meta name="author" content="Saksham">
-  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-  <meta name="google-site-verification" content="google022aac77f11d1b63">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://sculkdock.vercel.app/modpacks">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SculkDock">
+  <meta property="og:title" content="SculkDock Modpacks Advisor — Safe JVM RAM & Live Modrinth Fit Scores">
+  <meta property="og:description" content="Check safe -Xmx JVM heap targets for 4GB, 8GB, 16GB, and 32GB PCs and score live Modrinth modpacks honestly before downloading.">
   <meta property="og:url" content="https://sculkdock.vercel.app/modpacks">
-  <meta property="og:title" content="SculkDock Modpacks Advisor — Find Modpacks Tuned to Your PC">
-  <meta property="og:description" content="Interactive PC RAM, CPU, and GPU hardware advisor that scores live Modrinth modpacks to prevent lag and out-of-memory crashes.">
-  <meta property="og:image" content="https://sculkdock.vercel.app/banner-default.jpg">
+  <meta property="og:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SculkDock Modpacks Advisor — Best Packs for Your PC">
-  <meta name="twitter:description" content="Match live Modrinth modpacks & Java -Xmx heap settings cleanly to your PC hardware.">
-  <meta name="twitter:image" content="https://sculkdock.vercel.app/banner-default.jpg">
-  <meta name="theme-color" content="#0d1118">
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="twitter:title" content="SculkDock Modpacks Advisor — Safe JVM RAM & Live Modrinth Fit Scores">
+  <meta name="twitter:description" content="Check safe -Xmx JVM heap targets for 4GB, 8GB, 16GB, and 32GB PCs and score live Modrinth modpacks honestly before downloading.">
+  <meta name="twitter:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/sculkdock-site.css">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://sculkdock.vercel.app/" },
-          { "@type": "ListItem", "position": 2, "name": "Modpacks Advisor", "item": "https://sculkdock.vercel.app/modpacks" }
-        ]
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "How much RAM should I allocate to Minecraft on an 8 GB or 16 GB PC?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "On an 8 GB Windows PC, allocate 3.5 GB to 4 GB (-Xmx) so Windows and background apps do not swap to disk. On a 16 GB PC, 6 GB is ideal for shaders and medium modpacks."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can a 4 GB RAM laptop with integrated Intel HD graphics run shaders?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "On 4 GB integrated graphics PCs, full shaders will severely hurt framerate. Stick to pure Fabric optimization packs like Sodium, Lithium, FerriteCore, and Entity Culling for 80 to 110+ FPS."
-            }
-          }
-        ]
-      }
-    ]
-  }
-  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="./assets/v2/sculkdock.css">
+  
 </head>
-<body class="text-slate-100 antialiased selection:bg-[#55ff55] selection:text-black">
-  <div class="mc-panorama-bg" aria-hidden="true"></div>
+<body data-page="modpacks">
+  <a href="#main-content" class="sd-skip-link">Skip to content</a>
+  <div class="sd-progress-rail" aria-hidden="true"><div class="sd-progress-fill" id="sdScrollFill"></div></div>
+  <div class="sd-ambient-field" aria-hidden="true"></div>
+  <div class="sd-ambient-grid" aria-hidden="true"></div>
 
-  <!-- SHARED MULTI-PAGE HEADER -->
-  <header class="sticky top-0 z-50 mc-panel border-t-0 border-l-0 border-r-0 border-b-2 px-3 sm:px-8 py-3">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
-      <a href="./index.html" class="flex items-center gap-2 sm:gap-3 min-w-0 shrink group" aria-label="SculkDock Home">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 mc-slot flex items-center justify-center p-1 shrink-0">
-          <img src="./logo.svg" alt="SculkDock Monogram" class="w-full h-full object-contain">
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 sm:gap-2">
-            <span class="font-bold text-sm sm:text-base mc-panel-text tracking-tight leading-none truncate">SculkDock</span>
-            <span class="hidden sm:inline text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] leading-none shrink-0">v1.0</span>
-          </div>
-          <span class="text-xs font-mono mc-panel-muted block mt-0.5 truncate">by <span class="mc-panel-text font-semibold">Saksham</span></span>
-        </div>
+  <header class="sd-nav-wrap">
+    <div class="sd-shell sd-nav-inner">
+      <a href="/" class="sd-brand" aria-label="SculkDock Home">
+        <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
+        <span>
+          <span class="sd-brand-name">SculkDock</span>
+          <span class="sd-brand-sub sd-mono">v1.1.3 · MIT Open Source</span>
+        </span>
       </a>
 
-      <nav class="hidden lg:flex items-center gap-1 text-xs font-medium mc-panel-text" aria-label="Primary Navigation">
-        <a href="./index.html" class="sd-nav-link hover:text-[#55ff55]">Home</a>
-        <a href="./features.html" class="sd-nav-link hover:text-[#55ff55]">Features</a>
-        <a href="./modpacks.html" class="sd-nav-link hover:text-[#55ff55]">Modpacks</a>
-        <a href="./tutorial.html" class="sd-nav-link hover:text-[#55ff55]">Tutorial</a>
-        <a href="./guides.html" class="sd-nav-link hover:text-[#55ff55]">Guides</a>
-        <a href="./download.html" class="sd-nav-link hover:text-[#55ff55]">Download</a>
+      <nav class="sd-nav-links" aria-label="Primary navigation">
+        <a href="/" class="sd-nav-link">Overview</a>
+          <a href="/features" class="sd-nav-link">Features Lab</a>
+          <a href="/modpacks" class="sd-nav-link" aria-current="page">Modpacks</a>
+          <a href="/minecraft-skin-library" class="sd-nav-link">Skin Studio</a>
+          <a href="/tutorial" class="sd-nav-link">Tutorial</a>
+          <a href="/guides" class="sd-nav-link">Guides</a>
       </nav>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="landingThemeBtn" type="button" onclick="toggleLandingTheme()"
-          class="mc-btn px-2.5 py-1.5 text-[11px] flex items-center gap-1.5"
-          aria-label="Toggle Minecraft GUI Style">
-          <span id="landingThemeSwatch" class="w-2.5 h-2.5 bg-[#2a2e38] border border-black inline-block"></span>
-          <span class="hidden sm:inline" id="landingThemeLabel">Dark GUI</span>
+      <div class="sd-nav-actions">
+        <button type="button" class="sd-quality-btn" data-cycle-quality title="Cycle visual motion quality (High, Balanced, Lightweight)">
+          <span class="sd-quality-dot" aria-hidden="true"></span>
+          <span data-quality-label class="sd-mono">Motion: High</span>
         </button>
-
-        <a href="./download.html" class="mc-btn-green inline-flex items-center gap-1.5 text-xs px-3 py-1.5 shrink-0">
-          <span class="hidden sm:inline">Download v1.0</span>
-          <span class="sm:hidden">Get App</span>
+        <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="sd-btn sd-btn--ghost sd-btn--sm sd-hide-xs" aria-label="SculkDock on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>GitHub</span>
         </a>
-
-        <button id="sdMobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-expanded="false" aria-label="Open menu"
-          class="lg:hidden mc-btn px-2.5 py-1.5 text-xs">
-          Menu
+        <a href="/download" class="sd-btn sd-btn--primary sd-btn--sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download</span>
+        </a>
+        <button type="button" id="sdMobileBtn" class="sd-hamburger" aria-expanded="false" aria-controls="sdMobileDrawer" aria-label="Toggle navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
       </div>
-    </div>
-
-    <div id="sdMobileDrawer" class="hidden lg:hidden pt-3 mt-3 border-t-2 border-black/40">
-      <nav class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs" aria-label="Mobile Navigation">
-        <a href="./index.html" class="sd-nav-link mc-btn text-center py-2">Home</a>
-        <a href="./features.html" class="sd-nav-link mc-btn text-center py-2">Features</a>
-        <a href="./modpacks.html" class="sd-nav-link mc-btn text-center py-2">Modpacks</a>
-        <a href="./tutorial.html" class="sd-nav-link mc-btn text-center py-2">Tutorial</a>
-        <a href="./guides.html" class="sd-nav-link mc-btn text-center py-2">Guides</a>
-        <a href="./download.html" class="sd-nav-link mc-btn-green text-center py-2">Download</a>
-      </nav>
     </div>
   </header>
 
-  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8 overflow-x-hidden">
-    <!-- Top Interactive Hardware Tier Simulator -->
-    <section class="mc-panel p-6 sm:p-8 space-y-5" data-reveal>
-      <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="space-y-2 max-w-2xl">
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] text-xs font-mono">
-            <span class="w-2 h-2 bg-[#55ff55] sd-pulse-dot"></span>
-            <span>Interactive System-Aware Modpack Simulator</span>
-          </div>
-          <h1 class="text-2xl sm:text-4xl font-bold mc-panel-text tracking-tight">
-            Find modpacks tuned to your exact PC specs.
-          </h1>
-          <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
-            Pick a hardware profile below (or click <strong class="mc-panel-text">Detect My Browser Specs</strong>) to see how SculkDock scores live Modrinth modpacks and sets safe Java <code class="text-[#55ff55]">-Xmx</code> memory limits.
-          </p>
-        </div>
+  <nav id="sdMobileDrawer" class="sd-mobile-drawer" aria-label="Mobile navigation" hidden>
+    <a href="/" class="sd-nav-link">Overview</a>
+      <a href="/features" class="sd-nav-link">Features Lab</a>
+      <a href="/modpacks" class="sd-nav-link" aria-current="page">Modpacks</a>
+      <a href="/minecraft-skin-library" class="sd-nav-link">Skin Studio</a>
+      <a href="/tutorial" class="sd-nav-link">Tutorial</a>
+      <a href="/guides" class="sd-nav-link">Guides</a>
+      <a href="/download" class="sd-nav-link">Download v1.1.3 (.exe)</a>
+    <div class="pt-3 mt-2" style="border-top:1px solid var(--sd-line)">
+      <button type="button" class="sd-btn sd-btn--ghost sd-btn--sm w-full" data-cycle-quality>
+        <span class="sd-quality-dot" aria-hidden="true"></span>
+        <span data-quality-label class="sd-mono">Motion: High</span>
+      </button>
+    </div>
+  </nav>
 
-        <button type="button" onclick="detectVisitorRig()" class="mc-btn-green px-4 py-2 text-xs shrink-0">
-          Detect My Browser Specs
-        </button>
-      </div>
-
-      <!-- PC Tier Buttons -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs font-mono">
-        <button type="button" onclick="selectRig('potato')" id="rig-btn-potato" class="rig-btn mc-btn p-3 text-left">
-          <div class="font-bold">Potato / Legacy</div>
-          <div class="opacity-80 mt-0.5">4 GB RAM · Intel HD iGPU</div>
-        </button>
-        <button type="button" onclick="selectRig('low')" id="rig-btn-low" class="rig-btn mc-btn p-3 text-left">
-          <div class="font-bold">Budget Laptop</div>
-          <div class="opacity-80 mt-0.5">8 GB RAM · Iris Xe / Vega</div>
-        </button>
-        <button type="button" onclick="selectRig('mid')" id="rig-btn-mid" class="rig-btn mc-btn-green p-3 text-left">
-          <div class="font-bold">Mid-Range Balanced</div>
-          <div class="opacity-80 mt-0.5">16 GB RAM · GTX / RX GPU</div>
-        </button>
-        <button type="button" onclick="selectRig('ultra')" id="rig-btn-ultra" class="rig-btn mc-btn p-3 text-left">
-          <div class="font-bold">Enthusiast RTX</div>
-          <div class="opacity-80 mt-0.5">32 GB RAM · RTX 4080</div>
-        </button>
-      </div>
-
-      <!-- Active Rig Verdict Readout -->
-      <div class="mc-well p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center text-xs font-mono">
-        <div class="lg:col-span-5 space-y-2">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="rigBadge" class="px-2 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] font-bold">
-              Mid-Range Balanced
-            </span>
-            <span id="rigShaderStatus" class="text-[#55ffff]">Medium/High Shaders Ready</span>
-          </div>
-          <h2 id="rigTopPackTitle" class="text-lg sm:text-xl font-bold text-white font-sans">
-            Balanced Shaders &amp; FPS Starter (~6 GB Heap)
-          </h2>
-          <p id="rigTopPackDesc" class="text-slate-300 leading-relaxed">
-            Runs Sodium + Iris + Lithium + FerriteCore comfortably at 120+ FPS with Complementary Shaders cleanly enabled.
-          </p>
-        </div>
-
-        <div class="lg:col-span-7 space-y-3">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-300">Recommended Safe JVM Allocation (<code class="text-[#55ff55]">-Xmx</code>)</span>
-            <span id="rigXmxLabel" class="text-[#55ff55] font-bold">6.0 GB (Leaves OS headroom)</span>
-          </div>
-          <div class="mc-xp-bar">
-            <div id="rigXmxFill" class="mc-xp-fill" style="width: 55%"></div>
-            <div class="mc-xp-notches"></div>
-          </div>
-          <div id="rigChips" class="flex flex-wrap gap-1.5 pt-1">
-            <span class="px-2 py-0.5 bg-black/65 border border-obsidian-750 text-[#55ff55]">Sodium</span>
-            <span class="px-2 py-0.5 bg-black/65 border border-obsidian-750 text-[#55ff55]">Iris Shaders</span>
-            <span class="px-2 py-0.5 bg-black/65 border border-obsidian-750 text-[#55ff55]">Lithium</span>
-            <span class="px-2 py-0.5 bg-black/65 border border-obsidian-750 text-[#55ff55]">FerriteCore</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Live Modrinth Modpacks Scored Against Selected Rig -->
-    <section class="mc-panel p-6 sm:p-8 space-y-5" data-reveal>
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold mc-panel-text">
-            Live Modrinth Modpacks Scored For Selected Rig
-          </h2>
-          <p class="text-xs font-mono mc-panel-muted mt-1">
-            Real Modrinth v2 packs sorted dynamically by Fit Score for Fabric 1.21.4
-          </p>
-        </div>
-
-        <div class="flex flex-wrap gap-1.5 text-xs">
-          <button type="button" onclick="loadModrinthPacks('all')" id="style-all" class="style-btn mc-btn-green px-3 py-1.5">Best Fit</button>
-          <button type="button" onclick="loadModrinthPacks('fps')" id="style-fps" class="style-btn mc-btn px-3 py-1.5">Max FPS</button>
-          <button type="button" onclick="loadModrinthPacks('shaders')" id="style-shaders" class="style-btn mc-btn px-3 py-1.5">Shaders</button>
-          <button type="button" onclick="loadModrinthPacks('heavy')" id="style-heavy" class="style-btn mc-btn px-3 py-1.5">Heavy Modded</button>
-        </div>
-      </div>
-
-      <div id="livePacksGrid" class="mc-well p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 min-h-[220px]">
-        <div class="mc-slot p-4 h-40 animate-pulse"></div>
-        <div class="mc-slot p-4 h-40 animate-pulse"></div>
-        <div class="mc-slot p-4 h-40 animate-pulse"></div>
-      </div>
-    </section>
-
-    <!-- Static Crawl-Visible PC Hardware & Safe JVM Allocation Matrix -->
-    <section class="mc-panel p-6 sm:p-8 space-y-4" data-reveal>
-      <div class="space-y-1">
-        <h2 class="text-xl sm:text-2xl font-bold mc-panel-text">PC Hardware Tiers &amp; Recommended Modpack Ceilings</h2>
-        <p class="text-xs sm:text-sm font-mono mc-panel-muted">
-          Allocating too much Java heap (<code class="text-[#55ff55]">-Xmx</code>) causes OS memory swapping and micro-stutters. Use SculkDock&apos;s hardware-tested memory targets:
+  <main id="main-content" class="sd-main">
+    
+    <section class="sd-scene sd-scene--hero" aria-labelledby="mp-title">
+      <div class="sd-shell">
+        <span class="sd-pill sd-pill--cyan sd-mono">Hardware Configurator · Live Modrinth v2</span>
+        <h1 id="mp-title" class="sd-display mt-4">Match modpacks to the hardware you actually own.</h1>
+        <p class="sd-lead mt-4">
+          Pick a representative PC profile below—or test your browser's privacy-capped hardware hints—to preview safe JVM <code class="sd-mono">-Xmx</code> allocations and filter live Modrinth modpacks cleanly.
         </p>
-      </div>
-      <div class="overflow-x-auto mc-well p-3">
-        <table class="w-full text-left text-xs font-mono border-collapse">
-          <thead>
-            <tr class="border-b-2 border-black text-[#55ff55]">
-              <th class="p-3">PC Tier</th>
-              <th class="p-3">System RAM / GPU</th>
-              <th class="p-3">Safe JVM -Xmx</th>
-              <th class="p-3">Best Pack Focus</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-black/40 text-slate-200">
-            <tr>
-              <td class="p-3 font-bold text-[#ffffa0]">Potato / Legacy</td>
-              <td class="p-3">4 GB RAM · Integrated iGPU</td>
-              <td class="p-3 text-[#55ff55]">2.0 GB Max</td>
-              <td class="p-3">Sodium + Lithium + FerriteCore (Pure FPS, No Shaders)</td>
-            </tr>
-            <tr>
-              <td class="p-3 font-bold text-[#55ffff]">Budget Laptop</td>
-              <td class="p-3">8 GB RAM · Iris Xe / UHD / Vega</td>
-              <td class="p-3 text-[#55ff55]">3.5 – 4.0 GB</td>
-              <td class="p-3">Fabulously Optimized + Light Potato Shaders</td>
-            </tr>
-            <tr>
-              <td class="p-3 font-bold text-[#55ff55]">Mid-Range Gaming</td>
-              <td class="p-3">16 GB RAM · GTX 1650 / RTX 3050+</td>
-              <td class="p-3 text-[#55ff55]">6.0 – 8.0 GB</td>
-              <td class="p-3">Create / QoL SMP Stacks + BSL or Complementary Shaders</td>
-            </tr>
-            <tr>
-              <td class="p-3 font-bold text-white">Enthusiast Ultra</td>
-              <td class="p-3">32 GB+ RAM · RTX 4070+ / RX 7800</td>
-              <td class="p-3 text-[#55ff55]">10.0 – 12.0 GB</td>
-              <td class="p-3">250+ Mod Kitchen-Sink + Distant Horizons + PBR Shaders</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="flex flex-wrap gap-4 pt-1 text-xs font-mono">
-        <a href="./fps-booster-minecraft.html" class="text-[#55ff55] hover:underline">&rarr; Low-End PC FPS Benchmarks</a>
-        <a href="./tutorial.html" class="text-[#55ffff] hover:underline">&rarr; 7-Step Setup Tutorial</a>
-        <a href="./download.html" class="text-[#ffffa0] hover:underline">&rarr; Download SculkDock v1.1.3 (.exe)</a>
+
+        <div class="sd-surface p-6 mt-8">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="sd-tabs" id="sdRigButtons" role="group" aria-label="Hardware tier selection">
+              <button type="button" class="sd-tab" data-rig-key="potato" aria-pressed="false">Legacy · 4 GB</button>
+              <button type="button" class="sd-tab" data-rig-key="laptop" aria-pressed="false">Laptop · 8 GB</button>
+              <button type="button" class="sd-tab is-active" data-rig-key="mid" aria-pressed="true">Balanced dGPU · 16 GB</button>
+              <button type="button" class="sd-tab" data-rig-key="ultra" aria-pressed="false">Enthusiast · 32 GB</button>
+            </div>
+            <button type="button" id="sdDetectBrowserBtn" class="sd-btn sd-btn--secondary sd-btn--sm">Check Browser Hint</button>
+          </div>
+
+          <div id="sdBrowserSpecNote" class="sd-well p-4 mt-4" hidden style="font-size:0.88rem;color:var(--sd-ink-2)"></div>
+
+          <div class="sd-grid-2 mt-6">
+            <div>
+              <h2 id="sdRigTitle" class="sd-h3">Shaders & Adventure Ready (~6 GB -Xmx)</h2>
+              <p id="sdRigDesc" class="sd-copy mt-2" style="font-size:0.92rem"></p>
+              <div id="sdRigChips" class="flex flex-wrap gap-2 mt-4"></div>
+            </div>
+            <div class="sd-well p-5">
+              <div class="flex justify-between sd-mono" style="font-size:0.8rem">
+                <span>Recommended Heap Ceiling</span>
+                <span id="sdRigXmx" style="color:var(--sd-emerald-bright)">6 GB Safe -Xmx</span>
+              </div>
+              <div class="sd-meter-track mt-3"><div id="sdRigBar" class="sd-meter-fill"></div></div>
+              <p class="sd-mono mt-3" style="font-size:0.75rem;color:var(--sd-ink-muted)">
+                Note: Browsers cap <code class="sd-mono">navigator.deviceMemory</code> at 8 GB and hide exact GPU WMI names. The desktop app reads full system specifications directly on Windows.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
+
+    <section class="sd-scene" aria-labelledby="mp-live-title">
+      <div class="sd-shell">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="mp-live-title" class="sd-h2">Live Modrinth Modpack Fit Scorer</h2>
+            <p class="sd-copy mt-2">Results fetched live from <code class="sd-mono">api.modrinth.com/v2/search</code> and scored against your selected tier.</p>
+          </div>
+          <div class="sd-tabs" id="sdPackStyleTabs" role="tablist">
+            <button type="button" class="sd-tab is-active" data-pack-style="all" role="tab" aria-selected="true">Best Overall</button>
+            <button type="button" class="sd-tab" data-pack-style="fps" role="tab" aria-selected="false">Max FPS</button>
+            <button type="button" class="sd-tab" data-pack-style="shaders" role="tab" aria-selected="false">Shaders</button>
+            <button type="button" class="sd-tab" data-pack-style="heavy" role="tab" aria-selected="false">Heavy Content</button>
+          </div>
+        </div>
+
+        <div id="sdLivePacksGrid" class="sd-grid-3 mt-6"></div>
+      </div>
+    </section>
+  
   </main>
 
-  <footer class="mc-panel border-b-0 border-l-0 border-r-0 border-t-2 mt-14 px-4 sm:px-8 py-10 relative z-10">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono">
-      <div class="flex items-center gap-3">
-        <img src="./logo.svg" alt="SculkDock" class="w-7 h-7">
-        <span class="mc-panel-text font-bold">SculkDock — System-Aware Modpacks by Saksham</span>
+  <footer class="sd-footer">
+    <div class="sd-shell">
+      <div class="sd-footer-grid">
+        <div>
+          <a href="/" class="sd-brand">
+            <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="22" height="22"></span>
+            <span class="sd-brand-name">SculkDock</span>
+          </a>
+          <p class="sd-copy mt-3" style="font-size:0.88rem;max-width:34ch">
+            An open-source Minecraft mod engine, crash doctor, optimization launcher, and co-op connectivity suite built for clarity on Windows.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button type="button" class="sd-tab sd-mono" style="font-size:0.74rem;padding:4px 9px" data-set-quality="high" aria-pressed="false">High</button>
+            <button type="button" class="sd-tab sd-mono" style="font-size:0.74rem;padding:4px 9px" data-set-quality="balanced" aria-pressed="false">Balanced</button>
+            <button type="button" class="sd-tab sd-mono" style="font-size:0.74rem;padding:4px 9px" data-set-quality="lightweight" aria-pressed="false">Lightweight</button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="sd-footer-title">Platform</h3>
+          <ul class="sd-footer-list">
+            <li><a href="/">Overview</a></li>
+            <li><a href="/features">Features Lab</a></li>
+            <li><a href="/modpacks">Modpacks Advisor</a></li>
+            <li><a href="/minecraft-skin-library">3D Skin Studio</a></li>
+            <li><a href="/download">Download v1.1.3</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="sd-footer-title">Guides</h3>
+          <ul class="sd-footer-list">
+            <li><a href="/tutorial">Interactive 7-Step Tutorial</a></li>
+            <li><a href="/guides">Documentation & Guides Hub</a></li>
+            <li><a href="/fps-booster-minecraft">FPS Optimization Guide</a></li>
+            <li><a href="/tlauncher-mod-installer">TLauncher & TL Legacy Setup</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="sd-footer-title">Open Source</h3>
+          <ul class="sd-footer-list">
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.3" target="_blank" rel="noopener noreferrer">Release v1.1.3</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security Policy</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a></li>
+          </ul>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-4 mc-panel-muted">
-        <a href="./index.html" class="hover:text-[#55ff55]">Home</a>
-        <a href="./features.html" class="hover:text-[#55ff55]">Features</a>
-        <a href="./tutorial.html" class="hover:text-[#55ff55]">Tutorial</a>
-        <a href="./minecraft-skin-library.html" class="hover:text-[#55ff55]">Skins</a>
-        <a href="./guides.html" class="hover:text-[#55ff55]">Guides</a>
-        <a href="./download.html" class="hover:text-[#55ff55]">Download</a>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 mt-8 pt-6 sd-mono" style="border-top:1px solid var(--sd-line);font-size:0.78rem;color:var(--sd-ink-muted)">
+        <span>SculkDock v1.1.3 · Built by ~One Saksham · MIT License</span>
+        <span>Not affiliated with Mojang Studios or Microsoft.</span>
       </div>
     </div>
   </footer>
 
-  <script src="./assets/sculkdock-site.js"></script>
-  <script>
-    const RIG_SPECS = {
-      potato: {
-        label: 'Potato / Legacy (4 GB)',
-        ramGB: 4,
-        maxSafeGB: 2,
-        xmxGB: 2,
-        barPct: 20,
-        dedicatedGpu: false,
-        threads: 2,
-        shaderText: 'Use Pure FPS Only (Shaders Disabled)',
-        topTitle: 'Potato & Laptop FPS Rescue (~2 GB -Xmx)',
-        topDesc: 'Maximum FPS optimization with Sodium + Lithium + FerriteCore + Entity Culling + ImmediatelyFast. Heavy modpacks are flagged automatically.',
-        chips: ['Sodium', 'Lithium', 'FerriteCore', 'Entity Culling', 'ImmediatelyFast'],
-      },
-      low: {
-        label: 'Budget Laptop (8 GB)',
-        ramGB: 8,
-        maxSafeGB: 4,
-        xmxGB: 3.5,
-        barPct: 35,
-        dedicatedGpu: false,
-        threads: 6,
-        shaderText: 'Light Shader Presets Ready (iGPU)',
-        topTitle: 'Balanced Laptop FPS & QoL (~3.5 GB -Xmx)',
-        topDesc: 'Smooth chunk streaming and saturation UI utilities tuned for 8 GB laptops without Windows pagefile stutter.',
-        chips: ['Sodium', 'Lithium', 'AppleSkin', 'Mod Menu', 'FerriteCore'],
-      },
-      mid: {
-        label: 'Mid-Range Balanced (16 GB)',
-        ramGB: 16,
-        maxSafeGB: 10,
-        xmxGB: 6,
-        barPct: 55,
-        dedicatedGpu: true,
-        threads: 12,
-        shaderText: 'Medium/High Shaders Ready (dGPU)',
-        topTitle: 'RTX / GPU Shaders Ready (~6 GB -Xmx)',
-        topDesc: 'Iris + Sodium + Lithium configured cleanly for Complementary Reimagined and adventure packs at high FPS.',
-        chips: ['Sodium', 'Iris Shaders', 'Lithium', 'FerriteCore'],
-      },
-      ultra: {
-        label: 'Enthusiast RTX Rig (32 GB)',
-        ramGB: 32,
-        maxSafeGB: 12,
-        xmxGB: 10,
-        barPct: 88,
-        dedicatedGpu: true,
-        threads: 24,
-        shaderText: 'Ultra Shaders & Heavy Kitchen-Sink Ready',
-        topTitle: 'High-End World & Visual Overhaul (~10 GB -Xmx)',
-        topDesc: 'Unlocks dense multi-hundred modpacks, Distant Horizons, and Complementary Unbound shaders cleanly.',
-        chips: ['Sodium', 'Iris Shaders', 'Lithium', 'Cloth Config', 'Entity Culling', 'Mod Menu'],
-      },
-    };
-
-    let activeRigKey = 'mid';
-    let activeStyleKey = 'all';
-    let cachedHits = [];
-
-    function scorePackAgainstRig(pack, rig) {
-      const hay = `${pack.title} ${pack.description} ${(pack.categories || []).join(' ')}`.toLowerCase();
-      let estGB = 3;
-      if (/\b(potato|ultra.?light|fps|simply optimized|additive|performance|redstone)\b/.test(hay)) estGB = 2;
-      else if (/\b(all the mods|rlcraft|dawncraft|prominence|kitchen|heavy|250\+|300\+)\b/.test(hay)) estGB = 8;
-      else if (/\b(create|cobblemon|rpg|adventure|better mc)\b/.test(hay)) estGB = 6;
-      else if (/\b(fabulously|shader|complementary|bsl)\b/.test(hay)) estGB = 4;
-
-      let score = 94;
-      if (estGB > rig.maxSafeGB * 1.2) score -= 54;
-      else if (estGB >= rig.maxSafeGB) score -= 24;
-      if (/\b(shader|fabulously|complementary)\b/.test(hay) && !rig.dedicatedGpu && rig.ramGB <= 5) score -= 35;
-
-      score = Math.max(15, Math.min(100, score));
-      if (score < 48) {
-        return { score, label: `Too Heavy (${estGB}GB+ Needed)`, cls: 'bg-[#3d1414] text-[#ff5555] border-[#8b2b2b]' };
-      }
-      if (score < 72) {
-        return { score, label: `Playable (~${estGB}GB · Lower Settings)`, cls: 'bg-[#36290c] text-[#ffaa00] border-[#8c6419]' };
-      }
-      return { score, label: `Fits Your ${rig.ramGB}GB PC (${estGB}GB)`, cls: 'bg-[#193b14] text-[#55ff55] border-[#3d7a31]' };
-    }
-
-    function renderScoredPacks() {
-      const rig = RIG_SPECS[activeRigKey];
-      const grid = document.getElementById('livePacksGrid');
-      if (!grid) return;
-      if (!cachedHits || cachedHits.length === 0) {
-        grid.innerHTML = '<div class="col-span-full text-center py-10 text-xs font-mono text-slate-400">Live Modrinth API unreachable offline. Switch presets above to preview hardware recommendations!</div>';
-        return;
-      }
-      const scored = cachedHits
-        .map((m) => ({ m, fit: scorePackAgainstRig(m, rig) }))
-        .sort((a, b) => b.fit.score - a.fit.score || b.m.downloads - a.m.downloads);
-
-      grid.innerHTML = scored
-        .slice(0, 9)
-        .map(({ m, fit }) => `
-          <div class="mc-slot mc-spotlight p-4 flex flex-col justify-between gap-3">
-            <div class="space-y-2">
-              <div class="flex items-center gap-2.5">
-                <img src="${m.icon_url || './logo.svg'}" alt="${m.title || 'Minecraft modpack'} icon" class="w-9 h-9 bg-black/70 border border-obsidian-750 p-1 object-contain shrink-0">
-                <div class="min-w-0">
-                  <h3 class="text-sm font-bold text-white truncate font-sans">${m.title}</h3>
-                  <div class="text-[11px] font-mono text-slate-400 truncate">by ${m.author} · ${Number(m.downloads).toLocaleString()} DLs</div>
-                </div>
-              </div>
-              <span class="inline-block px-2 py-0.5 text-[10px] font-mono border font-bold ${fit.cls}">
-                ${fit.label} (${fit.score}%)
-              </span>
-              <p class="text-xs font-mono text-slate-300 line-clamp-2 leading-snug">${m.description || ''}</p>
-            </div>
-            <a href="./download.html" class="mc-btn-green py-1.5 px-3 text-center text-xs block">Open in SculkDock App</a>
-          </div>`)
-        .join('');
-    }
-
-    function selectRig(key) {
-      activeRigKey = key;
-      document.querySelectorAll('.rig-btn').forEach((b) => {
-        b.classList.remove('mc-btn-green');
-        b.classList.add('mc-btn');
-      });
-      const activeBtn = document.getElementById('rig-btn-' + key);
-      if (activeBtn) {
-        activeBtn.classList.remove('mc-btn');
-        activeBtn.classList.add('mc-btn-green');
-      }
-      const r = RIG_SPECS[key];
-      document.getElementById('rigBadge').textContent = r.label;
-      document.getElementById('rigShaderStatus').textContent = r.shaderText;
-      document.getElementById('rigTopPackTitle').textContent = r.topTitle;
-      document.getElementById('rigTopPackDesc').textContent = r.topDesc;
-      document.getElementById('rigXmxLabel').textContent = `${r.xmxGB} GB Safe -Xmx (Max ${r.maxSafeGB} GB)`;
-      document.getElementById('rigXmxFill').style.width = `${r.barPct}%`;
-      document.getElementById('rigChips').innerHTML = r.chips
-        .map((c) => `<span class="px-2 py-0.5 bg-black/65 border border-obsidian-750 text-[#55ff55]">${c}</span>`)
-        .join('');
-      renderScoredPacks();
-    }
-
-    function detectVisitorRig() {
-      const mem = Number(navigator.deviceMemory || 8);
-      if (mem <= 4) selectRig('potato');
-      else if (mem <= 8) selectRig('low');
-      else if (mem >= 24) selectRig('ultra');
-      else selectRig('mid');
-    }
-
-    async function loadModrinthPacks(style) {
-      activeStyleKey = style;
-      document.querySelectorAll('.style-btn').forEach((b) => {
-        b.classList.remove('mc-btn-green');
-        b.classList.add('mc-btn');
-      });
-      const activeBtn = document.getElementById('style-' + style);
-      if (activeBtn) {
-        activeBtn.classList.remove('mc-btn');
-        activeBtn.classList.add('mc-btn-green');
-      }
-      const queryMap = { all: '', fps: 'optimization', shaders: 'shaders', heavy: 'adventure rpg' };
-      try {
-        const params = new URLSearchParams({
-          query: queryMap[style] || '',
-          facets: JSON.stringify([['project_type:modpack'], ['categories:fabric'], ['versions:1.21.4']]),
-          index: 'downloads',
-          limit: '9',
-        });
-        const res = await fetch(`https://api.modrinth.com/v2/search?${params.toString()}`);
-        if (res.ok) {
-          const data = await res.json();
-          cachedHits = data.hits || [];
-        }
-      } catch {
-        cachedHits = [];
-      }
-      renderScoredPacks();
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      selectRig('mid');
-      loadModrinthPacks('all');
-    });
-  </script>
+  <script type="module" src="./assets/v2/core.js"></script>
+  
+  <script type="module" src="./assets/v2/pages.js"></script>
 </body>
 </html>

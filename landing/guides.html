@@ -1,251 +1,197 @@
 <!DOCTYPE html>
-<html lang="en" data-mc-theme="dark">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SculkDock Minecraft Guides — FPS Booster, TLauncher &amp; Crash Fixes</title>
-  <meta name="description" content="Official SculkDock guides: Minecraft FPS booster benchmarks, TLauncher/TL Legacy 1-click mod installs, Exit Code 1 fixes, Java 21 setup &amp; 3D Skin Library.">
-  <meta name="keywords" content="Minecraft mod guides, fix Exit Code 1 Minecraft, Minecraft FPS boost guide, TLauncher mod guide, Java 21 Minecraft upgrade guide">
+  <title>SculkDock Minecraft Guides — FPS Tuning, Launchers, Co-Op & Crash Recovery</title>
+  <meta name="description" content="Practical open-source guides for low-end Minecraft performance optimization, TLauncher/TL Legacy mod installation, and Co-Op LAN hosting.">
   <meta name="author" content="Saksham">
-  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-  <meta name="google-site-verification" content="google022aac77f11d1b63">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://sculkdock.vercel.app/guides">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SculkDock">
+  <meta property="og:title" content="SculkDock Minecraft Guides — FPS Tuning, Launchers, Co-Op & Crash Recovery">
+  <meta property="og:description" content="Practical open-source guides for low-end Minecraft performance optimization, TLauncher/TL Legacy mod installation, and Co-Op LAN hosting.">
   <meta property="og:url" content="https://sculkdock.vercel.app/guides">
-  <meta property="og:title" content="SculkDock Guides Hub — FPS Boosting &amp; Crash Recovery">
-  <meta property="og:description" content="Step-by-step guides for 3x Minecraft FPS optimization, TLauncher auto-detection, Crash Doctor Exit Code 1 fixes, and safe 1.21.4 version upgrades.">
-  <meta property="og:image" content="https://sculkdock.vercel.app/banner-default.jpg">
+  <meta property="og:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SculkDock Minecraft Guides — FPS Booster &amp; Crash Fixes">
-  <meta name="twitter:description" content="Complete troubleshooting and modding playbooks for Minecraft Java Edition launchers on Windows.">
-  <meta name="twitter:image" content="https://sculkdock.vercel.app/banner-default.jpg">
-  <meta name="theme-color" content="#0d1118">
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="twitter:title" content="SculkDock Minecraft Guides — FPS Tuning, Launchers, Co-Op & Crash Recovery">
+  <meta name="twitter:description" content="Practical open-source guides for low-end Minecraft performance optimization, TLauncher/TL Legacy mod installation, and Co-Op LAN hosting.">
+  <meta name="twitter:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/sculkdock-site.css">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "CollectionPage",
-        "name": "SculkDock Minecraft Modding & Optimization Guides",
-        "url": "https://sculkdock.vercel.app/guides",
-        "description": "Field guides covering low-end PC FPS optimization, TLauncher/TL Legacy modding, Exit Code 1 crash diagnostics, and 3D skin customization."
-      },
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://sculkdock.vercel.app/" },
-          { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://sculkdock.vercel.app/guides" }
-        ]
-      }
-    ]
-  }
-  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="./assets/v2/sculkdock.css">
+  
 </head>
-<body class="text-slate-100 antialiased selection:bg-[#55ff55] selection:text-black">
-  <div class="mc-panorama-bg" aria-hidden="true"></div>
+<body data-page="guides">
+  <a href="#main-content" class="sd-skip-link">Skip to content</a>
+  <div class="sd-progress-rail" aria-hidden="true"><div class="sd-progress-fill" id="sdScrollFill"></div></div>
+  <div class="sd-ambient-field" aria-hidden="true"></div>
+  <div class="sd-ambient-grid" aria-hidden="true"></div>
 
-  <header class="sticky top-0 z-50 mc-panel border-t-0 border-l-0 border-r-0 border-b-2 px-3 sm:px-8 py-3">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
-      <a href="./index.html" class="flex items-center gap-2 sm:gap-3 min-w-0 shrink group" aria-label="SculkDock Home">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 mc-slot flex items-center justify-center p-1 shrink-0">
-          <img src="./logo.svg" alt="SculkDock Monogram" class="w-full h-full object-contain">
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 sm:gap-2">
-            <span class="font-bold text-sm sm:text-base mc-panel-text tracking-tight leading-none truncate">SculkDock</span>
-            <span class="hidden sm:inline text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] leading-none shrink-0">v1.0</span>
-          </div>
-          <span class="text-xs font-mono mc-panel-muted block mt-0.5 truncate">by <span class="mc-panel-text font-semibold">Saksham</span></span>
-        </div>
+  <header class="sd-nav-wrap">
+    <div class="sd-shell sd-nav-inner">
+      <a href="/" class="sd-brand" aria-label="SculkDock Home">
+        <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
+        <span>
+          <span class="sd-brand-name">SculkDock</span>
+          <span class="sd-brand-sub sd-mono">v1.1.3 · MIT Open Source</span>
+        </span>
       </a>
 
-      <nav class="hidden lg:flex items-center gap-1 text-xs font-medium mc-panel-text" aria-label="Primary Navigation">
-        <a href="./index.html" class="sd-nav-link hover:text-[#55ff55]">Home</a>
-        <a href="./features.html" class="sd-nav-link hover:text-[#55ff55]">Features</a>
-        <a href="./modpacks.html" class="sd-nav-link hover:text-[#55ff55]">Modpacks</a>
-        <a href="./tutorial.html" class="sd-nav-link hover:text-[#55ff55]">Tutorial</a>
-        <a href="./guides.html" class="sd-nav-link hover:text-[#55ff55]">Guides</a>
-        <a href="./download.html" class="sd-nav-link hover:text-[#55ff55]">Download</a>
+      <nav class="sd-nav-links" aria-label="Primary navigation">
+        <a href="/" class="sd-nav-link">Overview</a>
+          <a href="/features" class="sd-nav-link">Features Lab</a>
+          <a href="/modpacks" class="sd-nav-link">Modpacks</a>
+          <a href="/minecraft-skin-library" class="sd-nav-link">Skin Studio</a>
+          <a href="/tutorial" class="sd-nav-link">Tutorial</a>
+          <a href="/guides" class="sd-nav-link" aria-current="page">Guides</a>
       </nav>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="landingThemeBtn" type="button" onclick="toggleLandingTheme()"
-          class="mc-btn px-2.5 py-1.5 text-[11px] flex items-center gap-1.5"
-          aria-label="Toggle Minecraft GUI Style">
-          <span id="landingThemeSwatch" class="w-2.5 h-2.5 bg-[#2a2e38] border border-black inline-block"></span>
-          <span class="hidden sm:inline" id="landingThemeLabel">Dark GUI</span>
+      <div class="sd-nav-actions">
+        <button type="button" class="sd-quality-btn" data-cycle-quality title="Cycle visual motion quality (High, Balanced, Lightweight)">
+          <span class="sd-quality-dot" aria-hidden="true"></span>
+          <span data-quality-label class="sd-mono">Motion: High</span>
         </button>
-
-        <a href="./download.html" class="mc-btn-green inline-flex items-center gap-1.5 text-xs px-3 py-1.5 shrink-0">
-          <span class="hidden sm:inline">Download v1.0</span>
-          <span class="sm:hidden">Get App</span>
+        <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="sd-btn sd-btn--ghost sd-btn--sm sd-hide-xs" aria-label="SculkDock on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>GitHub</span>
         </a>
-
-        <button id="sdMobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-expanded="false" aria-label="Open menu"
-          class="lg:hidden mc-btn px-2.5 py-1.5 text-xs">
-          Menu
+        <a href="/download" class="sd-btn sd-btn--primary sd-btn--sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download</span>
+        </a>
+        <button type="button" id="sdMobileBtn" class="sd-hamburger" aria-expanded="false" aria-controls="sdMobileDrawer" aria-label="Toggle navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
       </div>
-    </div>
-
-    <div id="sdMobileDrawer" class="hidden lg:hidden pt-3 mt-3 border-t-2 border-black/40">
-      <nav class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs" aria-label="Mobile Navigation">
-        <a href="./index.html" class="sd-nav-link mc-btn text-center py-2">Home</a>
-        <a href="./features.html" class="sd-nav-link mc-btn text-center py-2">Features</a>
-        <a href="./modpacks.html" class="sd-nav-link mc-btn text-center py-2">Modpacks</a>
-        <a href="./tutorial.html" class="sd-nav-link mc-btn text-center py-2">Tutorial</a>
-        <a href="./guides.html" class="sd-nav-link mc-btn text-center py-2">Guides</a>
-        <a href="./download.html" class="sd-nav-link mc-btn-green text-center py-2">Download</a>
-      </nav>
     </div>
   </header>
 
-  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8 overflow-x-hidden">
-    <section class="mc-panel p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-reveal>
-      <div class="space-y-3">
-        <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] text-xs font-mono">
-          <span>SculkDock Knowledge Hub</span>
-        </div>
-        <h1 class="text-3xl sm:text-4xl font-bold mc-panel-text tracking-tight">
-          Field Guides for Smooth Minecraft Modding.
-        </h1>
-        <p class="text-sm font-mono mc-panel-muted max-w-2xl">
-          Step-by-step walkthroughs for low-end FPS boosting, TLauncher / TL Legacy detection, Exit Code 1 fixes, and safe version migrations.
+  <nav id="sdMobileDrawer" class="sd-mobile-drawer" aria-label="Mobile navigation" hidden>
+    <a href="/" class="sd-nav-link">Overview</a>
+      <a href="/features" class="sd-nav-link">Features Lab</a>
+      <a href="/modpacks" class="sd-nav-link">Modpacks</a>
+      <a href="/minecraft-skin-library" class="sd-nav-link">Skin Studio</a>
+      <a href="/tutorial" class="sd-nav-link">Tutorial</a>
+      <a href="/guides" class="sd-nav-link" aria-current="page">Guides</a>
+      <a href="/download" class="sd-nav-link">Download v1.1.3 (.exe)</a>
+    <div class="pt-3 mt-2" style="border-top:1px solid var(--sd-line)">
+      <button type="button" class="sd-btn sd-btn--ghost sd-btn--sm w-full" data-cycle-quality>
+        <span class="sd-quality-dot" aria-hidden="true"></span>
+        <span data-quality-label class="sd-mono">Motion: High</span>
+      </button>
+    </div>
+  </nav>
+
+  <main id="main-content" class="sd-main">
+    
+    <section class="sd-scene sd-scene--hero" aria-labelledby="guides-title">
+      <div class="sd-shell">
+        <span class="sd-pill sd-pill--cyan sd-mono">Editorial Documentation</span>
+        <h1 id="guides-title" class="sd-display mt-4">Guides built from real troubleshooting, not filler.</h1>
+        <p class="sd-lead mt-4">
+          Practical guides covering performance tuning on older PCs, multi-launcher folder setups, Exit Code 1 crash diagnostics, and Co-Op LAN relays.
         </p>
-      </div>
-      <a href="./tutorial.html" class="mc-btn-green px-5 py-3 text-xs shrink-0">
-        Open 7-Step App Tutorial &rarr;
-      </a>
-    </section>
 
-    <!-- Primary Guides Cards -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <article class="mc-panel mc-spotlight p-6 flex flex-col justify-between gap-5" data-reveal>
-        <div class="space-y-3">
-          <img src="./assets/minecraft-lush-caves.jpg" alt="Lush Caves FPS optimization guide" class="w-full h-44 object-cover border-2 border-black">
-          <span class="px-2 py-0.5 text-[10px] font-mono bg-[#193b14] text-[#55ff55] border border-[#3d7a31] inline-block">
-            PERFORMANCE GUIDE
-          </span>
-          <h2 class="text-xl font-bold mc-panel-text">Low-End PC FPS Booster (+338% Uplift)</h2>
-          <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
-            How Sodium, Lithium, FerriteCore, and Entity Culling eliminate chunk stutter on 4 GB &amp; 8 GB laptops without visual downgrade.
-          </p>
+        <div class="sd-tabs mt-6" id="sdGuidesFilter" role="tablist">
+          <button type="button" class="sd-tab is-active" data-topic="all">All Guides</button>
+          <button type="button" class="sd-tab" data-topic="performance">Performance</button>
+          <button type="button" class="sd-tab" data-topic="launchers">Launchers</button>
+          <button type="button" class="sd-tab" data-topic="coop">Co-Op & Skins</button>
         </div>
-        <a href="./fps-booster-minecraft.html" class="mc-btn-green py-2.5 px-4 text-center text-xs block">
-          Read FPS Booster Guide &rarr;
-        </a>
-      </article>
 
-      <article class="mc-panel mc-spotlight p-6 flex flex-col justify-between gap-5" data-reveal data-delay="80">
-        <div class="space-y-3">
-          <img src="./assets/minecraft-taiga.jpg" alt="TLauncher & TL Legacy mod setup guide" class="w-full h-44 object-cover border-2 border-black">
-          <span class="px-2 py-0.5 text-[10px] font-mono bg-[#102935] text-[#55ffff] border border-[#266075] inline-block">
-            LAUNCHER SETUP
-          </span>
-          <h2 class="text-xl font-bold mc-panel-text">1-Click Mods for TLauncher &amp; TL Legacy</h2>
-          <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
-            Zero manual AppData path hunting. How SculkDock binds custom <code class="text-[#55ff55]">.tlauncher/legacy</code> folders and resolves Fabric API safely.
-          </p>
-        </div>
-        <a href="./tlauncher-mod-installer.html" class="mc-btn-green py-2.5 px-4 text-center text-xs block">
-          Read Launcher Guide &rarr;
-        </a>
-      </article>
-    </section>
+        <div class="sd-grid-3 mt-6">
+          <article class="sd-surface p-6" data-guide-topic="performance">
+            <h2 class="sd-h3">FPS Optimization for Low-End PCs</h2>
+            <p class="sd-copy mt-2" style="font-size:0.9rem">
+              Learn what Sodium, Lithium, FerriteCore, Entity Culling, and SculkDock's Safe-GPU fallback change mechanically on 4-8 GB systems.
+            </p>
+            <a href="/fps-booster-minecraft" class="sd-btn sd-btn--secondary sd-btn--sm mt-5">Read FPS Guide <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          </article>
 
-    <!-- Quick Troubleshooting Matrix -->
-    <section class="mc-panel p-6 sm:p-8 space-y-4" data-reveal>
-      <h2 class="text-xl font-bold mc-panel-text">Quick Fixes Inside SculkDock</h2>
-      <div class="mc-well p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
-        <div class="mc-slot p-4 space-y-2">
-          <div class="text-[#ff7b7b] font-bold">Exit Code 1 on Launch</div>
-          <p class="text-slate-300 leading-relaxed">
-            Open <strong class="text-white">Crash Doctor</strong> &rarr; parses <code class="text-[#55ff55]">latest.log</code> &amp; installs missing libraries or disables clashing OptiFine JARs cleanly.
-          </p>
-        </div>
-        <div class="mc-slot p-4 space-y-2">
-          <div class="text-[#ffff55] font-bold">Upgrading 1.20.1 &rarr; 1.21.4</div>
-          <p class="text-slate-300 leading-relaxed">
-            Open <strong class="text-white">Library &rarr; Migrate MC</strong> &rarr; clones into a new Vault profile, updates Modrinth mods, and disables unported mods safely.
-          </p>
-        </div>
-        <div class="mc-slot p-4 space-y-2">
-          <div class="text-[#55ff55] font-bold">Wrong Java Version Error</div>
-          <p class="text-slate-300 leading-relaxed">
-            Open <strong class="text-white">Preferences &rarr; Runtimes</strong> &rarr; install portable Temurin Java 8 / 17 / 21 with zero admin rights required.
-          </p>
+          <article class="sd-surface p-6" data-guide-topic="launchers">
+            <h2 class="sd-h3">TLauncher & TL Legacy 1-Click Mod Setup</h2>
+            <p class="sd-copy mt-2" style="font-size:0.9rem">
+              Auto-detect game folders, eliminate duplicate Fabric API traps, align Adoptium Java 21, and reuse existing libraries cleanly.
+            </p>
+            <a href="/tlauncher-mod-installer" class="sd-btn sd-btn--secondary sd-btn--sm mt-5">Read Launcher Guide <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          </article>
+
+          <article class="sd-surface p-6" data-guide-topic="coop">
+            <h2 class="sd-h3">7-Step Complete App Walkthrough</h2>
+            <p class="sd-copy mt-2" style="font-size:0.9rem">
+              Follow an interactive or plain-text walkthrough from first installation to Crash Doctor recovery and Pinggy Co-Op hosting.
+            </p>
+            <a href="/tutorial" class="sd-btn sd-btn--secondary sd-btn--sm mt-5">Start Tutorial <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          </article>
         </div>
       </div>
     </section>
-
-    <!-- Extended Playbooks: Skins + Hardware Advisor -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-6" data-reveal>
-      <article class="mc-panel p-6 space-y-3">
-        <span class="px-2 py-0.5 text-[10px] font-mono bg-[#193b14] text-[#55ff55] border border-[#3d7a31] inline-block">
-          CUSTOMIZATION GUIDE
-        </span>
-        <h2 class="text-lg font-bold mc-panel-text">How to Equip Custom Skins Offline &amp; in 3D</h2>
-        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
-          Use SculkDock&apos;s free 3D Skin Library to preview Classic Steve &amp; Slim Alex skins, search any Java username, or generate a universal offline <code class="text-[#55ff55]">SculkDock-Active-Skin.zip</code> Resource Pack in 1 click.
-        </p>
-        <a href="./minecraft-skin-library.html" class="mc-btn px-4 py-2 text-xs inline-block text-[#55ffff]">
-          Read 3D Skin Library Guide &rarr;
-        </a>
-      </article>
-
-      <article class="mc-panel p-6 space-y-3">
-        <span class="px-2 py-0.5 text-[10px] font-mono bg-[#102935] text-[#55ffff] border border-[#266075] inline-block">
-          HARDWARE MATCHING
-        </span>
-        <h2 class="text-lg font-bold mc-panel-text">Pick the Right Modpack for 4GB / 8GB / 16GB PCs</h2>
-        <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
-          Learn how JVM <code class="text-[#55ff55]">-Xmx</code> allocation affects garbage-collection stutters and test real Modrinth packs against your GPU &amp; RAM tier before downloading.
-        </p>
-        <a href="./modpacks.html" class="mc-btn px-4 py-2 text-xs inline-block text-[#55ff55]">
-          Open Hardware Modpacks Advisor &rarr;
-        </a>
-      </article>
-    </section>
-
-    <!-- Launcher Support & Safety Summary -->
-    <section class="mc-panel p-6 sm:p-8 space-y-4" data-reveal>
-      <h2 class="text-xl font-bold mc-panel-text">Supported Launchers &amp; Zero-Corruption Safety Rules</h2>
-      <p class="text-xs sm:text-sm font-mono mc-panel-muted leading-relaxed">
-        Whether you play modded survival on <strong class="mc-panel-text">TL Legacy</strong>, <strong class="mc-panel-text">TLauncher</strong>, <strong class="mc-panel-text">Official Mojang Launcher</strong>, <strong class="mc-panel-text">Prism Launcher</strong>, <strong class="mc-panel-text">Modrinth App</strong>, <strong class="mc-panel-text">CurseForge</strong>, or custom game directories on drives D:/E:, SculkDock always verifies SHA-512 checksums before writing files, stages removed JARs safely as <code class="text-[#55ff55]">.jar.disabled</code>, and creates rollback Vault Snapshots so your Minecraft saves stay untouched.
-      </p>
-      <div class="flex flex-wrap gap-4 text-xs font-mono">
-        <a href="./download.html" class="text-[#55ff55] hover:underline">&rarr; Download SculkDock v1.1.3 (.exe)</a>
-        <a href="./features.html" class="text-[#55ffff] hover:underline">&rarr; Compare Features &amp; Crash Doctor</a>
-        <a href="./tutorial.html" class="text-[#ffffa0] hover:underline">&rarr; Start 7-Step Beginner Tutorial</a>
-      </div>
-    </section>
+  
   </main>
 
-  <footer class="mc-panel border-b-0 border-l-0 border-r-0 border-t-2 mt-14 px-4 sm:px-8 py-10 relative z-10">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono">
-      <div class="flex items-center gap-3">
-        <img src="./logo.svg" alt="SculkDock" class="w-7 h-7">
-        <span class="mc-panel-text font-bold">SculkDock — Open-Source Minecraft Mod Engine by Saksham</span>
+  <footer class="sd-footer">
+    <div class="sd-shell">
+      <div class="sd-footer-grid">
+        <div>
+          <a href="/" class="sd-brand">
+            <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="22" height="22"></span>
+            <span class="sd-brand-name">SculkDock</span>
+          </a>
+          <p class="sd-copy mt-3" style="font-size:0.88rem;max-width:34ch">
+            An open-source Minecraft mod engine, crash doctor, optimization launcher, and co-op connectivity suite built for clarity on Windows.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button type="button" class="sd-tab sd-mono" style="font-size:0.74rem;padding:4px 9px" data-set-quality="high" aria-pressed="false">High</button>
+            <button type="button" class="sd-tab sd-mono" style="font-size:0.74rem;padding:4px 9px" data-set-quality="balanced" aria-pressed="false">Balanced</button>
+            <button type="button" class="sd-tab sd-mono" style="font-size:0.74rem;padding:4px 9px" data-set-quality="lightweight" aria-pressed="false">Lightweight</button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="sd-footer-title">Platform</h3>
+          <ul class="sd-footer-list">
+            <li><a href="/">Overview</a></li>
+            <li><a href="/features">Features Lab</a></li>
+            <li><a href="/modpacks">Modpacks Advisor</a></li>
+            <li><a href="/minecraft-skin-library">3D Skin Studio</a></li>
+            <li><a href="/download">Download v1.1.3</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="sd-footer-title">Guides</h3>
+          <ul class="sd-footer-list">
+            <li><a href="/tutorial">Interactive 7-Step Tutorial</a></li>
+            <li><a href="/guides">Documentation & Guides Hub</a></li>
+            <li><a href="/fps-booster-minecraft">FPS Optimization Guide</a></li>
+            <li><a href="/tlauncher-mod-installer">TLauncher & TL Legacy Setup</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="sd-footer-title">Open Source</h3>
+          <ul class="sd-footer-list">
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.3" target="_blank" rel="noopener noreferrer">Release v1.1.3</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security Policy</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a></li>
+          </ul>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-4 mc-panel-muted">
-        <a href="./index.html" class="hover:text-[#55ff55]">Home</a>
-        <a href="./features.html" class="hover:text-[#55ff55]">Features</a>
-        <a href="./modpacks.html" class="hover:text-[#55ff55]">Modpacks</a>
-        <a href="./tutorial.html" class="hover:text-[#55ff55]">Tutorial</a>
-        <a href="./minecraft-skin-library.html" class="hover:text-[#55ff55]">Skins</a>
-        <a href="./download.html" class="hover:text-[#55ff55]">Download</a>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 mt-8 pt-6 sd-mono" style="border-top:1px solid var(--sd-line);font-size:0.78rem;color:var(--sd-ink-muted)">
+        <span>SculkDock v1.1.3 · Built by ~One Saksham · MIT License</span>
+        <span>Not affiliated with Mojang Studios or Microsoft.</span>
       </div>
     </div>
   </footer>
 
-  <script src="./assets/sculkdock-site.js"></script>
+  <script type="module" src="./assets/v2/core.js"></script>
+  
+  <script type="module" src="./assets/v2/pages.js"></script>
 </body>
 </html>
