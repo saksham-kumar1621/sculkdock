@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 270" width="1160" height="270" fill="none" role="img" aria-labelledby="coop-dark-title">
+  <title id="coop-dark-title">SculkDock Co-Op TCP Tunnel and Friends Squad Pipeline</title>
+  <defs>
+    <marker id="cd-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#00dc82"/>
+    </marker>
+    <marker id="cd-arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#06b6d4"/>
+    </marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1158.5" height="268.5" rx="12" fill="#080c12" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="28" y="32" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.1" fill="#6ee7b7">CO-OP MULTIPLAYER &amp; MOD SYNC FLOW (ZERO ROUTER PORT FORWARDING)</text>
+  <line x1="28" y1="44" x2="1132" y2="44" stroke="#1e293b"/>
+
+  <rect x="28" y="64" width="236" height="174" rx="8" fill="#0e1520" stroke="#1e293b" stroke-width="1.25"/>
+  <text x="44" y="88" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#00dc82">1. HOST PORT DISCOVERY</text>
+  <text x="44" y="114" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">Open to LAN / Server</text>
+  <text x="44" y="136" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Reads active javaw.exe</text>
+  <text x="44" y="154" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">TCP sockets &amp; latest.log</text>
+  <rect x="44" y="176" width="204" height="42" rx="5" fill="#090e14" stroke="#334155"/>
+  <text x="56" y="201" font-family="ui-monospace, monospace" font-size="11.5" fill="#a7f3d0">127.0.0.1:&lt;port&gt; (SLP OK)</text>
+
+  <line x1="264" y1="151" x2="298" y2="151" stroke="#00dc82" stroke-width="1.75" marker-end="url(#cd-arr)"/>
+
+  <rect x="304" y="64" width="268" height="174" rx="8" fill="#0e1520" stroke="#1e293b" stroke-width="1.25"/>
+  <text x="320" y="88" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#00dc82">2. ENCRYPTED TCP RELAY</text>
+  <text x="320" y="114" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">Pinggy OpenSSH / ssh2</text>
+  <text x="320" y="136" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Native ssh.exe primary with</text>
+  <text x="320" y="154" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">pure-JS ssh2 + bore fallback</text>
+  <rect x="320" y="176" width="236" height="42" rx="5" fill="#090e14" stroke="#334155"/>
+  <text x="332" y="201" font-family="ui-monospace, monospace" font-size="11" fill="#67e8f9">*.run.pinggy-free.link:port</text>
+
+  <line x1="572" y1="151" x2="606" y2="151" stroke="#06b6d4" stroke-width="1.75" marker-end="url(#cd-arr-c)"/>
+
+  <rect x="612" y="64" width="256" height="174" rx="8" fill="#0e1520" stroke="#1e293b" stroke-width="1.25"/>
+  <text x="628" y="88" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#67e8f9">3. SIGNED SQUAD SYNC</text>
+  <text x="628" y="114" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">Friends Squad &amp; SD1:</text>
+  <text x="628" y="136" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Ed25519 signed SD-FR1 cards</text>
+  <text x="628" y="154" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">+ optional SD1 modpack code</text>
+  <rect x="628" y="176" width="224" height="42" rx="5" fill="#090e14" stroke="#334155"/>
+  <text x="640" y="201" font-family="ui-monospace, monospace" font-size="11" fill="#e2e8f0">Cloudflare Workers Relay</text>
+
+  <line x1="868" y1="151" x2="902" y2="151" stroke="#06b6d4" stroke-width="1.75" marker-end="url(#cd-arr-c)"/>
+
+  <rect x="908" y="64" width="224" height="174" rx="8" fill="#0e1520" stroke="#1e293b" stroke-width="1.25"/>
+  <text x="924" y="88" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#67e8f9">4. FRIEND CONNECTS</text>
+  <text x="924" y="114" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">1-Click Join World</text>
+  <text x="924" y="136" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Verifies server via binary SLP</text>
+  <text x="924" y="154" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">&amp; syncs missing Modrinth jars</text>
+  <rect x="924" y="176" width="192" height="42" rx="5" fill="#062c22" stroke="#10b981" stroke-opacity="0.6"/>
+  <text x="936" y="201" font-family="ui-monospace, monospace" font-size="11" fill="#a7f3d0">--quickPlayMultiplayer</text>
+</svg>
