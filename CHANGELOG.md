@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.3] - 2026-12-11
+
+### Zero-Freeze Async Asset Verifier & Play Bar Progress Layout Fix
+
+#### Fixed
+- **Eliminated Windows `(Not Responding)` UI Freeze (`electron/services/gameLauncherService.ts`)**: Replaced synchronous `fs.readFileSync` + `fs.copyFileSync` + blocking SHA-1 hashing during 5,000+ asset & library verification (`runPool`) with non-blocking `fs.promises.stat` size pre-checks, streaming `fs.createReadStream` SHA-1 hashing, periodic `setImmediate` event-loop yields (`MAX_EVENT_LOOP_LAG_MS=5ms` across 5,149 verified files), throttled progress emits (`>= 90ms`), async native DLL extraction, and clean `CANCEL` abort handling.
+- **Fixed `BottomPlayBar` Progress Bar Overlap (`src/components/BottomPlayBar.tsx`)**: Changed footer layout from `lg:flex-row` to `flex-col` so the `<xl` preparing progress bar renders cleanly underneath the controls instead of overlapping the `CANCEL` button.
+
+#### Binary Metadata
+- **File**: `SculkDock-Setup-1.1.3.exe`
+- **Size**: 94,685,290 bytes (90.30 MB)
+- **SHA-256**: `DF77ECAE68CB24D23EC45165707560B013A90C6AB8096D1A3EC28FCC4632FDC1`
+- **Target OS**: Windows 10 & Windows 11 (64-bit / x64)
+
+---
+
 ## [1.1.2] - 2026-12-11
 
 ### Co-Op Pinggy Native OpenSSH Engine & Live Java Port Detection

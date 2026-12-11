@@ -55,8 +55,13 @@ interface DownloadTask {
   url: string;
   destPath: string;
   sha1?: string;
+  expectedSize?: number;
   relPath?: string;
   sharedRoots?: string[];
+}
+
+function yieldToEventLoop(): Promise<void> {
+  return new Promise((resolve) => setImmediate(resolve));
 }
 
 const DEFAULT_PROGRESS: LauncherProgressState = {
@@ -145,13 +150,26 @@ export class GameLauncherService {
     return u;
   }
 
-  private fileMatchesSha1(filePath: string, expectedSha1?: string): boolean {
-    if (!fs.existsSync(filePath)) return false;
-    if (!expectedSha1) return fs.statSync(filePath).size > 0;
+  private async fileMatchesSha1Async(
+    filePath: string,
+    expectedSha1?: string,
+    expectedSize?: number
+  ): Promise<boolean> {
     try {
-      const h = crypto.createHash('sha1');
-      h.update(fs.readFileSync(filePath));
-      return h.digest('hex').toLowerCase() === expectedSha1.toLowerCase();
+      const stat = await fs.promises.stat(filePath);
+      if (!stat.isFile()) return false;
+      if (typeof expectedSize === 'number' && expectedSize >= 0 && stat.size !== expectedSize) {
+        return false;
+      }
+      if (!expectedSha1) return stat.size > 0;
+      const actual = await new Promise<string>((resolve, reject) => {
+        const hash = crypto.createHash('sha1');
+        const stream = fs.createReadStream(filePath, { highWaterMark: 65536 });
+        stream.on('data', (chunk) => hash.update(chunk));
+        stream.on('end', () => resolve(hash.digest('hex')));
+        stream.on('error', reject);
+      });
+      return actual.toLowerCase() === expectedSha1.toLowerCase();
     } catch {
       return false;
     }
@@ -197,14 +215,18 @@ export class GameLauncherService {
     return out;
   }
 
-  private tryReuseFromSharedRoots(task: DownloadTask): boolean {
+  private async tryReuseFromSharedRootsAsync(
+    task: DownloadTask,
+    signal?: AbortSignal
+  ): Promise<boolean> {
     if (!task.relPath || !task.sharedRoots || task.sharedRoots.length === 0) return false;
     for (const root of task.sharedRoots) {
+      if (signal?.aborted) return false;
       const src = path.join(root, task.relPath);
       if (path.resolve(src).toLowerCase() === path.resolve(task.destPath).toLowerCase()) continue;
-      if (this.fileMatchesSha1(src, task.sha1)) {
-        fs.mkdirSync(path.dirname(task.destPath), { recursive: true });
-        fs.copyFileSync(src, task.destPath);
+      if (await this.fileMatchesSha1Async(src, task.sha1, task.expectedSize)) {
+        await fs.promises.mkdir(path.dirname(task.destPath), { recursive: true });
+        await fs.promises.copyFile(src, task.destPath);
         return true;
       }
     }
@@ -212,10 +234,11 @@ export class GameLauncherService {
   }
 
   private async downloadWithSha1(task: DownloadTask, signal?: AbortSignal): Promise<void> {
-    if (this.fileMatchesSha1(task.destPath, task.sha1)) {
+    if (signal?.aborted) throw new Error('Launch cancelled by user.');
+    if (await this.fileMatchesSha1Async(task.destPath, task.sha1, task.expectedSize)) {
       return;
     }
-    if (this.tryReuseFromSharedRoots(task)) {
+    if (await this.tryReuseFromSharedRootsAsync(task, signal)) {
       return;
     }
 
@@ -226,7 +249,7 @@ export class GameLauncherService {
       const r = await fetch(currentUrl, {
         signal,
         redirect: 'manual',
-        headers: { 'User-Agent': 'SculkDock/1.0.4' },
+        headers: { 'User-Agent': 'SculkDock/1.1.3' },
       });
       if (r.status >= 300 && r.status < 400) {
         const loc = r.headers.get('location');
@@ -250,10 +273,10 @@ export class GameLauncherService {
       }
     }
 
-    fs.mkdirSync(path.dirname(task.destPath), { recursive: true });
+    await fs.promises.mkdir(path.dirname(task.destPath), { recursive: true });
     const tmpPath = `${task.destPath}.tmp-${Date.now()}-${Math.random().toString(16).slice(2, 7)}`;
-    fs.writeFileSync(tmpPath, buf);
-    fs.renameSync(tmpPath, task.destPath);
+    await fs.promises.writeFile(tmpPath, buf);
+    await fs.promises.rename(tmpPath, task.destPath);
   }
 
   private async runPool(
@@ -266,6 +289,7 @@ export class GameLauncherService {
     if (tasks.length === 0) return;
     let cursor = 0;
     let done = 0;
+    let lastEmitAt = 0;
     const total = tasks.length;
 
     const workers = Array.from({ length: Math.min(concurrency, total) }, async () => {
@@ -275,7 +299,12 @@ export class GameLauncherService {
         const item = tasks[idx];
         await this.downloadWithSha1(item, signal);
         done++;
-        if (done === total || done % 15 === 0) {
+        if (done % 8 === 0) {
+          await yieldToEventLoop();
+        }
+        const now = Date.now();
+        if (done === total || now - lastEmitAt >= 90) {
+          lastEmitAt = now;
           this.emitProgress({
             phase,
             message: `${labelPrefix} (${done}/${total})`,
@@ -562,8 +591,11 @@ export class GameLauncherService {
   }
 
   public async launchGame(request: LaunchGameRequest): Promise<LauncherProgressState> {
-    if (this.activeChild && !this.activeChild.killed) {
+    if (this.activeChild && !this.activeChild.killed && this.activeChild.exitCode === null) {
       throw new Error('Minecraft is already running in SculkDock.');
+    }
+    if (this.launchAbort) {
+      throw new Error('Minecraft launch is already preparing.');
     }
 
     const instanceRoot = path.resolve(request.instanceRoot);
@@ -670,10 +702,11 @@ export class GameLauncherService {
         signal
       );
 
-      // Extract Windows native DLLs cleanly
+      // Extract Windows native DLLs asynchronously without blocking the UI thread
       const nativesDir = path.join(versionsDir, merged.id, 'natives');
-      fs.mkdirSync(nativesDir, { recursive: true });
+      await fs.promises.mkdir(nativesDir, { recursive: true });
       for (const nj of nativeJars) {
+        if (signal?.aborted) throw new Error('Launch cancelled by user.');
         if (!fs.existsSync(nj)) continue;
         try {
           const zip = new AdmZip(nj);
@@ -684,12 +717,13 @@ export class GameLauncherService {
             if (!norm.endsWith('.dll') && !norm.endsWith('.so') && !norm.endsWith('.dylib')) continue;
             const targetOut = resolveSafeChildPath(nativesDir, path.basename(norm));
             if (!fs.existsSync(targetOut)) {
-              fs.writeFileSync(targetOut, entry.getData());
+              await fs.promises.writeFile(targetOut, entry.getData());
             }
           }
         } catch {
           // Ignore malformed optional classifier archive
         }
+        await yieldToEventLoop();
       }
 
       // 2. Download Assets Index + Missing Asset Objects (reusing shared cache first)
@@ -707,7 +741,7 @@ export class GameLauncherService {
           signal
         );
 
-        const idxJson = JSON.parse(fs.readFileSync(indexPath, 'utf8')) as {
+        const idxJson = JSON.parse(await fs.promises.readFile(indexPath, 'utf8')) as {
           objects?: Record<string, { hash: string; size: number }>;
         };
         const assetTasks: DownloadTask[] = [];
@@ -719,6 +753,7 @@ export class GameLauncherService {
             url: `https://resources.download.minecraft.net/${prefix}/${obj.hash}`,
             destPath: path.join(objectsDir, prefix, obj.hash),
             sha1: obj.hash,
+            expectedSize: typeof obj.size === 'number' ? obj.size : undefined,
             relPath: path.join('assets', 'objects', prefix, obj.hash),
             sharedRoots,
           });
@@ -726,7 +761,7 @@ export class GameLauncherService {
 
         await this.runPool(
           assetTasks,
-          12,
+          8,
           'downloading_assets',
           'Verifying Minecraft assets',
           signal
@@ -860,6 +895,17 @@ export class GameLauncherService {
 
       return this.getProgressState();
     } catch (err: any) {
+      if (signal.aborted) {
+        this.emitLog('[SculkDock] Launch cancelled.');
+        this.emitProgress({
+          phase: 'idle',
+          message: 'Launch cancelled.',
+          percentage: 0,
+          pid: null,
+          error: null,
+        });
+        return this.getProgressState();
+      }
       const msg = err?.message || 'Failed launching Minecraft.';
       this.emitLog(`[SculkDock] Launch error: ${msg}`);
       this.emitProgress({

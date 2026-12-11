@@ -7,7 +7,7 @@
 [![Engine: Modrinth v2](https://img.shields.io/badge/API-Modrinth%20v2-8b5cf6.svg)](https://modrinth.com)
 [![Security: ScanRepo Verified](https://img.shields.io/badge/Security-ScanRepo%20Verified-10b981.svg)](https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock)
 [![Architect: Saksham](https://img.shields.io/badge/Architect-Saksham-10b981.svg)](https://github.com/OneSaksham)
-[![Release: v1.1.2](https://img.shields.io/badge/Release-v1.1.2-34d399.svg)](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.2)
+[![Release: v1.1.3](https://img.shields.io/badge/Release-v1.1.3-34d399.svg)](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.3)
 [![Downloads](https://img.shields.io/github/downloads/saksham-kumar1621/sculkdock/total.svg?style=flat&color=10b981)](https://somsubhra.github.io/github-release-stats/?username=saksham-kumar1621&repository=sculkdock)
 
 SculkDock is an open-source desktop mod management engine and FPS optimization suite for Minecraft. Engineered with zero hardcoded filesystem paths, recursive Modrinth v2 API dependency resolution, and mathematical Golden Ratio (`phi = 1.618`) design aesthetics.
@@ -103,23 +103,23 @@ A 180-second automated flight path was recorded in a freshly generated Taiga/For
 
 ### Latest Production Release
 
-- **Version**: `v1.1.2 Stable`
+- **Version**: `v1.1.3 Stable`
 - **Release Date**: December 11, 2026
 - **Architecture**: Windows 10 & 11 (64-bit / x64)
-- **Installer Binary**: [SculkDock-Setup-1.1.2.exe (90.22 MB)](https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.1.2/SculkDock-Setup-1.1.2.exe)
-- **Release Notes**: [GitHub Releases v1.1.2](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.2)
+- **Installer Binary**: [SculkDock-Setup-1.1.3.exe (90.30 MB)](https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.1.3/SculkDock-Setup-1.1.3.exe)
+- **Release Notes**: [GitHub Releases v1.1.3](https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.3)
 
 ### Checksum Verification
 
 To verify binary integrity before installation, open PowerShell and run:
 
 ```powershell
-Get-FileHash .\SculkDock-Setup-1.1.2.exe -Algorithm SHA256
+Get-FileHash .\SculkDock-Setup-1.1.3.exe -Algorithm SHA256
 ```
 
 Expected SHA-256 Output:
 ```text
-F9A38F5C73319A93C7A38B191020822F2F9AF32621B1C356468A7E753B0C40EE
+DF77ECAE68CB24D23EC45165707560B013A90C6AB8096D1A3EC28FCC4632FDC1
 ```
 
 ### Windows SmartScreen Note

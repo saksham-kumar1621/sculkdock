@@ -879,12 +879,12 @@ export function initializeBrowserFallback() {
       },
     },
     appUpdate: {
-      getCurrentVersion: async () => '1.1.2',
+      getCurrentVersion: async () => '1.1.3',
       check: async (_forceRefresh = false) => {
         const mockRaw = localStorage.getItem('sculkdock_mock_update');
         if (mockRaw) {
           try {
-            return parseGitHubReleasePayload(JSON.parse(mockRaw), '1.1.2');
+            return parseGitHubReleasePayload(JSON.parse(mockRaw), '1.1.3');
           } catch {
             // ignore invalid mock
           }
@@ -901,7 +901,7 @@ export function initializeBrowserFallback() {
           throw new Error(`GitHub update check returned HTTP ${res.status}`);
         }
         const data = await res.json();
-        return parseGitHubReleasePayload(data, '1.1.2');
+        return parseGitHubReleasePayload(data, '1.1.3');
       },
     },
     coop: (() => {

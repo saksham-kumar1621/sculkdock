@@ -101,7 +101,7 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
   return (
     <footer
       data-testid="bottom-play-bar"
-      className="mc-panel border-t-2 px-2.5 sm:px-4 py-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2 shrink-0 z-40"
+      className="mc-panel border-t-2 px-2.5 sm:px-4 py-2 flex flex-col gap-2 shrink-0 z-40"
     >
       {/* Row 1 (Mobile) / Left+Center+Right flex layout */}
       <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-stretch sm:items-center justify-between gap-2 w-full min-w-0">
