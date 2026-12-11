@@ -29,6 +29,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:web": "vite build --config vite.website.config.ts && node website/build-pages.mjs",
     "build:win": "npm run build && electron-builder --win --x64",
     "start": "electron .",
     "preview": "vite preview"
