@@ -1,17 +1,16 @@
 # Contributing to SculkDock
 
-Thank you for your interest in contributing to SculkDock. We welcome contributions from developers and gamers to improve Minecraft modding for everyone.
+Contributions from developers, modpack authors, and Minecraft players are welcome. Thank you for helping keep Minecraft modding predictable, safe, and open.
 
 ---
 
-## Code of Conduct
+## Community Standards
 
-- Be respectful and constructive in all discussions, pull requests, and issues.
-- Prioritize user safety, code clarity, and strict zero-telemetry standards.
+Participation in this repository is governed by our [Code of Conduct](./CODE_OF_CONDUCT.md). Be constructive, direct, and respectful across issues, pull requests, and discussions.
 
 ---
 
-## Development Workflow
+## Development Setup
 
 1. **Fork and Clone**:
    ```bash
@@ -19,35 +18,52 @@ Thank you for your interest in contributing to SculkDock. We welcome contributio
    cd sculkdock
    ```
 
-2. **Install Dependencies**:
+2. **Install Dependencies** (Node.js 20 LTS+ and npm 10+):
    ```bash
    npm install
    ```
 
-3. **Create a Feature Branch**:
+3. **Create a Branch**:
    ```bash
-   git checkout -b feature/your-feature-name
+   git checkout -b fix/short-descriptive-name
    ```
 
-4. **Run Development Server**:
+4. **Start Development Mode** (Vite + Electron):
    ```bash
    npm run dev
    ```
+   *(If launching Electron inside an integrated IDE shell where `ELECTRON_RUN_AS_NODE=1` is inherited, ensure `ELECTRON_RUN_AS_NODE` is unset — `vite.config.ts` already clears it during `vite` runs.)*
 
-5. **Verify Compilation**:
-   Before submitting changes, run:
+5. **Run Required Verification Checks**:
    ```bash
+   npx tsc --noEmit
+   npx tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --esModuleInterop --skipLibCheck electron/main.ts electron/preload.ts
    npm run build
    ```
 
-6. **Submit a Pull Request**:
-   Push your branch and open a PR against the `main` branch with a clear summary of your changes.
+6. **Package Windows Installer (Optional, Windows x64)**:
+   ```bash
+   npm run build:win
+   ```
+
+See [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) and [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for deeper internals.
 
 ---
 
-## Guidelines
+## Engineering & Safety Invariants
 
-- **Architecture Integrity**: Keep launcher detection non-blocking and avoid hardcoded filesystem assumptions.
-- **Safety First**: SculkDock must never modify world save data (`saves/`) or delete user jars without explicit user confirmation (use `.jar.disabled` toggle instead).
-- **Aesthetics**: Maintain the Golden Ratio (`phi = 1.618`) design system with Dark Obsidian and Cyber Emerald accents.
+Pull requests must preserve these core guarantees:
 
+- **Sandboxed Renderer & IPC Integrity**: Keep `contextIsolation: true`, `nodeIntegration: false`, and `sandbox: true`. All `ipcMain.handle` listeners must call `assertValidSender(event)` and validate file paths through `isPathWithinAuthorizedRoots()` / `resolveSafeChildPath()` (`electron/services/pathSafety.ts`).
+- **World Save Safety**: Never modify, parse, or overwrite Minecraft `saves/` directories. Prefer reversible `.jar.disabled` renames and Vault snapshots (`VaultProfileService`) over destructive deletions.
+- **No Unsolicited Telemetry or Obfuscation**: Zero hidden network calls, analytics trackers, or undocumented remote endpoints.
+- **Legacy Hardware & Non-Blocking IO**: Keep disk/hash operations asynchronous (`fs.promises` / `fs.createReadStream` with event-loop yields) so low-end PCs never freeze.
+- **Documentation Sync**: Keep version references, security boundaries, and docs updated whenever behavior changes.
+
+---
+
+## Opening a Pull Request
+
+1. Keep PRs focused on a single bug fix, feature, or documentation improvement.
+2. Fill out the [Pull Request Template](./.github/PULL_REQUEST_TEMPLATE.md) checklist honestly.
+3. Attach before/after screenshots for UI or layout changes.

@@ -1,0 +1,34 @@
+name: Feature Request
+description: Propose a new capability, launcher integration, or UX improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Good software stays focused. Tell us what problem this solves and who benefits from it.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Workflow Friction
+      description: What is difficult or missing right now?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: How should SculkDock solve it cleanly without breaking existing profiles or saves?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - Mod Discovery & Dependency Resolver
+        - Crash Doctor & Vault Snapshots
+        - Integrated Play Engine & Runtimes
+        - Co-Op Tunnel Hub & Friends Squad
+        - 3D Skin Library Studio
+        - Documentation / UI / Accessibility

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation & Troubleshooting
+    url: https://github.com/saksham-kumar1621/sculkdock/blob/main/docs/TROUBLESHOOTING.md
+    about: Check common fixes for Exit Code 1, Invalid Session, Safe-GPU mode, and Co-Op ports before opening a bug report.
+  - name: Official Website & Download Hub
+    url: https://sculkdock.vercel.app/
+    about: Download verified builds, read the 7-step setup tutorial, and verify SHA-256 checksums.
+  - name: Report a Security Vulnerability
+    url: https://github.com/saksham-kumar1621/sculkdock/security/advisories/new
+    about: Please disclose security issues privately rather than opening a public issue.
