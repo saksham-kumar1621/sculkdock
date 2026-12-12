@@ -109,7 +109,7 @@ export function buildHomeHtml() {
         <div class="flex flex-wrap items-end justify-between gap-5" data-plane="3">
           <div>
             <div class="sd-scene-tag">${ICONS.compass}<span>03 · Meet the Engine (Scroll-Synced Tour)</span></div>
-            <h2 id="scene3-title" class="sd-h2">Four cockpit layers. Scrubbed as you scroll.</h2>
+            <h2 id="scene3-title" class="sd-h2">Seven cockpit views. Scrubbed as you scroll.</h2>
           </div>
           <div class="sd-tabs" id="sdShowcaseTabs" role="tablist" aria-label="SculkDock desktop views">
             <button type="button" class="sd-tab is-active" data-view="overview" role="tab" aria-selected="true">Overview</button>

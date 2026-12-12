@@ -591,6 +591,7 @@ function initHome(): void {
   initLauncherNetwork();
   initCoopSimulator();
   initHomeSkinPreview();
+  window.dispatchEvent(new CustomEvent('sculkdock:home-ready'));
 }
 
 if (document.readyState === 'loading') {

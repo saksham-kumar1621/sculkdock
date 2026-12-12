@@ -138,7 +138,7 @@ export function initScrollTriggerSystem(): void {
   activeMm.add(
     {
       isDesktop: '(min-width: 1024px)',
-      canPin: '(min-width: 1024px) and (min-height: 820px)',
+      canPin: '(min-width: 1024px) and (min-height: 620px)',
       isMobile: '(max-width: 1023px)',
       reduceMotion: '(prefers-reduced-motion: reduce)',
     },
@@ -238,36 +238,57 @@ export function initScrollTriggerSystem(): void {
       }
 
       // ---------------------------------------------------------------------
-      // SCENE 03 — BOUNDED PINNED COCKPIT WALKTHROUGH (Desktop Tall Viewports)
+      // SCENE 03 — BOUNDED PINNED COCKPIT WALKTHROUGH (Desktop + All Viewports)
       // ---------------------------------------------------------------------
       const showcaseSection = document.getElementById('sdShowcaseSection');
-      const showcaseImgs = ['overview', 'crash', 'coop', 'modpacks'];
+      const showcaseImgs = ['overview', 'discover', 'crash', 'modpacks', 'coop', 'friends', 'skins'];
       const showcasePinXp = document.getElementById('sdShowcasePinXp');
       const showcaseFrame = showcaseSection?.querySelector<HTMLElement>('.sd-app-frame');
 
       if (showcaseSection && showcaseFrame) {
+        let lastStageIdx = -1;
+        const syncShowcaseStage = (p: number) => {
+          const clamped = Math.max(0.06, Math.min(1, p));
+          if (showcasePinXp) {
+            showcasePinXp.style.transform = `scaleX(${clamped.toFixed(3)})`;
+          }
+          const idx = Math.min(showcaseImgs.length - 1, Math.floor(p * showcaseImgs.length));
+          if (idx !== lastStageIdx) {
+            lastStageIdx = idx;
+            const targetBtn = document.querySelector<HTMLButtonElement>(`#sdShowcaseTabs [data-view="${showcaseImgs[idx]}"]`);
+            targetBtn?.click();
+          }
+        };
+
+        // Preload cockpit views cleanly so fast scrolling never stalls on blank images
+        ['discover', 'crash-doctor', 'modpacks', 'coop', 'friends-squad', 'skins'].forEach((name) => {
+          const im = new Image();
+          im.src = `./assets/screens/${name}.png`;
+        });
+
+        window.addEventListener(
+          'sculkdock:home-ready',
+          () => {
+            if (lastStageIdx >= 0) {
+              const btn = document.querySelector<HTMLButtonElement>(`#sdShowcaseTabs [data-view="${showcaseImgs[lastStageIdx]}"]`);
+              btn?.click();
+            }
+          },
+          { once: true }
+        );
+
         if (canPin && isHigh) {
-          let lastStageIdx = -1;
           const pinTl = gsap.timeline({
             scrollTrigger: {
               trigger: showcaseSection,
-              start: 'top 74px',
-              end: '+=1000',
+              start: 'top 72px',
+              end: '+=1200',
               pin: true,
               pinSpacing: true,
-              scrub: 0.45,
+              scrub: 0.35,
               anticipatePin: 1,
               onUpdate(self) {
-                const p = self.progress;
-                if (showcasePinXp) {
-                  showcasePinXp.style.transform = `scaleX(${Math.max(0.06, p).toFixed(3)})`;
-                }
-                const idx = Math.min(showcaseImgs.length - 1, Math.floor(p * showcaseImgs.length));
-                if (idx !== lastStageIdx) {
-                  lastStageIdx = idx;
-                  const targetBtn = document.querySelector<HTMLButtonElement>(`#sdShowcaseTabs [data-view="${showcaseImgs[idx]}"]`);
-                  targetBtn?.click();
-                }
+                syncShowcaseStage(self.progress);
               },
             },
           });
@@ -279,22 +300,6 @@ export function initScrollTriggerSystem(): void {
             0
           );
         } else {
-          if (showcasePinXp) {
-            gsap.fromTo(
-              showcasePinXp,
-              { scaleX: 0.14 },
-              {
-                scaleX: 1,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: showcaseSection,
-                  start: 'top 80%',
-                  end: 'bottom 45%',
-                  scrub: 0.4,
-                },
-              }
-            );
-          }
           gsap.from(showcaseFrame, {
             y: 28,
             scale: 0.97,
@@ -303,8 +308,13 @@ export function initScrollTriggerSystem(): void {
             duration: 0.55,
             scrollTrigger: {
               trigger: showcaseSection,
-              start: 'top 82%',
+              start: 'top 80%',
+              end: 'bottom 25%',
+              scrub: false,
               toggleActions: 'play none none reverse',
+              onUpdate(self) {
+                syncShowcaseStage(self.progress);
+              },
             },
           });
         }
