@@ -2,9 +2,9 @@ import { ICONS, RELEASE, renderPage } from '../layout.mjs';
 
 export function buildSkinsHtml() {
   const bodyHtml = `
-    <section class="sd-scene sd-scene--hero" aria-labelledby="skin-title">
+    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="skin-title">
       <div class="sd-shell sd-grid-12">
-        <div class="sd-col-5">
+        <div class="sd-col-5" data-plane="3">
           <span class="mc-badge mc-badge--green">${ICONS.skin}<span>3D Skin Studio · Zero Passwords</span></span>
           <h1 id="skin-title" class="sd-display mt-4">PREVIEW IN 3D.<br>EQUIP OFFLINE CLEANLY.</h1>
           <p class="sd-lead mt-4">
@@ -14,7 +14,7 @@ export function buildSkinsHtml() {
             Web Studio handles interactive 3D previewing and raw PNG exports. The SculkDock desktop app packages active skins offline into <code class="sd-mono">SculkDock-Active-Skin.zip</code> inside your Resource Packs cleanly.
           </p>
 
-          <div class="mc-panel p-5 mt-5" style="display:grid;gap:14px">
+          <div class="mc-panel p-5 mt-5" data-plane="4" style="display:grid;gap:14px">
             <div class="flex gap-2">
               <input id="sdSkinUserInput" type="text" placeholder="Enter Java username (e.g. Notch)" aria-label="Minecraft Java username" class="mc-well" style="flex:1;min-width:0;padding:10px 14px;font-size:0.9rem">
               <button type="button" id="sdSkinSearchBtn" class="mc-btn-green mc-btn--sm">Lookup</button>
@@ -48,15 +48,15 @@ export function buildSkinsHtml() {
         </div>
 
         <div class="sd-col-7">
-          <div id="sdSkinStudioStage" class="sd-skin-stage" style="min-height:430px" aria-label="3D Skin Viewer Viewport">
+          <div id="sdSkinStudioStage" class="sd-skin-stage" data-plane="4" data-parallax="0.12" style="min-height:430px" aria-label="3D Skin Viewer Viewport">
             <div class="sd-pixel" style="font-size:0.8rem;color:var(--mc-ink-muted)">Initializing 3D Skin Stage...</div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="sd-scene" aria-labelledby="skin-faq-title" data-reveal>
-      <div class="sd-shell">
+    <section class="sd-scene sd-spatial-bay" aria-labelledby="skin-faq-title" data-reveal>
+      <div class="sd-shell" data-plane="3">
         <h2 id="skin-faq-title" class="sd-h2">Frequently Asked Questions</h2>
         <div class="mt-6">
           <details class="sd-faq-item">
@@ -88,8 +88,8 @@ export function buildSkinsHtml() {
 
 export function buildGuidesHtml() {
   const bodyHtml = `
-    <section class="sd-scene sd-scene--hero" aria-labelledby="guides-title">
-      <div class="sd-shell">
+    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="guides-title">
+      <div class="sd-shell" data-plane="3">
         <span class="mc-badge mc-badge--cyan">${ICONS.book}<span>Editorial Documentation</span></span>
         <h1 id="guides-title" class="sd-display mt-4">GUIDES BUILT FROM REAL<br>TROUBLESHOOTING.</h1>
         <p class="sd-lead mt-4">
@@ -104,7 +104,7 @@ export function buildGuidesHtml() {
         </div>
 
         <div class="sd-grid-3 mt-6">
-          <article class="mc-panel p-6" data-guide-topic="performance">
+          <article class="mc-panel p-6" data-plane="4" data-guide-topic="performance">
             <h2 class="sd-h3">FPS Optimization for Low-End PCs</h2>
             <p class="sd-copy mt-3" style="font-size:0.9rem">
               Learn what Sodium, Lithium, FerriteCore, Entity Culling, and SculkDock's Safe-GPU fallback change mechanically on 4-8 GB laptops.
@@ -112,7 +112,7 @@ export function buildGuidesHtml() {
             <a href="/fps-booster-minecraft" class="mc-btn-green mc-btn--sm mt-5">Read FPS Guide ${ICONS.arrow}</a>
           </article>
 
-          <article class="mc-panel p-6" data-guide-topic="launchers">
+          <article class="mc-panel p-6" data-plane="4" data-guide-topic="launchers">
             <h2 class="sd-h3">TLauncher & TL Legacy Mod Setup</h2>
             <p class="sd-copy mt-3" style="font-size:0.9rem">
               Auto-detect game folders, eliminate duplicate Fabric API traps, align Eclipse Temurin Java 21, and reuse existing libraries cleanly.
@@ -120,7 +120,7 @@ export function buildGuidesHtml() {
             <a href="/tlauncher-mod-installer" class="mc-btn-sculk mc-btn--sm mt-5">Read Launcher Guide ${ICONS.arrow}</a>
           </article>
 
-          <article class="mc-panel p-6" data-guide-topic="coop">
+          <article class="mc-panel p-6" data-plane="4" data-guide-topic="coop">
             <h2 class="sd-h3">7-Step Complete App Walkthrough</h2>
             <p class="sd-copy mt-3" style="font-size:0.9rem">
               Step from initial detection through Crash Doctor diagnostics and Pinggy Co-Op LAN hosting with interactive or plain reading modes.
@@ -144,8 +144,8 @@ export function buildGuidesHtml() {
 
 export function buildFpsBoosterHtml() {
   const bodyHtml = `
-    <section class="sd-scene sd-scene--hero" aria-labelledby="fps-title">
-      <div class="sd-shell">
+    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="fps-title">
+      <div class="sd-shell" data-plane="3">
         <span class="mc-badge mc-badge--green">${ICONS.sword}<span>Optimization Mechanics · Transparent Guide</span></span>
         <h1 id="fps-title" class="sd-display mt-4">SMOOTH FRAME PACING.<br>NO SNAKE-OIL CLAIMS.</h1>
         <p class="sd-lead mt-4">
@@ -153,19 +153,19 @@ export function buildFpsBoosterHtml() {
         </p>
 
         <div class="sd-grid-3 mt-8">
-          <div class="mc-panel p-6">
+          <div class="mc-panel p-6" data-plane="4">
             <h2 class="sd-h3">Sodium (Render Pipeline)</h2>
             <p class="sd-copy mt-3" style="font-size:0.9rem">
               Replaces legacy immediate-mode chunk rendering with modern vertex buffering and frustum culling to sharply reduce CPU draw-call overhead.
             </p>
           </div>
-          <div class="mc-panel p-6">
+          <div class="mc-panel p-6" data-plane="4">
             <h2 class="sd-h3">Lithium & FerriteCore</h2>
             <p class="sd-copy mt-3" style="font-size:0.9rem">
               Lithium streamlines block physics and entity AI ticks while FerriteCore compacts internal blockstate structures so 4–8 GB systems swap less.
             </p>
           </div>
-          <div class="mc-panel p-6">
+          <div class="mc-panel p-6" data-plane="4">
             <h2 class="sd-h3">Safe-GPU Mode (Intel iGPUs)</h2>
             <p class="sd-copy mt-3" style="font-size:0.9rem">
               In SculkDock v${RELEASE.version}, older Intel HD / WDDM drivers that fail Chromium hardware acceleration drop cleanly into software-rendered <code class="sd-mono">--safe-gpu</code> mode.
@@ -173,7 +173,7 @@ export function buildFpsBoosterHtml() {
           </div>
         </div>
 
-        <div class="mc-panel p-6 mt-8">
+        <div class="mc-panel p-6 mt-8" data-plane="2">
           <h2 class="sd-h3">Recommended Starting Envelope by RAM</h2>
           <div class="sd-table-wrap mt-4">
             <table class="sd-table">
@@ -208,8 +208,8 @@ export function buildFpsBoosterHtml() {
 
 export function buildTlauncherHtml() {
   const bodyHtml = `
-    <section class="sd-scene sd-scene--hero" aria-labelledby="tl-title">
-      <div class="sd-shell">
+    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="tl-title">
+      <div class="sd-shell" data-plane="3">
         <span class="mc-badge mc-badge--cyan">${ICONS.chest}<span>Multi-Launcher Compatibility</span></span>
         <h1 id="tl-title" class="sd-display mt-4">MOD TLAUNCHER & TL LEGACY<br>WITHOUT FOLDER GUESSWORK.</h1>
         <p class="sd-lead mt-4">
@@ -217,13 +217,13 @@ export function buildTlauncherHtml() {
         </p>
 
         <div class="sd-grid-2 mt-8">
-          <div class="mc-panel p-6">
+          <div class="mc-panel p-6" data-plane="4">
             <h2 class="sd-h3">1. Auto-Discovery & Asset Reuse</h2>
             <p class="sd-copy mt-3" style="font-size:0.92rem">
               Instead of duplicating gigabytes of vanilla <code class="sd-mono">assets/</code> and <code class="sd-mono">libraries/</code>, SculkDock reuses existing TL Legacy stores and provides one-click <strong style="color:#ffffff">Open Legacy</strong> or integrated Play Bar launch options.
             </p>
           </div>
-          <div class="mc-panel p-6">
+          <div class="mc-panel p-6" data-plane="4">
             <h2 class="sd-h3">2. Catching Installation Faults Early</h2>
             <p class="sd-copy mt-3" style="font-size:0.92rem">
               No manager can prevent every third-party mod defect, but recursive dependency matching, SHA-512 hash checking, Java 8/17/21 isolation, and duplicate JAR detection eliminate most manual installation crashes before boot.

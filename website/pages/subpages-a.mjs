@@ -2,8 +2,8 @@ import { ICONS, RELEASE, renderPage } from '../layout.mjs';
 
 export function buildFeaturesHtml() {
   const bodyHtml = `
-    <section class="sd-scene sd-scene--hero" aria-labelledby="feat-title">
-      <div class="sd-shell">
+    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="feat-title">
+      <div class="sd-shell" data-plane="3">
         <span class="mc-badge mc-badge--green">${ICONS.anvil}<span>Features Lab · v${RELEASE.version}</span></span>
         <h1 id="feat-title" class="sd-display mt-4">BUILT LIKE A COCKPIT.<br>NOT ANOTHER FOLDER.</h1>
         <p class="sd-lead mt-4">
@@ -12,7 +12,7 @@ export function buildFeaturesHtml() {
 
         <div class="sd-grid-12 mt-8">
           <div class="sd-col-6">
-            <div class="mc-panel p-6">
+            <div class="mc-panel p-6" data-plane="4">
               <h2 class="sd-h3">Interactive Crash Doctor Sandbox</h2>
               <p class="sd-copy mt-2" style="font-size:0.9rem">
                 Test how SculkDock inspects <code class="sd-mono">latest.log</code> faults before changing a single byte of your instance.
@@ -22,12 +22,12 @@ export function buildFeaturesHtml() {
                 <button type="button" class="sd-tab" data-feat-crash="conflict">Duplicate ID</button>
                 <button type="button" class="sd-tab" data-feat-crash="java">Java Mismatch</button>
               </div>
-              <div id="sdFeatCrashOut" class="mc-well p-5 mt-4"></div>
+              <div id="sdFeatCrashOut" class="mc-well p-5 mt-4" data-plane="5"></div>
             </div>
           </div>
 
           <div class="sd-col-6">
-            <div class="sd-app-frame">
+            <div class="sd-app-frame" data-plane="4" data-parallax="0.16">
               <div class="sd-app-frame-bar">
                 <span>CRASH DOCTOR · REAL BUILD CAPTURE</span>
                 <span class="mc-badge mc-badge--amber">latest.log + Vault</span>
@@ -39,46 +39,46 @@ export function buildFeaturesHtml() {
       </div>
     </section>
 
-    <section class="sd-scene" aria-labelledby="feat-systems-title" data-reveal>
-      <div class="sd-shell">
+    <section class="sd-scene sd-spatial-bay" aria-labelledby="feat-systems-title" data-reveal>
+      <div class="sd-shell" data-plane="3">
         <h2 id="feat-systems-title" class="sd-h2">Core Architecture Systems</h2>
         <div class="sd-grid-3 mt-6">
-          <article class="mc-panel p-6">
+          <article class="mc-panel p-6" data-plane="4">
             <div class="mb-4">${ICONS.emerald}</div>
             <h3 class="sd-h3">Zero-Freeze Async Verifier</h3>
             <p class="sd-copy mt-2" style="font-size:0.9rem">
               Uses asynchronous size pre-checks, streaming SHA-1 verification across 5,000+ assets, and periodic <code class="sd-mono">setImmediate</code> yields so Windows stays responsive.
             </p>
           </article>
-          <article class="mc-panel p-6">
+          <article class="mc-panel p-6" data-plane="4">
             <div class="mb-4">${ICONS.chest}</div>
             <h3 class="sd-h3">Vault Snapshots</h3>
             <p class="sd-copy mt-2" style="font-size:0.9rem">
               Captures content-addressed checkpoints of <code class="sd-mono">mods/</code> and <code class="sd-mono">config/</code> prior to changes while leaving world <code class="sd-mono">saves/</code> untouched.
             </p>
           </article>
-          <article class="mc-panel p-6">
+          <article class="mc-panel p-6" data-plane="4">
             <div class="mb-4">${ICONS.compass}</div>
             <h3 class="sd-h3">Portable Temurin Java</h3>
             <p class="sd-copy mt-2" style="font-size:0.9rem">
               Provisions SHA-256 verified Eclipse Temurin 8/17/21 runtimes inside AppData cleanly with zero System PATH edits or admin elevation.
             </p>
           </article>
-          <article class="mc-panel p-6">
+          <article class="mc-panel p-6" data-plane="4">
             <div class="mb-4">${ICONS.lan}</div>
             <h3 class="sd-h3">Co-Op TCP Relay</h3>
             <p class="sd-copy mt-2" style="font-size:0.9rem">
               Detects listening Open to LAN Java ports via <code class="sd-mono">tasklist</code> + <code class="sd-mono">netstat</code> and streams over Pinggy TLS:443, JS <code class="sd-mono">ssh2</code>, or Bore CLI.
             </p>
           </article>
-          <article class="mc-panel p-6">
+          <article class="mc-panel p-6" data-plane="4">
             <div class="mb-4">${ICONS.sword}</div>
             <h3 class="sd-h3">Friends Squad (Ed25519)</h3>
             <p class="sd-copy mt-2" style="font-size:0.9rem">
               Cryptographic <code class="sd-mono">SD-FR1:</code> cards protected via Windows DPAPI and synced through Cloudflare Workers Durable Objects for 1-click joining.
             </p>
           </article>
-          <article class="mc-panel p-6">
+          <article class="mc-panel p-6" data-plane="4">
             <div class="mb-4">${ICONS.redstone}</div>
             <h3 class="sd-h3">Safe-GPU Legacy Mode</h3>
             <p class="sd-copy mt-2" style="font-size:0.9rem">
@@ -87,7 +87,7 @@ export function buildFeaturesHtml() {
           </article>
         </div>
 
-        <div class="sd-table-wrap mt-8">
+        <div class="sd-table-wrap mt-8" data-plane="2">
           <table class="sd-table">
             <thead>
               <tr>
@@ -136,15 +136,15 @@ export function buildFeaturesHtml() {
 
 export function buildModpacksHtml() {
   const bodyHtml = `
-    <section class="sd-scene sd-scene--hero" aria-labelledby="mp-title">
-      <div class="sd-shell">
+    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="mp-title">
+      <div class="sd-shell" data-plane="3">
         <span class="mc-badge mc-badge--cyan">${ICONS.anvil}<span>Hardware Fit Advisor · Live Modrinth v2</span></span>
         <h1 id="mp-title" class="sd-display mt-4">TUNE MODPACKS TO THE<br>PC YOU ACTUALLY OWN.</h1>
         <p class="sd-lead mt-4">
           Pick a representative hardware tier below—or test your browser's privacy-capped hints—to inspect safe JVM <code class="sd-mono">-Xmx</code> allocations and filter live Modrinth modpacks cleanly.
         </p>
 
-        <div class="mc-panel p-6 mt-8">
+        <div class="mc-panel p-6 mt-8" data-plane="4">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="sd-tabs" id="sdRigButtons" role="group" aria-label="Hardware tier selection">
               <button type="button" class="sd-tab" data-rig-key="potato" aria-pressed="false">Legacy · 4 GB</button>
@@ -163,7 +163,7 @@ export function buildModpacksHtml() {
               <p id="sdRigDesc" class="sd-copy mt-2" style="font-size:0.92rem"></p>
               <div id="sdRigChips" class="flex flex-wrap gap-2 mt-4"></div>
             </div>
-            <div class="mc-slot p-5">
+            <div class="mc-slot p-5" data-plane="5">
               <div class="flex justify-between sd-pixel" style="font-size:0.72rem">
                 <span>Safe JVM Allocation</span>
                 <span id="sdRigXmx" style="color:#55ff55">6 GB Safe -Xmx</span>
@@ -178,8 +178,8 @@ export function buildModpacksHtml() {
       </div>
     </section>
 
-    <section class="sd-scene" aria-labelledby="mp-live-title">
-      <div class="sd-shell">
+    <section id="sdModpacksLiveSection" class="sd-scene sd-spatial-bay" aria-labelledby="mp-live-title">
+      <div class="sd-shell" data-plane="3">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 id="mp-live-title" class="sd-h2">Live Modrinth Modpack Scorer</h2>
@@ -210,9 +210,9 @@ export function buildModpacksHtml() {
 
 export function buildDownloadHtml() {
   const bodyHtml = `
-    <section class="sd-scene sd-scene--hero" aria-labelledby="dl-title">
+    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="dl-title">
       <div class="sd-shell sd-grid-12">
-        <div class="sd-col-7">
+        <div class="sd-col-7" data-plane="3">
           <div class="flex flex-wrap gap-2">
             <span class="mc-badge mc-badge--green">v${RELEASE.version} · Latest Stable</span>
             <span class="mc-badge">Windows 10 / 11 x64</span>
@@ -231,12 +231,12 @@ export function buildDownloadHtml() {
             <a href="${RELEASE.releaseUrl}" target="_blank" rel="noopener noreferrer" class="mc-btn mc-btn--lg">Release Notes</a>
           </div>
 
-          <div class="mc-panel p-5 mt-6">
+          <div class="mc-panel p-5 mt-6" data-plane="4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <strong class="sd-pixel" style="font-size:0.84rem">Verify Installer SHA-256 (PowerShell)</strong>
               <button type="button" class="mc-btn mc-btn--sm" data-copy-text="Get-FileHash .\\${RELEASE.exeName} -Algorithm SHA256" data-copied-label="COPIED">Copy Command</button>
             </div>
-            <pre class="mc-well p-4 mt-3 sd-mono" style="margin-bottom:0;overflow-x:auto;font-size:0.84rem;color:#55ff55">Get-FileHash .\\${RELEASE.exeName} -Algorithm SHA256</pre>
+            <pre class="mc-well p-4 mt-3 sd-mono" data-plane="2" style="margin-bottom:0;overflow-x:auto;font-size:0.84rem;color:#55ff55">Get-FileHash .\\${RELEASE.exeName} -Algorithm SHA256</pre>
             <div class="sd-mono mt-3" style="font-size:0.78rem;color:var(--mc-ink-body);overflow-wrap:anywhere">
               Expected SHA-256: <span style="color:#ffffff">${RELEASE.sha256}</span>
             </div>
@@ -244,7 +244,7 @@ export function buildDownloadHtml() {
         </div>
 
         <div class="sd-col-5" style="display:grid;gap:16px">
-          <div class="mc-panel p-6">
+          <div class="mc-panel p-6" data-plane="4" data-parallax="0.12">
             <h2 class="sd-h3">Windows SmartScreen Notice</h2>
             <p class="sd-copy mt-3" style="font-size:0.9rem">
               Because SculkDock is an independent open-source project without a paid commercial EV code-signing certificate, Windows Defender SmartScreen may show an "Unknown Publisher" prompt on first launch.
@@ -254,7 +254,7 @@ export function buildDownloadHtml() {
             </p>
           </div>
 
-          <div class="mc-panel p-6">
+          <div class="mc-panel p-6" data-plane="4">
             <h2 class="sd-h3">System Requirements</h2>
             <ul class="mt-3" style="margin:0;padding-left:18px;display:grid;gap:8px;color:var(--mc-ink-body);font-size:0.9rem">
               <li>Windows 10 or Windows 11 (64-bit x64)</li>
@@ -305,8 +305,8 @@ export function buildTutorialHtml() {
     .join('\n');
 
   const bodyHtml = `
-    <section class="sd-scene sd-scene--hero" aria-labelledby="tut-title">
-      <div class="sd-shell">
+    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="tut-title">
+      <div class="sd-shell" data-plane="3">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span class="mc-badge mc-badge--green">${ICONS.book}<span>Interactive Walkthrough · 7 Steps</span></span>
@@ -319,13 +319,13 @@ export function buildTutorialHtml() {
 
         <div class="sd-grid-12 mt-6">
           <div class="sd-col-4">
-            <div id="sdTutStepList" class="mc-well p-3" style="display:grid;gap:6px">
+            <div id="sdTutStepList" class="mc-well sd-tut-rail p-3" data-plane="2" style="display:grid;gap:6px">
               ${stepBtns}
             </div>
           </div>
 
           <div class="sd-col-8">
-            <div class="mc-panel p-6">
+            <div class="mc-panel p-6" data-plane="4">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <span id="sdTutCounter" class="sd-pixel" style="font-size:0.78rem;color:#55ff55">STEP 01 OF 07</span>
                 <div class="flex gap-2">

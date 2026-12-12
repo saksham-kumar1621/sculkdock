@@ -1,4 +1,5 @@
-import { getQualityTier, onQualityChange, type QualityTier } from './core';
+import { getQualityTier, onQualityChange } from './core';
+import { initScrollTriggerSystem, refreshScrollTriggerSystem } from './scrollStages';
 
 /**
  * Centralized Global Motion Engine for SculkDock Website
@@ -73,7 +74,7 @@ function scrambleTagText(el: HTMLElement): void {
   label.dataset.scrambled = '1';
 
   let frame = 0;
-  const totalFrames = 14;
+  const totalFrames = 8;
   const step = () => {
     if (getQualityTier() === 'lightweight') {
       label.textContent = target;
@@ -93,7 +94,7 @@ function scrambleTagText(el: HTMLElement): void {
     label.textContent = out;
     frame++;
     if (frame <= totalFrames) {
-      window.setTimeout(() => requestAnimationFrame(step), 26);
+      window.setTimeout(() => requestAnimationFrame(step), 18);
     } else {
       label.textContent = target;
     }
@@ -160,11 +161,16 @@ function initElementRevealSystem(): void {
     }
   });
 
-  // Stagger sibling panels, slots, and table rows automatically
+  // Stagger sibling panels, slots, and table rows automatically when not GSAP-owned
   document.querySelectorAll<HTMLElement>('.sd-grid-3, .sd-grid-2, .sd-stat-grid').forEach((grid) => {
     Array.from(grid.children).forEach((child, i) => {
       const el = child as HTMLElement;
-      if (el.matches('.mc-panel, .mc-slot, article, .sd-app-frame') && !el.hasAttribute('data-anim')) {
+      const isGsapOwned =
+        el.hasAttribute('data-plane') ||
+        el.hasAttribute('data-parallax') ||
+        el.classList.contains('sd-closing-monolith') ||
+        Boolean(el.closest('#sdShowcaseSection'));
+      if (!isGsapOwned && el.matches('.mc-panel, .mc-slot, article, .sd-app-frame') && !el.hasAttribute('data-anim')) {
         el.setAttribute('data-anim', 'block');
         el.style.setProperty('--stagger-delay', `${Math.min(i * 40, 140)}ms`);
       }
@@ -224,80 +230,6 @@ function initElementRevealSystem(): void {
   }, 4200);
 }
 
-function initHeroTiltParallax(): void {
-  const stage = document.getElementById('sdHeroStage');
-  const win = stage?.querySelector<HTMLElement>('.sd-hero-window');
-  if (!stage || !win) return;
-
-  let curRx = 1.5;
-  let curRy = -2.5;
-  let tgtRx = 1.5;
-  let tgtRy = -2.5;
-  let raf = 0;
-
-  const tick = () => {
-    raf = 0;
-    if (getQualityTier() === 'lightweight') {
-      win.style.transform = '';
-      return;
-    }
-    curRx += (tgtRx - curRx) * 0.12;
-    curRy += (tgtRy - curRy) * 0.12;
-    win.style.transform = `scale(0.985) rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg)`;
-    if (Math.abs(tgtRx - curRx) > 0.03 || Math.abs(tgtRy - curRy) > 0.03) {
-      raf = requestAnimationFrame(tick);
-    }
-  };
-
-  stage.addEventListener(
-    'pointermove',
-    (ev) => {
-      if (getQualityTier() !== 'high') return;
-      const rect = stage.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const nx = (ev.clientX - rect.left) / rect.width - 0.5;
-      const ny = (ev.clientY - rect.top) / rect.height - 0.5;
-      tgtRy = nx * 6.5;
-      tgtRx = -ny * 5.0;
-      if (!raf) raf = requestAnimationFrame(tick);
-    },
-    { passive: true }
-  );
-
-  stage.addEventListener('pointerleave', () => {
-    tgtRx = 1.5;
-    tgtRy = -2.5;
-    if (!raf && getQualityTier() === 'high') raf = requestAnimationFrame(tick);
-  });
-}
-
-function initAmbientScrollParallax(): void {
-  const grid = document.querySelector<HTMLElement>('.sd-ambient-grid');
-  if (!grid) return;
-
-  let pending = false;
-  const update = () => {
-    pending = false;
-    if (getQualityTier() === 'lightweight') {
-      grid.style.transform = '';
-      return;
-    }
-    const y = (window.scrollY || 0) * -0.04;
-    grid.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
-  };
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!pending && getQualityTier() !== 'lightweight') {
-        pending = true;
-        requestAnimationFrame(update);
-      }
-    },
-    { passive: true }
-  );
-}
-
 function initAccordionMotion(): void {
   document.querySelectorAll<HTMLDetailsElement>('.sd-faq-item').forEach((details) => {
     const body = details.querySelector<HTMLElement>('p');
@@ -312,8 +244,7 @@ function initAccordionMotion(): void {
 export function initGlobalMotion(): void {
   splitHeroWords();
   initElementRevealSystem();
-  initHeroTiltParallax();
-  initAmbientScrollParallax();
+  initScrollTriggerSystem();
   initAccordionMotion();
 
   onQualityChange((tier) => {
@@ -321,8 +252,7 @@ export function initGlobalMotion(): void {
       document.querySelectorAll<HTMLElement>('[data-reveal], [data-anim], .sd-display').forEach((el) => {
         el.classList.add('is-revealed');
       });
-      const win = document.querySelector<HTMLElement>('.sd-hero-window');
-      if (win) win.style.transform = '';
     }
+    refreshScrollTriggerSystem();
   });
 }

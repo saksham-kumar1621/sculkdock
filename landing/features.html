@@ -87,8 +87,8 @@
 
   <main id="main-content" class="sd-main">
     
-    <section class="sd-scene sd-scene--hero" aria-labelledby="feat-title">
-      <div class="sd-shell">
+    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="feat-title">
+      <div class="sd-shell" data-plane="3">
         <span class="mc-badge mc-badge--green"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="3" fill="#4f545e"/><rect x="2" y="3" width="12" height="1" fill="#7c8291"/><rect x="4" y="6" width="8" height="2" fill="#3a3e47"/><rect x="6" y="8" width="4" height="3" fill="#4a4f59"/><rect x="3" y="11" width="10" height="3" fill="#363942"/></svg><span>Features Lab · v1.1.3</span></span>
         <h1 id="feat-title" class="sd-display mt-4">BUILT LIKE A COCKPIT.<br>NOT ANOTHER FOLDER.</h1>
         <p class="sd-lead mt-4">
@@ -97,7 +97,7 @@
 
         <div class="sd-grid-12 mt-8">
           <div class="sd-col-6">
-            <div class="mc-panel p-6">
+            <div class="mc-panel p-6" data-plane="4">
               <h2 class="sd-h3">Interactive Crash Doctor Sandbox</h2>
               <p class="sd-copy mt-2" style="font-size:0.9rem">
                 Test how SculkDock inspects <code class="sd-mono">latest.log</code> faults before changing a single byte of your instance.
@@ -107,12 +107,12 @@
                 <button type="button" class="sd-tab" data-feat-crash="conflict">Duplicate ID</button>
                 <button type="button" class="sd-tab" data-feat-crash="java">Java Mismatch</button>
               </div>
-              <div id="sdFeatCrashOut" class="mc-well p-5 mt-4"></div>
+              <div id="sdFeatCrashOut" class="mc-well p-5 mt-4" data-plane="5"></div>
             </div>
           </div>
 
           <div class="sd-col-6">
-            <div class="sd-app-frame">
+            <div class="sd-app-frame" data-plane="4" data-parallax="0.16">
               <div class="sd-app-frame-bar">
                 <span>CRASH DOCTOR · REAL BUILD CAPTURE</span>
                 <span class="mc-badge mc-badge--amber">latest.log + Vault</span>
@@ -124,46 +124,46 @@
       </div>
     </section>
 
-    <section class="sd-scene" aria-labelledby="feat-systems-title" data-reveal>
-      <div class="sd-shell">
+    <section class="sd-scene sd-spatial-bay" aria-labelledby="feat-systems-title" data-reveal>
+      <div class="sd-shell" data-plane="3">
         <h2 id="feat-systems-title" class="sd-h2">Core Architecture Systems</h2>
         <div class="sd-grid-3 mt-6">
-          <article class="mc-panel p-6">
+          <article class="mc-panel p-6" data-plane="4">
             <div class="mb-4"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="2" width="6" height="12" fill="#00dc82"/><rect x="3" y="4" width="10" height="8" fill="#00dc82"/><rect x="5" y="3" width="4" height="2" fill="#a7f3d0"/><rect x="9" y="5" width="3" height="6" fill="#059669"/><rect x="6" y="6" width="3" height="4" fill="#34d399"/></svg></div>
             <h3 class="sd-h3">Zero-Freeze Async Verifier</h3>
             <p class="sd-copy mt-2" style="font-size:0.9rem">
               Uses asynchronous size pre-checks, streaming SHA-1 verification across 5,000+ assets, and periodic <code class="sd-mono">setImmediate</code> yields so Windows stays responsive.
             </p>
           </article>
-          <article class="mc-panel p-6">
+          <article class="mc-panel p-6" data-plane="4">
             <div class="mb-4"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="#9c6a32"/><rect x="2" y="2" width="12" height="2" fill="#c78b47"/><rect x="2" y="6" width="12" height="2" fill="#2b2116"/><rect x="7" y="5" width="2" height="4" fill="#d4d4d8"/><rect x="1" y="1" width="14" height="1" fill="#0d0e11"/><rect x="1" y="14" width="14" height="1" fill="#0d0e11"/><rect x="1" y="2" width="1" height="12" fill="#0d0e11"/><rect x="14" y="2" width="1" height="12" fill="#0d0e11"/></svg></div>
             <h3 class="sd-h3">Vault Snapshots</h3>
             <p class="sd-copy mt-2" style="font-size:0.9rem">
               Captures content-addressed checkpoints of <code class="sd-mono">mods/</code> and <code class="sd-mono">config/</code> prior to changes while leaving world <code class="sd-mono">saves/</code> untouched.
             </p>
           </article>
-          <article class="mc-panel p-6">
+          <article class="mc-panel p-6" data-plane="4">
             <div class="mb-4"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2z" fill="#3c4454"/><path d="M5 3h6v1h2v6h-2v2H5v-2H3V4h2V3z" fill="#8d99ae"/><rect x="4" y="5" width="8" height="6" fill="#232833"/><rect x="5" y="4" width="6" height="8" fill="#232833"/><rect x="7" y="4" width="2" height="4" fill="#ef4444"/><rect x="7" y="8" width="2" height="4" fill="#cbd5e1"/><rect x="7" y="7" width="2" height="2" fill="#f8fafc"/></svg></div>
             <h3 class="sd-h3">Portable Temurin Java</h3>
             <p class="sd-copy mt-2" style="font-size:0.9rem">
               Provisions SHA-256 verified Eclipse Temurin 8/17/21 runtimes inside AppData cleanly with zero System PATH edits or admin elevation.
             </p>
           </article>
-          <article class="mc-panel p-6">
+          <article class="mc-panel p-6" data-plane="4">
             <div class="mb-4"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="8" fill="#0e5961"/><rect x="3" y="4" width="10" height="6" fill="#073035"/><rect x="4" y="5" width="2" height="2" fill="#56f2e2"/><rect x="10" y="5" width="2" height="2" fill="#56f2e2"/><rect x="6" y="8" width="4" height="1" fill="#45f99c"/><rect x="7" y="11" width="2" height="3" fill="#4c5060"/><rect x="4" y="13" width="8" height="2" fill="#787e94"/></svg></div>
             <h3 class="sd-h3">Co-Op TCP Relay</h3>
             <p class="sd-copy mt-2" style="font-size:0.9rem">
               Detects listening Open to LAN Java ports via <code class="sd-mono">tasklist</code> + <code class="sd-mono">netstat</code> and streams over Pinggy TLS:443, JS <code class="sd-mono">ssh2</code>, or Bore CLI.
             </p>
           </article>
-          <article class="mc-panel p-6">
+          <article class="mc-panel p-6" data-plane="4">
             <div class="mb-4"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="11" y="2" width="3" height="3" fill="#22d3ee"/><rect x="9" y="4" width="3" height="3" fill="#06b6d4"/><rect x="7" y="6" width="3" height="3" fill="#22d3ee"/><rect x="5" y="8" width="3" height="3" fill="#0891b2"/><rect x="3" y="8" width="2" height="2" fill="#78350f"/><rect x="6" y="11" width="2" height="2" fill="#78350f"/><rect x="2" y="12" width="2" height="2" fill="#92400e"/></svg></div>
             <h3 class="sd-h3">Friends Squad (Ed25519)</h3>
             <p class="sd-copy mt-2" style="font-size:0.9rem">
               Cryptographic <code class="sd-mono">SD-FR1:</code> cards protected via Windows DPAPI and synced through Cloudflare Workers Durable Objects for 1-click joining.
             </p>
           </article>
-          <article class="mc-panel p-6">
+          <article class="mc-panel p-6" data-plane="4">
             <div class="mb-4"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="3" width="4" height="2" fill="#ef4444"/><rect x="4" y="5" width="8" height="5" fill="#dc2626"/><rect x="5" y="4" width="3" height="2" fill="#f87171"/><rect x="5" y="10" width="6" height="2" fill="#991b1b"/><rect x="7" y="12" width="2" height="2" fill="#7f1d1d"/></svg></div>
             <h3 class="sd-h3">Safe-GPU Legacy Mode</h3>
             <p class="sd-copy mt-2" style="font-size:0.9rem">
@@ -172,7 +172,7 @@
           </article>
         </div>
 
-        <div class="sd-table-wrap mt-8">
+        <div class="sd-table-wrap mt-8" data-plane="2">
           <table class="sd-table">
             <thead>
               <tr>

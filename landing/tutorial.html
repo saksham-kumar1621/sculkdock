@@ -87,8 +87,8 @@
 
   <main id="main-content" class="sd-main">
     
-    <section class="sd-scene sd-scene--hero" aria-labelledby="tut-title">
-      <div class="sd-shell">
+    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="tut-title">
+      <div class="sd-shell" data-plane="3">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span class="mc-badge mc-badge--green"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="2" width="10" height="12" fill="#7c2d12"/><rect x="4" y="3" width="8" height="10" fill="#9a3412"/><rect x="5" y="4" width="7" height="8" fill="#fef3c7"/><rect x="6" y="5" width="4" height="1" fill="#92400e"/><rect x="6" y="7" width="5" height="1" fill="#92400e"/></svg><span>Interactive Walkthrough · 7 Steps</span></span>
@@ -101,7 +101,7 @@
 
         <div class="sd-grid-12 mt-6">
           <div class="sd-col-4">
-            <div id="sdTutStepList" class="mc-well p-3" style="display:grid;gap:6px">
+            <div id="sdTutStepList" class="mc-well sd-tut-rail p-3" data-plane="2" style="display:grid;gap:6px">
               <button type="button" class="sd-tab is-active" style="text-align:left;width:100%" data-step-idx="0">01 · Detect Installations</button>
 <button type="button" class="sd-tab" style="text-align:left;width:100%" data-step-idx="1">02 · Tune Hardware & -Xmx</button>
 <button type="button" class="sd-tab" style="text-align:left;width:100%" data-step-idx="2">03 · Live Modrinth Catalog</button>
@@ -113,7 +113,7 @@
           </div>
 
           <div class="sd-col-8">
-            <div class="mc-panel p-6">
+            <div class="mc-panel p-6" data-plane="4">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <span id="sdTutCounter" class="sd-pixel" style="font-size:0.78rem;color:#55ff55">STEP 01 OF 07</span>
                 <div class="flex gap-2">

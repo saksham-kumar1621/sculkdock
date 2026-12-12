@@ -87,9 +87,9 @@
 
   <main id="main-content" class="sd-main">
     
-    <section class="sd-scene sd-scene--hero" aria-labelledby="skin-title">
+    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="skin-title">
       <div class="sd-shell sd-grid-12">
-        <div class="sd-col-5">
+        <div class="sd-col-5" data-plane="3">
           <span class="mc-badge mc-badge--green"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="#c8a98a"/><rect x="3" y="3" width="10" height="3" fill="#3b2416"/><rect x="4" y="7" width="3" height="2" fill="#ffffff"/><rect x="5" y="7" width="2" height="2" fill="#00dc82"/><rect x="9" y="7" width="3" height="2" fill="#ffffff"/><rect x="9" y="7" width="2" height="2" fill="#00dc82"/><rect x="6" y="10" width="4" height="2" fill="#7c4a32"/></svg><span>3D Skin Studio · Zero Passwords</span></span>
           <h1 id="skin-title" class="sd-display mt-4">PREVIEW IN 3D.<br>EQUIP OFFLINE CLEANLY.</h1>
           <p class="sd-lead mt-4">
@@ -99,7 +99,7 @@
             Web Studio handles interactive 3D previewing and raw PNG exports. The SculkDock desktop app packages active skins offline into <code class="sd-mono">SculkDock-Active-Skin.zip</code> inside your Resource Packs cleanly.
           </p>
 
-          <div class="mc-panel p-5 mt-5" style="display:grid;gap:14px">
+          <div class="mc-panel p-5 mt-5" data-plane="4" style="display:grid;gap:14px">
             <div class="flex gap-2">
               <input id="sdSkinUserInput" type="text" placeholder="Enter Java username (e.g. Notch)" aria-label="Minecraft Java username" class="mc-well" style="flex:1;min-width:0;padding:10px 14px;font-size:0.9rem">
               <button type="button" id="sdSkinSearchBtn" class="mc-btn-green mc-btn--sm">Lookup</button>
@@ -133,15 +133,15 @@
         </div>
 
         <div class="sd-col-7">
-          <div id="sdSkinStudioStage" class="sd-skin-stage" style="min-height:430px" aria-label="3D Skin Viewer Viewport">
+          <div id="sdSkinStudioStage" class="sd-skin-stage" data-plane="4" data-parallax="0.12" style="min-height:430px" aria-label="3D Skin Viewer Viewport">
             <div class="sd-pixel" style="font-size:0.8rem;color:var(--mc-ink-muted)">Initializing 3D Skin Stage...</div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="sd-scene" aria-labelledby="skin-faq-title" data-reveal>
-      <div class="sd-shell">
+    <section class="sd-scene sd-spatial-bay" aria-labelledby="skin-faq-title" data-reveal>
+      <div class="sd-shell" data-plane="3">
         <h2 id="skin-faq-title" class="sd-h2">Frequently Asked Questions</h2>
         <div class="mt-6">
           <details class="sd-faq-item">
