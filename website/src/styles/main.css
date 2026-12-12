@@ -367,14 +367,16 @@ select {
 }
 
 /* Skip Link */
-.sd-skip-link {
+.sd-skip-link,
+a.sd-skip-link.mc-btn-green {
   position: fixed;
-  top: -100px;
+  top: -120px;
   left: 16px;
   z-index: 200;
 }
 
-.sd-skip-link:focus {
+.sd-skip-link:focus,
+a.sd-skip-link.mc-btn-green:focus {
   top: 16px;
 }
 
