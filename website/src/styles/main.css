@@ -123,15 +123,11 @@
 }
 
 #sdShowcaseSection {
-  padding-block: 10px 14px;
-}
-
-#sdShowcaseSection .sd-h2 {
-  font-size: clamp(1.2rem, 2.2vw, 1.85rem);
+  padding-block: clamp(54px, 7vw, 84px);
 }
 
 #sdShowcaseSection .sd-app-frame {
-  max-width: 740px;
+  max-width: 860px;
   margin-inline: auto;
 }
 
@@ -146,14 +142,10 @@
 
 #sdShowcaseSection #sdShowcaseImg {
   width: 100%;
-  height: clamp(240px, 42vh, 410px);
+  height: auto;
+  max-height: clamp(280px, 52vh, 520px);
   object-fit: contain;
   background: #0d1016;
-}
-
-#sdShowcaseSection .mc-well {
-  padding: 10px 14px;
-  margin-top: 10px;
 }
 
 /* Exploded Foreground Hero Chips (Plane 05) */

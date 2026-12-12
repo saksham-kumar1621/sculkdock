@@ -138,14 +138,12 @@ export function initScrollTriggerSystem(): void {
   activeMm.add(
     {
       isDesktop: '(min-width: 1024px)',
-      canPin: '(min-width: 1024px) and (min-height: 620px)',
       isMobile: '(max-width: 1023px)',
       reduceMotion: '(prefers-reduced-motion: reduce)',
     },
     (context) => {
-      const { isDesktop, canPin, reduceMotion } = context.conditions as {
+      const { isDesktop, reduceMotion } = context.conditions as {
         isDesktop: boolean;
-        canPin: boolean;
         isMobile: boolean;
         reduceMotion: boolean;
       };
@@ -238,86 +236,28 @@ export function initScrollTriggerSystem(): void {
       }
 
       // ---------------------------------------------------------------------
-      // SCENE 03 — BOUNDED PINNED COCKPIT WALKTHROUGH (Desktop + All Viewports)
+      // SCENE 03 — SPATIAL 3D COCKPIT ELEVATION (Unpinned for Fluid Scroll)
       // ---------------------------------------------------------------------
       const showcaseSection = document.getElementById('sdShowcaseSection');
-      const showcaseImgs = ['overview', 'discover', 'crash', 'modpacks', 'coop', 'friends', 'skins'];
-      const showcasePinXp = document.getElementById('sdShowcasePinXp');
       const showcaseFrame = showcaseSection?.querySelector<HTMLElement>('.sd-app-frame');
 
       if (showcaseSection && showcaseFrame) {
-        let lastStageIdx = -1;
-        const syncShowcaseStage = (p: number) => {
-          const clamped = Math.max(0.06, Math.min(1, p));
-          if (showcasePinXp) {
-            showcasePinXp.style.transform = `scaleX(${clamped.toFixed(3)})`;
+        gsap.fromTo(
+          showcaseFrame,
+          { y: isDesktop ? 42 : 20, scale: 0.94, rotationX: isDesktop ? 6 : 2 },
+          {
+            y: 0,
+            scale: 1,
+            rotationX: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: showcaseSection,
+              start: 'top 90%',
+              end: 'center 52%',
+              scrub: 0.45,
+            },
           }
-          const idx = Math.min(showcaseImgs.length - 1, Math.floor(p * showcaseImgs.length));
-          if (idx !== lastStageIdx) {
-            lastStageIdx = idx;
-            const targetBtn = document.querySelector<HTMLButtonElement>(`#sdShowcaseTabs [data-view="${showcaseImgs[idx]}"]`);
-            targetBtn?.click();
-          }
-        };
-
-        // Preload cockpit views cleanly so fast scrolling never stalls on blank images
-        ['discover', 'crash-doctor', 'modpacks', 'coop', 'friends-squad', 'skins'].forEach((name) => {
-          const im = new Image();
-          im.src = `./assets/screens/${name}.png`;
-        });
-
-        window.addEventListener(
-          'sculkdock:home-ready',
-          () => {
-            if (lastStageIdx >= 0) {
-              const btn = document.querySelector<HTMLButtonElement>(`#sdShowcaseTabs [data-view="${showcaseImgs[lastStageIdx]}"]`);
-              btn?.click();
-            }
-          },
-          { once: true }
         );
-
-        if (canPin && isHigh) {
-          const pinTl = gsap.timeline({
-            scrollTrigger: {
-              trigger: showcaseSection,
-              start: 'top 72px',
-              end: '+=1200',
-              pin: true,
-              pinSpacing: true,
-              scrub: 0.35,
-              anticipatePin: 1,
-              onUpdate(self) {
-                syncShowcaseStage(self.progress);
-              },
-            },
-          });
-
-          pinTl.fromTo(
-            showcaseFrame,
-            { scale: 0.965, rotationX: 3 },
-            { scale: 1, rotationX: 0, ease: 'none' },
-            0
-          );
-        } else {
-          gsap.from(showcaseFrame, {
-            y: 28,
-            scale: 0.97,
-            opacity: 0.75,
-            ease: 'power2.out',
-            duration: 0.55,
-            scrollTrigger: {
-              trigger: showcaseSection,
-              start: 'top 80%',
-              end: 'bottom 25%',
-              scrub: false,
-              toggleActions: 'play none none reverse',
-              onUpdate(self) {
-                syncShowcaseStage(self.progress);
-              },
-            },
-          });
-        }
       }
 
       // ---------------------------------------------------------------------

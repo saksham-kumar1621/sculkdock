@@ -103,13 +103,13 @@ export function buildHomeHtml() {
       </div>
     </section>
 
-    <!-- SCENE 03 — PINNED & SCROLL-SCRUBBED COCKPIT SHOWCASE -->
+    <!-- SCENE 03 — INTERACTIVE & AUTO-ANIMATED COCKPIT SHOWCASE -->
     <section id="sdShowcaseSection" class="sd-scene sd-spatial-bay" aria-labelledby="scene3-title">
       <div class="sd-shell">
         <div class="flex flex-wrap items-end justify-between gap-5" data-plane="3">
           <div>
-            <div class="sd-scene-tag">${ICONS.compass}<span>03 · Meet the Engine (Scroll-Synced Tour)</span></div>
-            <h2 id="scene3-title" class="sd-h2">Seven cockpit views. Scrubbed as you scroll.</h2>
+            <div class="sd-scene-tag">${ICONS.compass}<span>03 · Meet the Engine</span></div>
+            <h2 id="scene3-title" class="sd-h2">Seven cockpit views. One unified Deepslate engine.</h2>
           </div>
           <div class="sd-tabs" id="sdShowcaseTabs" role="tablist" aria-label="SculkDock desktop views">
             <button type="button" class="sd-tab is-active" data-view="overview" role="tab" aria-selected="true">Overview</button>
@@ -123,7 +123,7 @@ export function buildHomeHtml() {
         </div>
 
         <div class="mc-xp-bar mt-4" aria-hidden="true">
-          <div id="sdShowcasePinXp" class="mc-xp-fill sd-scrub-bar" style="transform:scaleX(0.25)"></div>
+          <div id="sdShowcasePinXp" class="mc-xp-fill sd-scrub-bar" style="transform:scaleX(0.14)"></div>
           <div class="mc-xp-notches"></div>
         </div>
 
@@ -132,7 +132,7 @@ export function buildHomeHtml() {
             <span id="sdShowcaseBar">SCULKDOCK v${RELEASE.version} — OVERVIEW & DEPENDENCY PIPELINE</span>
             <span class="mc-badge mc-badge--green">Authentic v${RELEASE.version} Capture</span>
           </div>
-          <img id="sdShowcaseImg" src="./assets/screens/overview.png" alt="SculkDock v${RELEASE.version} Overview workspace" width="1280" height="800" loading="lazy">
+          <img id="sdShowcaseImg" src="./assets/screens/overview.png" alt="SculkDock v${RELEASE.version} Overview workspace" width="1280" height="800" loading="eager">
         </div>
         <div class="mc-well p-4 mt-4" data-plane="5">
           <p id="sdShowcaseCaption" class="sd-copy" style="max-width:none;font-size:0.92rem">

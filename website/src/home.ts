@@ -180,23 +180,102 @@ function initShowcaseInspector(): void {
     },
   };
 
-  tabs.addEventListener('click', (ev) => {
-    const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-view]');
-    if (!btn) return;
-    const key = btn.getAttribute('data-view') || 'overview';
-    const data = views[key] || views.overview;
-    img.src = data.src;
+  const keys = Object.keys(views);
+  const preloadedViews = new Map<string, HTMLImageElement>();
+  Object.values(views).forEach(({ src }) => {
+    const pre = new Image();
+    pre.src = src;
+    pre.decode?.().catch(() => undefined);
+    preloadedViews.set(src, pre);
+  });
+
+  const xpBar = document.getElementById('sdShowcasePinXp');
+  const section = document.getElementById('sdShowcaseSection');
+  let activeIndex = 0;
+  let stepProgress = 0;
+  let lastTick = 0;
+  let isVisible = false;
+  let isPaused = false;
+  const STEP_DURATION_MS = 2800;
+
+  const activateView = (key: string, animate = true) => {
+    const idx = Math.max(0, keys.indexOf(key));
+    activeIndex = idx;
+    stepProgress = 0;
+    const data = views[keys[idx]] || views.overview;
+    const pre = preloadedViews.get(data.src);
+    img.src = pre?.src || data.src;
     img.alt = data.alt;
     bar.textContent = data.bar;
     caption.textContent = data.caption;
-    animateSwap(img, 'fade');
-    animateSwap(caption, 'y');
+    if (animate) {
+      animateSwap(img, 'fade');
+      animateSwap(caption, 'y');
+    }
     tabs.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => {
-      const active = b === btn;
+      const active = b.getAttribute('data-view') === keys[idx];
       b.setAttribute('aria-selected', active ? 'true' : 'false');
       b.classList.toggle('is-active', active);
     });
+    if (xpBar) {
+      xpBar.style.transform = `scaleX(${((idx + 0.12) / keys.length).toFixed(3)})`;
+    }
+  };
+
+  tabs.addEventListener('click', (ev) => {
+    const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-view]');
+    if (!btn) return;
+    activateView(btn.getAttribute('data-view') || 'overview', true);
   });
+
+  if (section) {
+    section.addEventListener('pointerenter', () => {
+      isPaused = true;
+    });
+    section.addEventListener('pointerleave', () => {
+      isPaused = false;
+      lastTick = performance.now();
+    });
+    section.addEventListener('focusin', () => {
+      isPaused = true;
+    });
+    section.addEventListener('focusout', () => {
+      isPaused = false;
+      lastTick = performance.now();
+    });
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          isVisible = Boolean(entries[0]?.isIntersecting);
+          if (isVisible) lastTick = performance.now();
+        },
+        { threshold: 0.18 }
+      );
+      io.observe(section);
+    } else {
+      isVisible = true;
+    }
+
+    const tick = (now: number) => {
+      if (lastTick === 0) lastTick = now;
+      const dt = Math.min(100, now - lastTick);
+      lastTick = now;
+
+      if (isVisible && !isPaused && getQualityTier() !== 'lightweight') {
+        stepProgress += dt / STEP_DURATION_MS;
+        if (stepProgress >= 1) {
+          const nextIdx = (activeIndex + 1) % keys.length;
+          activateView(keys[nextIdx], true);
+        } else if (xpBar) {
+          const total = (activeIndex + Math.max(0.12, stepProgress)) / keys.length;
+          xpBar.style.transform = `scaleX(${Math.min(1, total).toFixed(3)})`;
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
 }
 
 function initDependencyGraph(): void {
