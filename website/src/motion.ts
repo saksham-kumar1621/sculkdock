@@ -204,13 +204,13 @@ function initElementRevealSystem(): void {
         io.unobserve(el);
       });
     },
-    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    { threshold: 0.14, rootMargin: '0px 0px -10% 0px' }
   );
 
   const aboveFold: HTMLElement[] = [];
   animatedEls.forEach((el) => {
     const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight * 0.94) {
+    if (r.top < window.innerHeight * 0.85) {
       aboveFold.push(el);
     } else {
       io.observe(el);
@@ -223,11 +223,6 @@ function initElementRevealSystem(): void {
       if (el.getAttribute('data-anim') === 'tag') scrambleTagText(el);
     });
   }
-
-  // Guarantee no element remains hidden even under fast programmatic jumps
-  window.setTimeout(() => {
-    animatedEls.forEach((el) => el.classList.add('is-revealed'));
-  }, 4200);
 }
 
 function initAccordionMotion(): void {

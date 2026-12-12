@@ -1,13 +1,30 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 import { getQualityTier } from './core';
 
 gsap.registerPlugin(ScrollTrigger);
 
 let activeMm: gsap.MatchMedia | null = null;
 let pointerCleanup: (() => void) | null = null;
+let activeLenis: Lenis | null = null;
+let lenisTicker: ((time: number) => void) | null = null;
+let anchorCleanup: (() => void) | null = null;
 
 function killScrollEngine(): void {
+  if (anchorCleanup) {
+    anchorCleanup();
+    anchorCleanup = null;
+  }
+  if (lenisTicker) {
+    gsap.ticker.remove(lenisTicker);
+    lenisTicker = null;
+  }
+  if (activeLenis) {
+    activeLenis.destroy();
+    activeLenis = null;
+    document.documentElement.classList.remove('lenis', 'lenis-smooth');
+  }
   if (activeMm) {
     activeMm.revert();
     activeMm = null;
@@ -17,6 +34,40 @@ function killScrollEngine(): void {
     pointerCleanup = null;
   }
   ScrollTrigger.getAll().forEach((st) => st.kill());
+}
+
+function setupSmoothScroll(): void {
+  activeLenis = new Lenis({
+    duration: 1.05,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smoothWheel: true,
+    wheelMultiplier: 0.92,
+    touchMultiplier: 1.4,
+    autoRaf: false,
+  });
+
+  document.documentElement.classList.add('lenis', 'lenis-smooth');
+  activeLenis.on('scroll', ScrollTrigger.update);
+
+  lenisTicker = (time: number) => {
+    activeLenis?.raf(time * 1000);
+  };
+  gsap.ticker.add(lenisTicker);
+  gsap.ticker.lagSmoothing(0);
+
+  const onAnchorClick = (ev: Event) => {
+    const link = (ev.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+    if (!link || !activeLenis) return;
+    const hash = link.getAttribute('href');
+    if (!hash || hash === '#') return;
+    const target = document.querySelector<HTMLElement>(hash);
+    if (!target) return;
+    ev.preventDefault();
+    activeLenis.scrollTo(target, { offset: -74 });
+  };
+
+  document.addEventListener('click', onAnchorClick);
+  anchorCleanup = () => document.removeEventListener('click', onAnchorClick);
 }
 
 /**
@@ -102,6 +153,7 @@ export function initScrollTriggerSystem(): void {
       if (reduceMotion) return;
 
       const isHigh = getQualityTier() === 'high';
+      setupSmoothScroll();
 
       // ---------------------------------------------------------------------
       // PLANE 01-05 MULTI-LAYER PARALLAX (Scroll-Scrubbed)
@@ -265,14 +317,14 @@ export function initScrollTriggerSystem(): void {
       if (depSection) {
         const depNodes = depSection.querySelectorAll('.sd-graph-node-box');
         gsap.from(depNodes, {
-          x: isDesktop ? 26 : 12,
-          opacity: 0.25,
+          x: isDesktop ? 28 : 14,
+          opacity: 0.15,
           stagger: 0.08,
           ease: 'power2.out',
-          duration: 0.48,
+          duration: 0.52,
           scrollTrigger: {
             trigger: depSection,
-            start: 'top 78%',
+            start: 'top 74%',
             toggleActions: 'play none none reverse',
           },
         });
@@ -292,8 +344,8 @@ export function initScrollTriggerSystem(): void {
             ease: 'none',
             scrollTrigger: {
               trigger: crashSection,
-              start: 'top 80%',
-              end: 'center 42%',
+              start: 'top 76%',
+              end: 'center 40%',
               scrub: 0.45,
             },
           }
@@ -314,8 +366,8 @@ export function initScrollTriggerSystem(): void {
             ease: 'none',
             scrollTrigger: {
               trigger: coopSection,
-              start: 'top 82%',
-              end: 'center 48%',
+              start: 'top 76%',
+              end: 'center 44%',
               scrub: 0.4,
             },
           }
@@ -365,14 +417,15 @@ export function initScrollTriggerSystem(): void {
           });
         } else {
           gsap.from(panels, {
-            y: isDesktop ? 24 : 14,
-            rotationX: isDesktop ? 2 : 0,
-            stagger: 0.07,
-            duration: 0.52,
+            y: isDesktop ? 32 : 16,
+            opacity: 0.08,
+            rotationX: isDesktop ? 3 : 0,
+            stagger: 0.08,
+            duration: 0.56,
             ease: 'power2.out',
             scrollTrigger: {
               trigger: sec,
-              start: 'top 84%',
+              start: 'top 76%',
               toggleActions: 'play none none reverse',
             },
           });

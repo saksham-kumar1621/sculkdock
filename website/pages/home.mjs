@@ -3,7 +3,7 @@ import { ICONS, RELEASE, renderPage } from '../layout.mjs';
 export function buildHomeHtml() {
   const bodyHtml = `
     <!-- SCENE 01 — SPATIAL EXPLODED HERO STAGE (PLANES 01 -> 05) -->
-    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="hero-title">
+    <section class="sd-scene sd-scene--hero sd-scene--home-hero sd-spatial-bay" aria-labelledby="hero-title">
       <div class="sd-shell sd-grid-hero">
         <div data-plane="3">
           <div class="flex flex-wrap items-center gap-2 mb-4">
