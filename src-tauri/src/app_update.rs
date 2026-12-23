@@ -20,7 +20,7 @@ fn ver_tuple(v: &str) -> (u32, u32, u32) {
 #[tauri::command]
 pub async fn app_update_check() -> Result<Value, String> {
     let client = reqwest::Client::builder()
-        .user_agent("SculkDock-Rust/1.2.0")
+        .user_agent("SculkDock-Rust/1.2.1")
         .build()
         .map_err(|e| e.to_string())?;
     let resp = client

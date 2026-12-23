@@ -734,7 +734,7 @@ export interface LaunchableVersionEntry {
   gameVersion: string;
   loader: ModLoader | 'vanilla';
   isInstalledLocally: boolean;
-  releaseType: 'release' | 'snapshot' | 'modded';
+  releaseType: 'release' | 'snapshot' | 'modded' | 'old_beta' | 'old_alpha';
 }
 
 export type LauncherPhase =

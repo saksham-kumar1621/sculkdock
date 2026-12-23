@@ -146,11 +146,16 @@ pub async fn local_server_get_versions() -> Result<Vec<String>, String> {
         .get("versions")
         .and_then(|v| v.as_array())
         .map(|arr| {
-            arr.iter()
-                .filter(|item| item.get("type").and_then(|t| t.as_str()) == Some("release"))
-                .take(40)
-                .filter_map(|item| item.get("id").and_then(|s| s.as_str()).map(String::from))
-                .collect()
+            let mut sorted: Vec<&Value> = arr.iter().collect();
+            sorted.sort_by(|a, b| {
+                let ta = a.get("releaseTime").and_then(|v| v.as_str()).unwrap_or("");
+                let tb = b.get("releaseTime").and_then(|v| v.as_str()).unwrap_or("");
+                tb.cmp(ta)
+            });
+            sorted
+                .iter()
+                .filter_map(|i| i.get("id").and_then(|s| s.as_str()).map(String::from))
+                .collect::<Vec<String>>()
         })
         .unwrap_or_default();
     Ok(out)

@@ -99,6 +99,7 @@ fn main() {
             instances::instances_analyze_folder,
             instances::external_launcher_detect,
             instances::external_launcher_launch,
+            instances::launcher_get_versions,
             // Installed Mods
             mods::mods_get_installed,
             mods::mods_toggle,

@@ -1,6 +1,6 @@
 [package]
 name = "sculkdock"
-version = "1.2.0"
+version = "1.2.1"
 description = "SculkDock — Ultra-Low-RAM Rust Minecraft Mod Manager, Launcher & Offline Co-Op Server"
 authors = ["Saksham"]
 edition = "2021"

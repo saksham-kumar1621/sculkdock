@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { BookOpen, ChevronDown, Sparkles, X } from 'lucide-react';
 import {
   McSearchIcon,
@@ -76,7 +76,18 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'quilt', label: 'Quilt' },
   ];
 
-  const commonVersions = [
+  const fallbackVersions = [
+    '26.4.1',
+    '26.4',
+    '26.3',
+    '26.2',
+    '26.1.2',
+    '26.1.1',
+    '26.1',
+    '1.21.11',
+    '1.21.10',
+    '1.21.8',
+    '1.21.5',
     '1.21.4',
     '1.21.1',
     '1.21',
@@ -87,9 +98,53 @@ export const Header: React.FC<HeaderProps> = ({
     '1.19.4',
     '1.19.2',
     '1.18.2',
+    '1.17.1',
     '1.16.5',
+    '1.14.4',
     '1.12.2',
+    '1.8.9',
+    '1.7.10',
   ];
+
+  const [liveReleaseVersions, setLiveReleaseVersions] = useState<string[]>(() => {
+    try {
+      const cached = sessionStorage.getItem('sd-mojang-releases-v3');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 20) return parsed;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return fallbackVersions;
+  });
+
+  useEffect(() => {
+    let active = true;
+    fetch('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data?.versions) return;
+        const releasesOnly: string[] = [...data.versions]
+          .filter((v: any) => v.type === 'release')
+          .sort((a: any, b: any) => (b.releaseTime || '').localeCompare(a.releaseTime || ''))
+          .map((v: any) => v.id);
+        if (releasesOnly.length > 0) {
+          setLiveReleaseVersions(releasesOnly);
+          try {
+            sessionStorage.setItem('sd-mojang-releases-v3', JSON.stringify(releasesOnly));
+          } catch {
+            // ignore storage errors
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const commonVersions = liveReleaseVersions;
 
   const installedVersions = activeInstance?.availableVersions || [];
   const installedSet = new Set(

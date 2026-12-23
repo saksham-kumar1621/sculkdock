@@ -337,3 +337,148 @@ pub fn external_launcher_launch(exe_path: String) -> Result<Value, String> {
         .unwrap_or_else(|| "Launcher".into());
     Ok(json!({ "launched": true, "name": name }))
 }
+
+#[tauri::command]
+pub async fn launcher_get_versions(root_path: String) -> Vec<Value> {
+    let mut out: Vec<Value> = Vec::new();
+    let mut seen_ids: HashSet<String> = HashSet::new();
+
+    // 1. Scan real locally installed profiles from <root_path>/versions/
+    let root = PathBuf::from(&root_path);
+    let versions_dir = root.join("versions");
+    if let Ok(entries) = fs::read_dir(&versions_dir) {
+        let mut local_entries: Vec<Value> = Vec::new();
+        for entry in entries.flatten() {
+            let p = entry.path();
+            if !p.is_dir() {
+                continue;
+            }
+            let folder_name = entry.file_name().to_string_lossy().to_string();
+            let json_path = p.join(format!("{}.json", folder_name));
+            let mut combined = folder_name.to_lowercase();
+            let mut ver_hint: Option<String> = None;
+
+            if let Ok(raw) = fs::read_to_string(&json_path) {
+                if let Ok(parsed) = serde_json::from_str::<Value>(&raw) {
+                    if let Some(jar) = parsed.get("jar").and_then(|v| v.as_str()) {
+                        if !jar.trim().is_empty() {
+                            ver_hint = Some(jar.trim().to_string());
+                        }
+                    }
+                    if ver_hint.is_none() {
+                        if let Some(inh) = parsed.get("inheritsFrom").and_then(|v| v.as_str()) {
+                            ver_hint =
+                                extract_mc_version(inh).or_else(|| Some(inh.trim().to_string()));
+                        }
+                    }
+                    if let Some(id) = parsed.get("id").and_then(|v| v.as_str()) {
+                        combined.push(' ');
+                        combined.push_str(&id.to_lowercase());
+                        if ver_hint.is_none() {
+                            ver_hint = extract_mc_version(id);
+                        }
+                    }
+                    if let Some(mc) = parsed.get("mainClass").and_then(|v| v.as_str()) {
+                        combined.push(' ');
+                        combined.push_str(&mc.to_lowercase());
+                    }
+                }
+            }
+
+            let gv = ver_hint
+                .or_else(|| extract_mc_version(&folder_name))
+                .unwrap_or_else(|| folder_name.clone());
+
+            let (loader, is_modded) = if combined.contains("neoforge") {
+                ("neoforge", true)
+            } else if combined.contains("forge") || combined.contains("fml") {
+                ("forge", true)
+            } else if combined.contains("quilt") {
+                ("quilt", true)
+            } else if combined.contains("fabric") || combined.contains("knotclient") {
+                ("fabric", true)
+            } else {
+                ("vanilla", false)
+            };
+
+            if seen_ids.insert(folder_name.clone()) {
+                local_entries.push(json!({
+                    "id": folder_name,
+                    "label": folder_name,
+                    "gameVersion": gv,
+                    "loader": loader,
+                    "isInstalledLocally": true,
+                    "releaseType": if is_modded { "modded" } else { "release" }
+                }));
+            }
+        }
+        // Put modded profiles first, then vanilla
+        local_entries.sort_by(|a, b| {
+            let am = a.get("releaseType").and_then(|v| v.as_str()) == Some("modded");
+            let bm = b.get("releaseType").and_then(|v| v.as_str()) == Some("modded");
+            bm.cmp(&am).then_with(|| {
+                let al = a.get("label").and_then(|v| v.as_str()).unwrap_or("");
+                let bl = b.get("label").and_then(|v| v.as_str()).unwrap_or("");
+                bl.cmp(al)
+            })
+        });
+        out.extend(local_entries);
+    }
+
+    // 2. Fetch EVERY SINGLE version from Mojang sorted STRICTLY by releaseTime (newest -> oldest)
+    if let Ok(resp) = reqwest::get("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json").await {
+        if let Ok(data) = resp.json::<Value>().await {
+            if let Some(arr) = data.get("versions").and_then(|v| v.as_array()) {
+                let mut sorted: Vec<&Value> = arr.iter().collect();
+                sorted.sort_by(|a, b| {
+                    let ta = a.get("releaseTime").and_then(|v| v.as_str()).unwrap_or("");
+                    let tb = b.get("releaseTime").and_then(|v| v.as_str()).unwrap_or("");
+                    tb.cmp(ta)
+                });
+                for item in sorted {
+                    let kind = item.get("type").and_then(|t| t.as_str()).unwrap_or("release");
+                    if let Some(id) = item.get("id").and_then(|v| v.as_str()) {
+                        if seen_ids.insert(id.to_string()) {
+                            let release_time = item
+                                .get("releaseTime")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("");
+                            let year = release_time.get(0..4).unwrap_or("");
+                            let label = match kind {
+                                "release" => format!("MC {} ({})", id, year),
+                                "snapshot" => format!("{} [Snap · {}]", id, year),
+                                "old_beta" => format!("{} [Beta · {}]", id, year),
+                                "old_alpha" => format!("{} [Alpha · {}]", id, year),
+                                _ => id.to_string(),
+                            };
+                            out.push(json!({
+                                "id": id,
+                                "label": label,
+                                "gameVersion": id,
+                                "loader": "vanilla",
+                                "isInstalledLocally": false,
+                                "releaseType": kind
+                            }));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Ensure popular classics remain available even offline
+    for ver in ["26.4.1", "26.3", "1.21.4", "1.20.1", "1.19.2", "1.16.5", "1.12.2", "1.8.9"] {
+        if seen_ids.insert(ver.to_string()) {
+            out.push(json!({
+                "id": ver,
+                "label": ver,
+                "gameVersion": ver,
+                "loader": "vanilla",
+                "isInstalledLocally": false,
+                "releaseType": "release"
+            }));
+        }
+    }
+
+    out
+}

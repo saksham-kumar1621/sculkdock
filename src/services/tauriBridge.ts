@@ -212,6 +212,10 @@ export function initializeTauriBridge(): boolean {
       detect: (): Promise<DetectedExternalLauncher[]> => invoke('external_launcher_detect'),
       launch: (exePath: string) => invoke('external_launcher_launch', { exePath }),
     },
+    launcher: {
+      ...baseApi.launcher,
+      getVersions: (rootPath: string) => invoke('launcher_get_versions', { rootPath }),
+    },
     system: {
       ...baseApi.system,
       openExternal: (url: string): Promise<void> => invoke('system_open_external', { url }),

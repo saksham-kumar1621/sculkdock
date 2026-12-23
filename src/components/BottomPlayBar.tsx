@@ -62,6 +62,7 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
   onStopClick,
 }) => {
   const [inlineUsername, setInlineUsername] = useState(activeAccount?.username || 'Player');
+  const [showAllVersionTypes, setShowAllVersionTypes] = useState(false);
 
   useEffect(() => {
     setInlineUsername(activeAccount?.username || 'Player');
@@ -71,8 +72,19 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
     () => launchableVersions.filter((v) => v.isInstalledLocally),
     [launchableVersions]
   );
-  const onlineVersions = useMemo(
-    () => launchableVersions.filter((v) => !v.isInstalledLocally),
+  const onlineReleases = useMemo(
+    () => launchableVersions.filter((v) => !v.isInstalledLocally && v.releaseType === 'release'),
+    [launchableVersions]
+  );
+  const onlineSnapshots = useMemo(
+    () => launchableVersions.filter((v) => !v.isInstalledLocally && v.releaseType === 'snapshot'),
+    [launchableVersions]
+  );
+  const onlineOldVersions = useMemo(
+    () =>
+      launchableVersions.filter(
+        (v) => !v.isInstalledLocally && (v.releaseType === 'old_beta' || v.releaseType === 'old_alpha')
+      ),
     [launchableVersions]
   );
 
@@ -199,51 +211,81 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
 
         {/* Version + Game Stack Dropdowns (50/50 split on <sm, inline selectors on sm+) */}
         <div className="grid grid-cols-2 sm:flex sm:flex-1 lg:flex-initial items-center gap-1.5 min-w-0">
-          {/* 1. MC Version / Local Profile */}
-          <div className="relative min-w-0 sm:w-40 lg:w-44">
-            <select
-              aria-label="Select Minecraft Version"
-              data-testid="playbar-version-select"
-              disabled={isBusy || !activeInstance}
-              value={selectedVersionId}
-              onChange={(e) => {
-                const nextId = e.target.value;
-                onSelectVersionId(nextId);
-                const found = launchableVersions.find((v) => v.id === nextId);
-                if (found?.isInstalledLocally && found.releaseType === 'modded') {
-                  onSelectFlavor('installed_profile');
-                } else if (found && !found.isInstalledLocally && selectedFlavor === 'installed_profile') {
-                  onSelectFlavor('fabric-iris');
-                }
-              }}
-              className="mc-well appearance-none w-full pl-2.5 pr-6 py-1.5 sm:py-2 font-mono text-xs font-bold text-[#f8fafc] truncate disabled:opacity-60 cursor-pointer"
+          {/* 1. Target Version Selector (clean Releases by default, toggle Snap/Old for all 936 chronologically) */}
+          <div className="relative flex-1 sm:flex-none sm:w-52 lg:w-60 min-w-0 flex items-center gap-1">
+            <div className="relative flex-1 min-w-0">
+              <select
+                aria-label="Select Minecraft Version"
+                data-testid="playbar-version-select"
+                disabled={isBusy || !activeInstance}
+                value={selectedVersionId}
+                onChange={(e) => {
+                  const nextId = e.target.value;
+                  onSelectVersionId(nextId);
+                  const found = launchableVersions.find((v) => v.id === nextId);
+                  if (found?.isInstalledLocally && found.releaseType === 'modded') {
+                    onSelectFlavor('installed_profile');
+                  } else if (found && !found.isInstalledLocally && selectedFlavor === 'installed_profile') {
+                    onSelectFlavor('fabric-iris');
+                  }
+                }}
+                className="mc-well appearance-none w-full pl-2.5 pr-6 py-1.5 sm:py-2 font-mono text-xs font-bold text-[#f8fafc] truncate disabled:opacity-60 cursor-pointer"
+              >
+                {launchableVersions.length === 0 && (
+                  <option value="">{activeInstance ? 'Loading...' : 'No Instance'}</option>
+                )}
+                {installedProfiles.length > 0 && (
+                  <optgroup label="Installed Profiles" className="bg-[#121614] text-[#86efac]">
+                    {installedProfiles.map((v) => (
+                      <option key={v.id} value={v.id} className="bg-[#121614] text-white">
+                        {v.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {!showAllVersionTypes && onlineReleases.length > 0 && (
+                  <optgroup label={`Releases · New → Old (${onlineReleases.length})`} className="bg-[#121614] text-[#56f2e2]">
+                    {onlineReleases.map((v) => (
+                      <option key={v.id} value={v.id} className="bg-[#121614] text-white">
+                        {v.label || `MC ${v.gameVersion}`}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {showAllVersionTypes && (
+                  <optgroup
+                    label={`All Versions · New → Old (${onlineReleases.length + onlineSnapshots.length + onlineOldVersions.length})`}
+                    className="bg-[#121614] text-[#fde047]"
+                  >
+                    {launchableVersions
+                      .filter((v) => !v.isInstalledLocally)
+                      .map((v) => (
+                        <option key={v.id} value={v.id} className="bg-[#121614] text-white">
+                          {v.label || v.gameVersion}
+                        </option>
+                      ))}
+                  </optgroup>
+                )}
+              </select>
+              <ChevronDown
+                size={12}
+                className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#9ec4bb]"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAllVersionTypes((prev) => !prev)}
+              title={
+                showAllVersionTypes
+                  ? 'Showing ALL 936 versions (Releases + Snapshots + Beta + Alpha). Click for Releases only.'
+                  : 'Show Snapshots, Pre-Releases, Beta & Alpha (all 936 versions)'
+              }
+              className={`shrink-0 px-2 py-1.5 sm:py-2 text-[10px] font-mono font-bold border-2 border-black ${
+                showAllVersionTypes ? 'bg-[#fde047] text-black' : 'bg-[#1a1f26] text-[#9ec4bb] hover:text-white'
+              }`}
             >
-              {launchableVersions.length === 0 && (
-                <option value="">{activeInstance ? 'Loading...' : 'No Instance'}</option>
-              )}
-              {installedProfiles.length > 0 && (
-                <optgroup label="Installed Profiles" className="bg-[#121614] text-[#86efac]">
-                  {installedProfiles.map((v) => (
-                    <option key={v.id} value={v.id} className="bg-[#121614] text-white">
-                      {v.label}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              {onlineVersions.length > 0 && (
-                <optgroup label="Minecraft Releases" className="bg-[#121614] text-[#56f2e2]">
-                  {onlineVersions.map((v) => (
-                    <option key={v.id} value={v.id} className="bg-[#121614] text-white">
-                      MC {v.gameVersion}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-            </select>
-            <ChevronDown
-              size={12}
-              className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#9ec4bb]"
-            />
+              {showAllVersionTypes ? 'ALL' : 'REL'}
+            </button>
           </div>
 
           {/* 2. Ready-to-Play Optimization / Shader Stack */}

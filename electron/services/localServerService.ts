@@ -142,9 +142,8 @@ export class LocalServerService {
 
   public async getAvailableVersions(): Promise<string[]> {
     const manifest = await this.fetchManifest();
-    return manifest.versions
-      .filter((v) => v.type === 'release')
-      .slice(0, 40)
+    return [...manifest.versions]
+      .sort((a, b) => (b.releaseTime || '').localeCompare(a.releaseTime || ''))
       .map((v) => v.id);
   }
 

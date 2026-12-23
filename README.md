@@ -11,7 +11,7 @@
 <h3>Open-source Minecraft mod engine, Crash Doctor, optimization launcher, and Co-Op suite for Windows.</h3>
 
 <p>
-  <a href="https://github.com/saksham-kumar1621/sculkdock/releases/latest"><strong>Download v1.2.0 (2.81 MB Rust .exe)</strong></a>
+  <a href="https://github.com/saksham-kumar1621/sculkdock/releases/latest"><strong>Download v1.2.1 (2.81 MB Rust .exe)</strong></a>
   &nbsp;&middot;&nbsp;
   <a href="https://sculkdock.vercel.app/"><strong>Official Website</strong></a>
   &nbsp;&middot;&nbsp;
@@ -23,7 +23,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.2.0"><img src="https://img.shields.io/badge/Release-v1.2.0-00dc82?style=flat-square&labelColor=090e14" alt="Latest Release v1.2.0"></a>
+  <a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.2.1"><img src="https://img.shields.io/badge/Release-v1.2.1-00dc82?style=flat-square&labelColor=090e14" alt="Latest Release v1.2.1"></a>
   <a href="https://github.com/saksham-kumar1621/sculkdock/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/saksham-kumar1621/sculkdock/ci.yml?branch=main&style=flat-square&label=CI&labelColor=090e14" alt="CI Build Status"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-06b6d4?style=flat-square&labelColor=090e14" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20x64-1e293b?style=flat-square&labelColor=090e14" alt="Windows 10 and 11 x64">
@@ -148,18 +148,18 @@ Full details: [`docs/COMPATIBILITY.md`](./docs/COMPATIBILITY.md)
 
 ## Installation & Quick Start
 
-1. **Download** [`SculkDock-Setup-1.2.0.exe`](https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.2.0/SculkDock-Setup-1.2.0.exe) (**`2.81 MB`** Rust / Tauri v2 installer — **32× smaller** than Electron!) or [`SculkDock-Portable-1.2.0.exe`](https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.2.0/SculkDock-Portable-1.2.0.exe) (`5.37 MB` single executable) from [GitHub Releases](https://github.com/saksham-kumar1621/sculkdock/releases/latest).
+1. **Download** [`SculkDock-Setup-1.2.1.exe`](https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.2.1/SculkDock-Setup-1.2.1.exe) (**`2.81 MB`** Rust / Tauri v2 installer — **32× smaller** than Electron!) or [`SculkDock-Portable-1.2.1.exe`](https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.2.1/SculkDock-Portable-1.2.1.exe) (`5.39 MB` single executable) from [GitHub Releases](https://github.com/saksham-kumar1621/sculkdock/releases/latest).
 2. **Verify Checksum (PowerShell):**
    ```powershell
-   Get-FileHash .\SculkDock-Setup-1.2.0.exe -Algorithm SHA256
+   Get-FileHash .\SculkDock-Setup-1.2.1.exe -Algorithm SHA256
    ```
-   Expected SHA-256 (`SculkDock-Setup-1.2.0.exe`):
+   Expected SHA-256 (`SculkDock-Setup-1.2.1.exe`):
    ```text
-   7E2CE7FE825DCD253D5D099D8CD2B450CAEA594915576D0719A31406714646EB
+   9C165F07A2C23AFCEB941254B3BF689CB93ABCE9CE06353210A233C3DC4D8D16
    ```
-   Expected SHA-256 (`SculkDock-Portable-1.2.0.exe`):
+   Expected SHA-256 (`SculkDock-Portable-1.2.1.exe`):
    ```text
-   E53D02FD411E82C2F66D9224C2D1F5273AC305323DDBDD5BCD843AFA970E0C04
+   5E9A79246EC2BAA088A40AF84BD60CDF99958E3FB7DC80B899094FCD2F290E1B
    ```
 3. **Ultra-Low-RAM Rust Engine (`v1.2.0`):**
    - Backend process uses **~12 MB Private RAM** (`0%` idle CPU) and auto-enables software rendering (`--potato`) on PCs with `<= 4.5 GB RAM` (**165 MB total Private RAM** vs `825 MB` Electron — **5× less RAM**).
