@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SculkDock",
+  "version": "1.2.0",
+  "identifier": "com.saksham.sculkdock",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "SculkDock - Minecraft Mod Installer & Manager",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 420,
+        "minHeight": 540,
+        "decorations": false,
+        "backgroundColor": "#070a0e",
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://cdn.modrinth.com https://*.modrinth.com https://raw.githubusercontent.com https://i.imgur.com https://mc-heads.net https://minotar.net https://textures.minecraft.net; connect-src 'self' ipc: http://ipc.localhost https://api.modrinth.com https://cdn.modrinth.com https://api.github.com https://piston-meta.mojang.com; object-src 'none'; base-uri 'self';"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.ico"
+    ]
+  }
+}

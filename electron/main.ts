@@ -52,17 +52,32 @@ const isSafeGpuMode = isSafeGpuBootRequested();
 const hasRetriedSafeGpu = process.argv.includes('--retried-safe-gpu');
 
 try {
+  // Ultra-low-RAM Chromium tuning: cap V8 heap, HTTP/media caches, and disable unused services
+  app.commandLine.appendSwitch(
+    'disable-features',
+    'BackForwardCache,Translate,CalculateNativeWinOcclusion,MediaRouter,OptimizationHints,AutofillServerCommunication,HeavyAdIntervention,HardwareMediaKeyHandling'
+  );
+  app.commandLine.appendSwitch('disable-background-networking');
+  app.commandLine.appendSwitch('disable-component-update');
+  app.commandLine.appendSwitch('disable-domain-reliability');
+  app.commandLine.appendSwitch('disable-sync');
+  app.commandLine.appendSwitch('disable-breakpad');
+  app.commandLine.appendSwitch('disable-spell-checking');
+  app.commandLine.appendSwitch('process-per-site');
+  app.commandLine.appendSwitch('disk-cache-size', String(20 * 1024 * 1024));
+  app.commandLine.appendSwitch('media-cache-size', String(5 * 1024 * 1024));
+  app.commandLine.appendSwitch('js-flags', '--max-old-space-size=192 --optimize-for-size');
+
   // Compatibility switches for legacy Intel HD 2500/4000 and older WDDM GPU drivers
   app.commandLine.appendSwitch('ignore-gpu-blocklist');
   app.commandLine.appendSwitch('disable-gpu-sandbox');
-  app.commandLine.appendSwitch('enable-unsafe-swiftshader');
   if (isSafeGpuMode) {
     app.disableHardwareAcceleration();
     app.commandLine.appendSwitch('disable-gpu');
     app.commandLine.appendSwitch('disable-gpu-compositing');
   }
 } catch (err) {
-  appendMainLog('WARN', `Failed configuring GPU flags: ${err instanceof Error ? err.message : String(err)}`);
+  appendMainLog('WARN', `Failed configuring low-RAM / GPU flags: ${err instanceof Error ? err.message : String(err)}`);
 }
 
 let isHandlingFatalError = false;
@@ -130,6 +145,7 @@ import { AccountService } from './services/accountService';
 import { GameLauncherService } from './services/gameLauncherService';
 import { FriendsService } from './services/friendsService';
 import { ExternalLauncherService } from './services/externalLauncherService';
+import { LocalServerService } from './services/localServerService';
 import {
   AppSettings,
   ModSearchFilter,
@@ -147,6 +163,8 @@ import {
   CoopTunnelProvider,
   LaunchGameRequest,
   FriendPresenceHeartbeat,
+  LocalServerWorldConfig,
+  AppMemoryStats,
 } from '../src/types';
 
 let mainWindow: BrowserWindow | null = null;
@@ -167,6 +185,7 @@ const modpackService = new ModpackService(
   launcherDetector
 );
 const runtimeService = new RuntimeService(launcherDetector);
+const localServerService = new LocalServerService(runtimeService);
 const updaterMigrator = new UpdaterMigratorService(
   modrinthClient,
   modInstaller,
@@ -232,6 +251,37 @@ function isSafeExternalUrl(rawUrl: string): boolean {
   }
 }
 
+function getMemoryStats(): AppMemoryStats {
+  const metrics = app.getAppMetrics();
+  let totalWorkingKB = 0;
+  let totalPrivateKB = 0;
+  let mainKB = 0;
+  let gpuKB = 0;
+  let rendererKB = 0;
+  let otherKB = 0;
+
+  for (const m of metrics) {
+    const ws = m.memory?.workingSetSize || 0;
+    const priv = m.memory?.privateBytes || 0;
+    totalWorkingKB += ws;
+    totalPrivateKB += priv;
+    if (m.type === 'Browser') mainKB += ws;
+    else if (m.type === 'GPU') gpuKB += ws;
+    else if (m.type === 'Tab') rendererKB += ws;
+    else otherKB += ws;
+  }
+
+  return {
+    totalWorkingMB: Math.round(totalWorkingKB / 1024),
+    totalPrivateMB: Math.round(totalPrivateKB / 1024),
+    mainMB: Math.round(mainKB / 1024),
+    gpuMB: Math.round(gpuKB / 1024),
+    rendererMB: Math.round(rendererKB / 1024),
+    otherMB: Math.round(otherKB / 1024),
+    processCount: metrics.length,
+  };
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
@@ -251,6 +301,8 @@ function createWindow() {
       sandbox: true,
       webSecurity: true,
       allowRunningInsecureContent: false,
+      backgroundThrottling: true,
+      spellcheck: false,
     },
   });
 
@@ -333,6 +385,15 @@ function createWindow() {
     }
   });
 
+  let lastTrimAt = 0;
+  mainWindow.on('minimize', () => {
+    const now = Date.now();
+    if (now - lastTrimAt > 30000) {
+      lastTrimAt = now;
+      session.defaultSession.clearCache().catch(() => {});
+    }
+  });
+
   mainWindow.on('maximize', () => {
     mainWindow?.webContents.send('window:maximized-changed', true);
   });
@@ -377,9 +438,18 @@ app.whenReady().then(async () => {
   });
 });
 
-app.on('before-quit', () => {
+let isQuittingCleanly = false;
+app.on('before-quit', (event) => {
   coopService.stopTunnel(null);
   friendsService.syncWithRelay({ status: 'offline', liveAddress: null, syncCode: null }).catch(() => {});
+  if (localServerService.getState().status !== 'idle' && !isQuittingCleanly) {
+    event.preventDefault();
+    isQuittingCleanly = true;
+    localServerService
+      .stopServer(null)
+      .catch(() => {})
+      .finally(() => app.quit());
+  }
 });
 
 app.on('window-all-closed', () => {
@@ -621,6 +691,27 @@ function setupIpcHandlers() {
       return shell.openPath(localLanding);
     }
     return shell.openExternal('https://sculkdock.vercel.app/');
+  });
+
+  ipcMain.handle('system:getMemoryStats', async (event) => {
+    assertValidSender(event);
+    return getMemoryStats();
+  });
+
+  ipcMain.handle('system:trimMemory', async (event) => {
+    assertValidSender(event);
+    try {
+      await session.defaultSession.clearCache();
+    } catch {
+      // Ignore
+    }
+    try {
+      const gcFn = (global as any).gc;
+      if (typeof gcFn === 'function') gcFn();
+    } catch {
+      // Ignore
+    }
+    return getMemoryStats();
   });
 
   // =========================================================================
@@ -1316,6 +1407,87 @@ function setupIpcHandlers() {
   ipcMain.handle('coop:getTunnelState', async (event) => {
     assertValidSender(event);
     return coopService.getTunnelState();
+  });
+
+  // =========================================================================
+  // PRIORITY 13: Built-In Local Server Host (Zero-Mod Offline/Online Worlds)
+  // =========================================================================
+  ipcMain.handle('localServer:getVersions', async (event) => {
+    assertValidSender(event);
+    return localServerService.getAvailableVersions();
+  });
+
+  ipcMain.handle('localServer:listWorlds', async (event) => {
+    assertValidSender(event);
+    return localServerService.listWorlds();
+  });
+
+  ipcMain.handle('localServer:saveWorld', async (event, config: LocalServerWorldConfig) => {
+    assertValidSender(event);
+    return localServerService.saveWorld(config);
+  });
+
+  ipcMain.handle('localServer:deleteWorld', async (event, worldId: string) => {
+    assertValidSender(event);
+    return localServerService.deleteWorld(worldId);
+  });
+
+  ipcMain.handle('localServer:pickDatapacks', async (event) => {
+    assertValidSender(event);
+    return localServerService.pickDatapacks(mainWindow);
+  });
+
+  ipcMain.handle('localServer:openWorldFolder', async (event, worldId: string) => {
+    assertValidSender(event);
+    return localServerService.openWorldFolder(worldId);
+  });
+
+  ipcMain.handle('localServer:getState', async (event) => {
+    assertValidSender(event);
+    return localServerService.getState();
+  });
+
+  ipcMain.handle('localServer:startWorld', async (event, config: LocalServerWorldConfig) => {
+    assertValidSender(event);
+    const result = await localServerService.startWorld(config, mainWindow);
+    if (config.autoStartTunnel && result.serverState.status === 'online') {
+      try {
+        const tunnelState = await coopService.startTunnel(
+          config.tunnelProvider || 'pinggy',
+          config.port,
+          undefined,
+          mainWindow
+        );
+        result.tunnelState = tunnelState;
+        if (tunnelState.status === 'online' && tunnelState.publicAddress) {
+          friendsService.setLocalPresence({
+            status: 'hosting',
+            liveAddress: tunnelState.publicAddress,
+          });
+          friendsService.syncWithRelay().catch(() => {});
+        }
+      } catch (err) {
+        appendMainLog(
+          'WARN',
+          `Auto-tunnel failed after server boot: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+    return result;
+  });
+
+  ipcMain.handle('localServer:stopServer', async (event) => {
+    assertValidSender(event);
+    await coopService.stopTunnel(mainWindow).catch(() => {});
+    const state = await localServerService.stopServer(mainWindow);
+    friendsService.setLocalPresence({ status: 'online', liveAddress: null });
+    friendsService.syncWithRelay().catch(() => {});
+    return state;
+  });
+
+  ipcMain.handle('localServer:sendCommand', async (event, cmd: string) => {
+    assertValidSender(event);
+    return localServerService.sendCommand(cmd);
   });
 
   // =========================================================================

@@ -1,0 +1,484 @@
+/* ============================================================================
+   SCULKDOCK GUIDES HUB & DOCUMENTATION ARTICLE TEMPLATE
+   ("/guides", "/fps-booster-minecraft", "/tlauncher-mod-installer")
+   ============================================================================ */
+
+/* Section 1 — Centered Search Hero with Subtle Voxel Backdrop */
+.sd-guides-hero {
+  position: relative;
+  overflow: hidden;
+  border-top: none;
+  padding-top: calc(var(--nav-offset) + clamp(24px, 4vw, 48px));
+  padding-bottom: clamp(var(--space-5), 5vw, var(--space-7));
+  background:
+    radial-gradient(ellipse 65% 55% at 50% 10%, rgba(54, 241, 208, 0.08), transparent 68%),
+    var(--bg-base);
+  text-align: center;
+}
+
+.sd-guides-voxel-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.28;
+  display: grid;
+  place-items: center;
+  z-index: 0;
+}
+
+.sd-guides-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+  min-height: 248px;
+  margin-inline: auto;
+}
+
+.sd-guides-search-box {
+  position: relative;
+  margin-top: var(--space-4);
+  display: flex;
+  align-items: center;
+}
+
+.sd-guides-search-icon {
+  position: absolute;
+  left: 16px;
+  color: var(--text-muted);
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.sd-guides-search-box .sd-input {
+  min-height: 50px;
+  padding: 12px 92px 12px 46px;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.sd-guides-search-meta {
+  position: absolute;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sd-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.sd-guides-clear {
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.sd-guides-clear[hidden] {
+  display: none;
+}
+
+/* Section 2 — Borderless Topic Navigation Header */
+
+/* Section 3 — Balanced Editorial Documentation Grid */
+.sd-guides-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 860px) {
+  .sd-guides-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sd-guide-card--featured {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
+    align-items: stretch;
+  }
+}
+
+.sd-guide-card {
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  transition:
+    transform var(--dur-component) var(--ease-out-ui),
+    border-color var(--dur-micro) ease,
+    box-shadow var(--dur-component) var(--ease-out-ui);
+}
+
+@media (min-width: 860px) {
+  .sd-guide-card--featured {
+    display: grid;
+  }
+}
+
+.sd-guide-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-accent);
+  box-shadow: var(--shadow-lg);
+}
+
+.sd-guide-card[hidden] {
+  display: none;
+}
+
+.sd-guide-visual {
+  position: relative;
+  padding: 0;
+  aspect-ratio: 1.618 / 1;
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.sd-guide-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 480ms var(--ease-out-ui);
+}
+
+.sd-guide-card:hover .sd-guide-visual img {
+  transform: scale(1.03);
+}
+
+.sd-doc-cover-wrap {
+  max-width: 820px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-base);
+  box-shadow: var(--shadow-lg);
+}
+
+.sd-doc-cover-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (min-width: 860px) {
+  .sd-guide-card--featured .sd-guide-visual {
+    order: 2;
+    border-bottom: none;
+    border-left: 1px solid var(--border);
+    min-height: 240px;
+  }
+}
+
+.sd-guide-body {
+  padding: clamp(20px, 2.5vw, 28px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.sd-guide-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sd-guides-empty {
+  grid-column: 1 / -1;
+  padding: 36px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.sd-guides-empty[hidden] {
+  display: none;
+}
+
+/* Section 4 — Quick Help Index */
+.sd-quickhelp-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 680px) {
+  .sd-quickhelp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1040px) {
+  .sd-quickhelp-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.sd-quickhelp-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  transition: border-color var(--dur-micro) ease, background var(--dur-micro) ease, transform var(--dur-micro) ease;
+}
+
+.sd-quickhelp-link:hover {
+  border-color: var(--border-accent);
+  background: var(--surface-elevated);
+  transform: translateY(-2px);
+}
+
+.sd-quickhelp-link[hidden] {
+  display: none;
+}
+
+/* Section 5 — Support Box */
+.sd-support-card {
+  padding: clamp(24px, 3.5vw, 40px);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 65% 55% at 85% 20%, rgba(100, 139, 255, 0.08), transparent 65%),
+    var(--surface);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+/* ============================================================================
+   REUSABLE DOCUMENTATION ARTICLE TEMPLATE
+   ============================================================================ */
+.sd-doc-header {
+  border-top: none;
+  padding-top: calc(var(--nav-offset) + clamp(20px, 3vw, 36px));
+  padding-bottom: var(--space-5);
+  background:
+    radial-gradient(ellipse 60% 45% at 30% 0%, rgba(54, 241, 208, 0.07), transparent 68%),
+    var(--bg-base);
+}
+
+.sd-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.sd-breadcrumbs a:hover {
+  color: var(--accent-primary);
+}
+
+.sd-doc-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .sd-doc-layout {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+}
+
+.sd-doc-prose {
+  max-width: 72ch;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-5);
+}
+
+.sd-doc-section {
+  scroll-margin-top: var(--nav-offset);
+  display: grid;
+  gap: 12px;
+}
+
+.sd-doc-h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.05rem + 0.9vw, 1.7rem);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sd-anchor-link {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  opacity: 0.55;
+  transition: opacity var(--dur-micro) ease, color var(--dur-micro) ease;
+}
+
+.sd-doc-h2:hover .sd-anchor-link,
+.sd-anchor-link:focus-visible {
+  opacity: 1;
+  color: var(--accent-primary);
+}
+
+.sd-doc-callout {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-primary);
+  display: grid;
+  gap: 6px;
+}
+
+.sd-doc-codeblock {
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+
+.sd-doc-codeblock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.sd-doc-codeblock pre {
+  margin: 0;
+  padding: 14px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--accent-primary);
+}
+
+.sd-doc-shot {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+
+.sd-doc-shot summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--accent-primary);
+}
+
+.sd-doc-shot summary::-webkit-details-marker {
+  display: none;
+}
+
+.sd-doc-toc {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 10px;
+}
+
+@media (min-width: 1024px) {
+  .sd-doc-toc {
+    position: sticky;
+    top: var(--nav-offset);
+  }
+}
+
+.sd-doc-toc a {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  padding: 4px 0 4px 10px;
+  border-left: 2px solid transparent;
+  transition: color var(--dur-micro) ease, border-color var(--dur-micro) ease;
+}
+
+.sd-doc-toc a:hover,
+.sd-doc-toc a.is-active {
+  color: var(--accent-primary);
+  border-left-color: var(--accent-primary);
+}
+
+.sd-doc-pager {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 640px) {
+  .sd-doc-pager {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sd-doc-pager-link {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 4px;
+  transition: border-color var(--dur-micro) ease, transform var(--dur-micro) ease;
+}
+
+.sd-doc-pager-link:hover {
+  border-color: var(--border-accent);
+  transform: translateY(-2px);
+}

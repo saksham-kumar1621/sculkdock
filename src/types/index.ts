@@ -153,6 +153,7 @@ export interface AppSettings {
   keepLauncherOpen?: boolean;
   maxSnapshots?: number;
   customLauncherExePath?: string;
+  lowRamMode?: 'auto' | 'on' | 'off';
 }
 
 export type ContentType = 'mod' | 'shader' | 'resourcepack' | 'modpack';
@@ -846,6 +847,106 @@ export interface DetectedExternalLauncher {
   exePath: string;
   source: 'legacy' | 'modrinth' | 'prism' | 'official' | 'custom';
   exists: boolean;
+}
+
+export interface AppMemoryStats {
+  totalWorkingMB: number;
+  totalPrivateMB: number;
+  mainMB: number;
+  gpuMB: number;
+  rendererMB: number;
+  otherMB: number;
+  processCount: number;
+}
+
+// =========================================================================
+// PRIORITY 13: Built-In Local Server Host (Zero-Mod Offline/Online Worlds)
+// =========================================================================
+
+export type LocalServerStatus =
+  | 'idle'
+  | 'downloading'
+  | 'starting'
+  | 'online'
+  | 'stopping'
+  | 'error';
+
+export type ServerGameMode = 'survival' | 'creative' | 'adventure';
+export type ServerDifficulty = 'peaceful' | 'easy' | 'normal' | 'hard';
+export type ServerWorldType =
+  | 'minecraft:normal'
+  | 'minecraft:flat'
+  | 'minecraft:large_biomes'
+  | 'minecraft:amplified'
+  | 'minecraft:single_biome_surface';
+
+export interface LocalServerGameRules {
+  keepInventory: boolean;
+  doDaylightCycle: boolean;
+  doWeatherCycle: boolean;
+  doMobSpawning: boolean;
+  mobGriefing: boolean;
+  doFireTick: boolean;
+  onePlayerSleep: boolean;
+}
+
+export interface LocalServerWorldConfig {
+  id: string;
+  name: string;
+  mcVersion: string;
+  // Game tab
+  gameMode: ServerGameMode;
+  hardcore: boolean;
+  difficulty: ServerDifficulty;
+  allowCommands: boolean;
+  hostUsername: string;
+  // World tab
+  worldType: ServerWorldType;
+  seed: string;
+  generateStructures: boolean;
+  bonusChest: boolean;
+  // More tab
+  gameRules: LocalServerGameRules;
+  experiments: string[];
+  datapackPaths: string[];
+  // Server & Co-Op tab
+  offlineMode: boolean;
+  port: number;
+  ramGB: number;
+  maxPlayers: number;
+  viewDistance: number;
+  simulationDistance: number;
+  pvp: boolean;
+  whitelistEnabled: boolean;
+  whitelistPlayers: string[];
+  motd: string;
+  eulaAccepted: boolean;
+  autoStartTunnel: boolean;
+  tunnelProvider: CoopTunnelProvider;
+  // Metadata
+  createdAt: string;
+  lastPlayedAt: string | null;
+  initialized: boolean;
+}
+
+export interface LocalServerState {
+  status: LocalServerStatus;
+  activeWorldId: string | null;
+  activeWorldName: string | null;
+  mcVersion: string | null;
+  port: number | null;
+  offlineMode: boolean;
+  playersOnline: number;
+  maxPlayers: number;
+  startedAt: string | null;
+  downloadProgress: number | null;
+  logs: string[];
+  error: string | null;
+}
+
+export interface LocalServerStartResult {
+  serverState: LocalServerState;
+  tunnelState?: CoopTunnelState | null;
 }
 
 

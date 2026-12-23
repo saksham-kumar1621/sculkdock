@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SculkDock — Open-Source Minecraft Mod Engine & Co-Op Suite</title>
-  <meta name="description" content="Open-source Windows Minecraft mod engine featuring recursive Modrinth v2 dependency resolution, Crash Doctor diagnostics, optimization presets, 3D Skin Studio, and Pinggy/Bore Co-Op tunneling.">
+  <meta name="description" content="Manage mods, resolve crashes and build your perfect Minecraft setup from one open-source desktop app featuring Modrinth v2 dependency resolution, Crash Doctor, and Co-Op LAN relays.">
   <meta name="author" content="Saksham">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://sculkdock.vercel.app/">
@@ -12,74 +12,111 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SculkDock">
   <meta property="og:title" content="SculkDock — Open-Source Minecraft Mod Engine & Co-Op Suite">
-  <meta property="og:description" content="Open-source Windows Minecraft mod engine featuring recursive Modrinth v2 dependency resolution, Crash Doctor diagnostics, optimization presets, 3D Skin Studio, and Pinggy/Bore Co-Op tunneling.">
+  <meta property="og:description" content="Manage mods, resolve crashes and build your perfect Minecraft setup from one open-source desktop app featuring Modrinth v2 dependency resolution, Crash Doctor, and Co-Op LAN relays.">
   <meta property="og:url" content="https://sculkdock.vercel.app/">
   <meta property="og:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SculkDock — Open-Source Minecraft Mod Engine & Co-Op Suite">
-  <meta name="twitter:description" content="Open-source Windows Minecraft mod engine featuring recursive Modrinth v2 dependency resolution, Crash Doctor diagnostics, optimization presets, 3D Skin Studio, and Pinggy/Bore Co-Op tunneling.">
+  <meta name="twitter:description" content="Manage mods, resolve crashes and build your perfect Minecraft setup from one open-source desktop app featuring Modrinth v2 dependency resolution, Crash Doctor, and Co-Op LAN relays.">
   <meta name="twitter:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=VT323&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=optional" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=optional"></noscript>
   <link rel="stylesheet" href="./assets/v2/sculkdock.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SculkDock","operatingSystem":"Windows 10, Windows 11 (x64)","applicationCategory":"UtilitiesApplication","softwareVersion":"1.1.3","license":"https://opensource.org/licenses/MIT","url":"https://sculkdock.vercel.app","downloadUrl":"https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.1.3/SculkDock-Setup-1.1.3.exe","author":{"@type":"Person","name":"Saksham","url":"https://github.com/saksham-kumar1621/sculkdock"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SculkDock","operatingSystem":"Windows 10, Windows 11 (x64)","applicationCategory":"UtilitiesApplication","softwareVersion":"1.2.0","license":"https://opensource.org/licenses/MIT","url":"https://sculkdock.vercel.app","downloadUrl":"https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.2.0/SculkDock-Setup-1.2.0.exe","author":{"@type":"Person","name":"Saksham","url":"https://github.com/saksham-kumar1621/sculkdock"}}</script>
 </head>
 <body data-page="home">
-  <a href="#main-content" class="sd-skip-link mc-btn-green mc-btn--sm">Skip to content</a>
-  <div class="sd-progress-rail" aria-hidden="true"><div class="sd-progress-fill" id="sdScrollFill"></div><div class="mc-xp-notches"></div></div>
+  <a href="#main-content" class="sd-skip-link sd-btn sd-btn--primary sd-btn--sm">Skip to content</a>
+  <div class="sd-progress-rail" aria-hidden="true"><div class="sd-progress-fill" id="sdScrollFill"></div></div>
   <div class="sd-ambient-field" aria-hidden="true"></div>
   <div class="sd-ambient-grid" aria-hidden="true"></div>
 
-  <header class="sd-nav-wrap">
-    <div class="sd-shell sd-nav-inner">
-      <a href="/" class="sd-brand" aria-label="SculkDock Home">
-        <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
-        <span>
-          <span class="sd-brand-name">SCULKDOCK</span>
-          <span class="sd-brand-sub">v1.1.3 · Deepslate Engine</span>
-        </span>
-      </a>
+  <header class="sd-nav-shell">
+    <div class="sd-nav-wrap">
+      <div class="sd-nav-inner">
+        <a href="/" class="sd-brand" aria-label="SculkDock Home">
+          <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
+          <span class="sd-brand-lockup">
+            <span class="sd-brand-name">SculkDock</span>
+            <span class="sd-brand-sub">v1.2.0</span>
+          </span>
+        </a>
 
-      <nav class="sd-nav-links" aria-label="Primary navigation">
-        <a href="/" class="sd-nav-link" aria-current="page">Overview</a>
+        <nav class="sd-nav-links" id="sdNavLinks" aria-label="Primary navigation">
+          <span class="sd-nav-indicator" id="sdNavIndicator" aria-hidden="true"></span>
+          <a href="/" class="sd-nav-link" aria-current="page">Overview</a>
         <a href="/features" class="sd-nav-link">Features</a>
         <a href="/modpacks" class="sd-nav-link">Modpacks</a>
         <a href="/minecraft-skin-library" class="sd-nav-link">Skins</a>
         <a href="/tutorial" class="sd-nav-link">Tutorial</a>
         <a href="/guides" class="sd-nav-link">Guides</a>
-      </nav>
+        </nav>
 
-      <div class="sd-nav-actions">
-        <button type="button" class="sd-quality-btn" data-cycle-quality title="Cycle visual motion quality (High, Balanced, Lightweight)">
-          <span class="sd-quality-dot" aria-hidden="true"></span>
-          <span data-quality-label>Motion: High</span>
-        </button>
-        <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="mc-btn mc-btn--sm sd-hide-xs" aria-label="SculkDock on GitHub">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-          <span>GitHub</span>
-        </a>
-        <a href="/download" class="mc-btn-green mc-btn--sm">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M21 15v4H3v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Download</span>
-        </a>
-        <button type="button" id="sdMobileBtn" class="sd-hamburger" aria-expanded="false" aria-controls="sdMobileDrawer" aria-label="Toggle navigation menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-        </button>
+        <div class="sd-nav-actions">
+          <button
+            type="button"
+            class="sd-quality-btn"
+            data-cycle-quality
+            data-tooltip="Switch motion level: High, Balanced, or Light"
+            title="Cycle visual motion quality (High, Balanced, Light)"
+          >
+            <span class="sd-quality-dot" aria-hidden="true"></span>
+            <span data-quality-label>Motion: High</span>
+          </button>
+          <a
+            href="https://github.com/saksham-kumar1621/sculkdock"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="sd-btn sd-btn--quiet sd-btn--sm sd-hide-xs"
+            aria-label="SculkDock on GitHub"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>GitHub</span>
+          </a>
+          <a href="/download" class="sd-btn sd-btn--primary sd-btn--sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download</span>
+          </a>
+          <button
+            type="button"
+            id="sdMobileBtn"
+            class="sd-hamburger"
+            aria-expanded="false"
+            aria-controls="sdMobileDrawer"
+            aria-label="Toggle navigation menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
+  <div id="sdMobileBackdrop" class="sd-mobile-backdrop" hidden aria-hidden="true"></div>
   <nav id="sdMobileDrawer" class="sd-mobile-drawer" aria-label="Mobile navigation" hidden>
-    <a href="/" class="sd-nav-link" aria-current="page">Overview</a>
-      <a href="/features" class="sd-nav-link">Features</a>
-      <a href="/modpacks" class="sd-nav-link">Modpacks</a>
-      <a href="/minecraft-skin-library" class="sd-nav-link">Skins</a>
-      <a href="/tutorial" class="sd-nav-link">Tutorial</a>
-      <a href="/guides" class="sd-nav-link">Guides</a>
-      <a href="/download" class="sd-nav-link">Download v1.1.3 (.exe)</a>
-    <div class="pt-3 mt-2 flex flex-wrap gap-2" style="border-top:2px solid #08090c">
-      <button type="button" class="mc-btn mc-btn--sm w-full" data-cycle-quality>
+    <div class="sd-mobile-drawer-head">
+      <span class="sd-kicker">Navigation</span>
+      <button type="button" id="sdMobileClose" class="sd-icon-btn" aria-label="Close navigation menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sd-mobile-drawer-links">
+      <a href="/" class="sd-mobile-link" aria-current="page">Overview</a>
+      <a href="/features" class="sd-mobile-link">Features</a>
+      <a href="/modpacks" class="sd-mobile-link">Modpacks</a>
+      <a href="/minecraft-skin-library" class="sd-mobile-link">Skins</a>
+      <a href="/tutorial" class="sd-mobile-link">Tutorial</a>
+      <a href="/guides" class="sd-mobile-link">Guides</a>
+      <a href="/download" class="sd-mobile-link">Download v1.2.0 (.exe)</a>
+    </div>
+    <div class="sd-mobile-drawer-foot">
+      <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="sd-btn sd-btn--secondary sd-btn--sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button type="button" class="sd-btn sd-btn--secondary sd-btn--sm" data-cycle-quality>
+        <span class="sd-quality-dot" aria-hidden="true"></span>
         <span data-quality-label>Motion: High</span>
       </button>
     </div>
@@ -87,447 +124,705 @@
 
   <main id="main-content" class="sd-main">
     
-    <!-- SCENE 01 — SPATIAL EXPLODED HERO STAGE (PLANES 01 -> 05) -->
-    <section class="sd-scene sd-scene--hero sd-scene--home-hero sd-spatial-bay" aria-labelledby="hero-title">
-      <div class="sd-shell sd-grid-hero">
-        <div data-plane="3">
-          <div class="flex flex-wrap items-center gap-2 mb-4">
-            <span class="mc-badge mc-badge--green"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="2" width="6" height="12" fill="#00dc82"/><rect x="3" y="4" width="10" height="8" fill="#00dc82"/><rect x="5" y="3" width="4" height="2" fill="#a7f3d0"/><rect x="9" y="5" width="3" height="6" fill="#059669"/><rect x="6" y="6" width="3" height="4" fill="#34d399"/></svg><span>v1.1.3 · Windows x64</span></span>
-            <span class="mc-badge mc-badge--cyan"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="8" fill="#0e5961"/><rect x="3" y="4" width="10" height="6" fill="#073035"/><rect x="4" y="5" width="2" height="2" fill="#56f2e2"/><rect x="10" y="5" width="2" height="2" fill="#56f2e2"/><rect x="6" y="8" width="4" height="1" fill="#45f99c"/><rect x="7" y="11" width="2" height="3" fill="#4c5060"/><rect x="4" y="13" width="8" height="2" fill="#787e94"/></svg><span>Co-Op & Friends Squad</span></span>
-          </div>
-          <h1 id="hero-title" class="sd-display">MINECRAFT.<br>WITHOUT THE CHAOS.</h1>
-          <p class="sd-lead mt-4">
-            One desktop engine to discover your launchers, resolve Modrinth v2 dependencies with SHA-512 verification, isolate crashes with Crash Doctor, and tunnel LAN worlds to friends.
+    <!-- SECTION 1 — HERO: UNDERGROUND DEEP DARK SANCTUARY -->
+    <section id="sdHeroSection" class="sd-home-hero" aria-labelledby="hero-title">
+      <div id="sdHeroAtmosphere" class="sd-hero-atmosphere" aria-hidden="true">
+        <picture class="sd-hero-cavern-picture">
+          <source
+            srcset="./assets/art/sculk-cavern-hero-sm.webp 760w, ./assets/art/sculk-cavern-hero.webp 1344w"
+            sizes="100vw"
+            type="image/webp"
+          >
+          <img
+            src="./assets/art/sculk-cavern-hero.webp"
+            alt=""
+            class="sd-hero-cavern-img"
+            width="1344"
+            height="756"
+            loading="eager"
+          >
+        </picture>
+        <div class="sd-hero-scrim"></div>
+        <div class="sd-hero-volumetric"></div>
+        <!-- Foreground Deep Dark Voxel Silhouettes for Real Spatial Parallax -->
+        <div class="sd-hero-fg-left"></div>
+        <div class="sd-hero-fg-right"></div>
+      </div>
+
+      <div class="sd-shell sd-shell--wide">
+        <div class="sd-hero-center">
+          <h1 id="hero-title" class="sd-home-hero-title sd-display">
+            Minecraft.<br><span class="sd-accent-sculk">Without the chaos.</span>
+          </h1>
+          <p class="sd-hero-copy">
+            Manage mods, resolve crashes and build your perfect Minecraft setup from one desktop app.
           </p>
 
-          <div class="flex flex-wrap items-center gap-3 mt-6">
-            <a href="https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.1.3/SculkDock-Setup-1.1.3.exe" class="mc-btn-green mc-btn--lg">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M21 15v4H3v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Download v1.1.3 (.exe)</span>
+          <div class="sd-hero-actions">
+            <a href="https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.2.0/SculkDock-Setup-1.2.0.exe" class="sd-btn sd-btn--primary sd-btn--lg">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download for Windows</span>
             </a>
-            <a href="/features" class="mc-btn-sculk mc-btn--lg">
-              <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2z" fill="#3c4454"/><path d="M5 3h6v1h2v6h-2v2H5v-2H3V4h2V3z" fill="#8d99ae"/><rect x="4" y="5" width="8" height="6" fill="#232833"/><rect x="5" y="4" width="6" height="8" fill="#232833"/><rect x="7" y="4" width="2" height="4" fill="#ef4444"/><rect x="7" y="8" width="2" height="4" fill="#cbd5e1"/><rect x="7" y="7" width="2" height="2" fill="#f8fafc"/></svg>
-              <span>Explore Engine</span>
+            <a href="/features" class="sd-btn sd-btn--secondary sd-btn--lg">
+              <span>Explore Features</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
-            <a href="/tutorial" class="mc-btn mc-btn--lg">Quick Start</a>
           </div>
 
-          <div class="sd-stat-grid mt-6">
-            <div class="mc-slot p-3" data-plane="4">
-              <div class="sd-pixel" style="font-size:0.68rem;color:var(--mc-ink-muted)">Installer Package</div>
-              <div class="sd-mono tabular-nums mt-1" style="font-size:0.9rem;color:var(--mc-ink)">90.30 MB · NSIS x64</div>
-            </div>
-            <div class="mc-slot p-3" data-plane="4">
-              <div class="sd-pixel" style="font-size:0.68rem;color:var(--mc-ink-muted)">Mod Pipeline</div>
-              <div class="sd-mono mt-1" style="font-size:0.9rem;color:#55ff55">Modrinth v2 · SHA-512</div>
-            </div>
-            <div class="mc-slot p-3" data-plane="4">
-              <div class="sd-pixel" style="font-size:0.68rem;color:var(--mc-ink-muted)">Legacy Hardware</div>
-              <div class="sd-mono mt-1" style="font-size:0.9rem;color:#56f2e2">Safe-GPU Auto-Fallback</div>
-            </div>
+          <div class="sd-hero-meta">
+            <span>v1.2.0</span>
+            <span aria-hidden="true">·</span>
+            <span>Windows 10/11 x64 (2.81 MB)</span>
+            <span aria-hidden="true">·</span>
+            <span>Open-Source MIT</span>
+            <span aria-hidden="true">·</span>
+            <a href="/download">Verify SHA-256 & Checksums</a>
           </div>
         </div>
 
-        <div class="sd-hero-stage sd-hero-exploded-wrap" id="sdHeroStage" data-plane="2" aria-label="SculkDock v1.1.3 layered spatial product stage">
-          <!-- Plane 05 Exploded Foreground Telemetry Chips -->
-          <div class="sd-float-chip sd-float-chip--tl" data-depth="1.2" data-plane="5">
-            <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="2" width="6" height="12" fill="#00dc82"/><rect x="3" y="4" width="10" height="8" fill="#00dc82"/><rect x="5" y="3" width="4" height="2" fill="#a7f3d0"/><rect x="9" y="5" width="3" height="6" fill="#059669"/><rect x="6" y="6" width="3" height="4" fill="#34d399"/></svg><span>SHA-512 VERIFIED</span>
-          </div>
-          <div class="sd-float-chip sd-float-chip--tr" data-depth="1.5" data-plane="5">
-            <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="8" fill="#0e5961"/><rect x="3" y="4" width="10" height="6" fill="#073035"/><rect x="4" y="5" width="2" height="2" fill="#56f2e2"/><rect x="10" y="5" width="2" height="2" fill="#56f2e2"/><rect x="6" y="8" width="4" height="1" fill="#45f99c"/><rect x="7" y="11" width="2" height="3" fill="#4c5060"/><rect x="4" y="13" width="8" height="2" fill="#787e94"/></svg><span>PINGGY TLS :443</span>
-          </div>
-          <div class="sd-float-chip sd-float-chip--br" data-depth="0.9" data-plane="5">
-            <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="3" width="4" height="2" fill="#ef4444"/><rect x="4" y="5" width="8" height="5" fill="#dc2626"/><rect x="5" y="4" width="3" height="2" fill="#f87171"/><rect x="5" y="10" width="6" height="2" fill="#991b1b"/><rect x="7" y="12" width="2" height="2" fill="#7f1d1d"/></svg><span>VAULT GUARD ON</span>
-          </div>
-
-          <!-- Plane 04 Elevated Tilted Desktop Window -->
-          <div class="sd-hero-window" data-plane="4">
-            <div class="sd-hero-titlebar">
-              <span><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="12" height="4" fill="#52a535"/><rect x="2" y="2" width="12" height="1" fill="#72c759"/><rect x="2" y="5" width="3" height="2" fill="#52a535"/><rect x="7" y="5" width="4" height="2" fill="#52a535"/><rect x="12" y="5" width="2" height="2" fill="#3c8527"/><rect x="2" y="6" width="12" height="8" fill="#866043"/><rect x="5" y="6" width="2" height="2" fill="#6b4a33"/><rect x="11" y="7" width="3" height="7" fill="#6b4a33"/><rect x="1" y="1" width="14" height="1" fill="#0d0e11"/><rect x="1" y="14" width="14" height="1" fill="#0d0e11"/><rect x="1" y="2" width="1" height="12" fill="#0d0e11"/><rect x="14" y="2" width="1" height="12" fill="#0d0e11"/></svg></span>
-              <span>SCULKDOCK DESKTOP · V1.1.3 (DEEPSLATE)</span>
-              <span style="color:#55ff55">● READY</span>
+        <div class="sd-hero-emerge">
+          <div id="sdHeroEmergeFrame" class="sd-hero-emerge-frame">
+            <div class="sd-frame-bar">
+              <span>SculkDock v1.2.0 — Unified Desktop Workspace</span>
+              <span class="sd-tech-label sd-tech-label--accent">Windows Desktop</span>
             </div>
-            <img id="sdHeroScreenImg" src="./assets/screens/overview.png" alt="SculkDock v1.1.3 desktop application workspace" width="1280" height="800">
-          </div>
-          <div class="sd-hero-hud mc-well" data-plane="5">
-            <div class="flex flex-wrap gap-2" id="sdHeroQuickView" role="tablist" aria-label="Preview desktop tabs">
-              <button type="button" class="sd-tab is-active" data-hero-screen="overview" role="tab" aria-selected="true">Overview</button>
-              <button type="button" class="sd-tab" data-hero-screen="crash" role="tab" aria-selected="false">Crash Doctor</button>
-              <button type="button" class="sd-tab" data-hero-screen="coop" role="tab" aria-selected="false">Co-Op Hub</button>
-              <button type="button" class="sd-tab" data-hero-screen="modpacks" role="tab" aria-selected="false">Modpacks</button>
-            </div>
-            <span class="sd-mono" style="font-size:0.74rem;color:var(--mc-ink-muted)">Scroll to Explode Layers</span>
+            <picture>
+              <source
+                srcset="./assets/screens/overview-sm.webp 640w, ./assets/screens/overview.webp 1280w"
+                sizes="(max-width: 720px) 92vw, 1080px"
+                type="image/webp"
+              >
+              <img
+                src="./assets/screens/overview.png"
+                alt="SculkDock desktop application overview managing Minecraft instances, dependencies, and Crash Doctor"
+                width="1280"
+                height="800"
+                loading="eager"
+                fetchpriority="high"
+              >
+            </picture>
+            <div class="sd-hero-emerge-fade" aria-hidden="true"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SCENE 02 — STRUCTURAL FOUNDATION + CHAOS TO ORDER CONVEYOR -->
-    <section class="sd-scene sd-spatial-bay" aria-labelledby="scene2-title" data-reveal>
-      <div class="sd-shell">
-        <div data-plane="2" class="p-6" data-parallax="0.18">
-          <div class="flex flex-wrap items-end justify-between gap-5" data-plane="3">
-            <div>
-              <div class="sd-scene-tag"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="3" fill="#4f545e"/><rect x="2" y="3" width="12" height="1" fill="#7c8291"/><rect x="4" y="6" width="8" height="2" fill="#3a3e47"/><rect x="6" y="8" width="4" height="3" fill="#4a4f59"/><rect x="3" y="11" width="10" height="3" fill="#363942"/></svg><span>02 · Why Manual Modding Breaks</span></div>
-              <h2 id="scene2-title" class="sd-h2">Dependency hunting was never supposed to be a hobby.</h2>
-            </div>
-            <div class="sd-tabs" id="sdChaosSwitch" role="tablist" aria-label="Compare manual installation vs SculkDock">
-              <button type="button" class="sd-tab" data-chaos-mode="chaos" role="tab" aria-selected="false">Manual Chaos</button>
-              <button type="button" class="sd-tab is-active" data-chaos-mode="ordered" role="tab" aria-selected="true">SculkDock Engine</button>
-            </div>
-          </div>
+    <!-- SECTION 2 — PRODUCT REVEAL: INTERACTIVE VERTICAL WORKSPACE TOUR -->
+    <section id="sdShowcaseSection" class="sd-home-reveal" aria-labelledby="scene2-title">
+      <div class="sd-shell sd-shell--wide">
+        <div class="sd-reveal-header">
+          <h2 id="scene2-title" class="sd-reveal-title">Seven workspaces.<br>One precision cockpit.</h2>
+          <p class="sd-lead sd-reveal-sub">
+            Switch views below to inspect real captures across mod discovery, diagnostics, hardware fitting, LAN tunneling, and 3D skins.
+          </p>
+        </div>
 
-          <div class="mc-panel p-6 mt-6" data-plane="4">
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-4" style="border-bottom:2px solid #08090c">
-              <strong id="sdChaosStateTitle" class="sd-pixel" style="font-size:0.96rem">SculkDock transactional staging & dependency resolution</strong>
-              <span id="sdChaosStateBadge" class="mc-badge mc-badge--green">Verified Graph</span>
+        <div class="sd-tour-layout">
+          <!-- LEFT: VERTICAL WORKSPACE NAVIGATION + EXPANDABLE DESCRIPTION + CTA -->
+          <aside class="sd-tour-sidebar" aria-label="Workspace selector">
+            <div class="sd-tour-nav" id="sdShowcaseTabs" role="tablist" aria-label="SculkDock desktop views">
+              <span class="sd-tour-indicator" id="sdShowcaseIndicator" aria-hidden="true"></span>
+
+              <button type="button" class="sd-tour-item is-active" data-view="overview" role="tab" aria-selected="true">
+                <span class="sd-tour-row">
+                  <svg class="sd-tour-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                  <span class="sd-tour-name">Overview</span>
+                </span>
+                <span class="sd-tour-desc-wrap">
+                  <span class="sd-tour-desc">Auto-binds active launcher instances, exposes JVM heap tuning, Crash Doctor status, and the integrated bottom Play Bar.</span>
+                </span>
+              </button>
+
+              <button type="button" class="sd-tour-item" data-view="discover" role="tab" aria-selected="false">
+                <span class="sd-tour-row">
+                  <svg class="sd-tour-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <span class="sd-tour-name">Discover</span>
+                </span>
+                <span class="sd-tour-desc-wrap">
+                  <span class="sd-tour-desc">Queries Modrinth v2 directly against your active loader and Minecraft version so incompatible builds stay filtered out.</span>
+                </span>
+              </button>
+
+              <button type="button" class="sd-tour-item" data-view="crash" role="tab" aria-selected="false">
+                <span class="sd-tour-row">
+                  <svg class="sd-tour-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                  <span class="sd-tour-name">Crash Doctor</span>
+                </span>
+                <span class="sd-tour-desc-wrap">
+                  <span class="sd-tour-desc">Inspects latest.log, catches missing libraries or duplicate engines, and pairs fixes with 1-click Vault Snapshot rollback.</span>
+                </span>
+              </button>
+
+              <button type="button" class="sd-tour-item" data-view="modpacks" role="tab" aria-selected="false">
+                <span class="sd-tour-row">
+                  <svg class="sd-tour-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                  <span class="sd-tour-name">Modpacks</span>
+                </span>
+                <span class="sd-tour-desc-wrap">
+                  <span class="sd-tour-desc">Reads Windows RAM, CPU threads, and GPU capabilities via WMI to score modpacks before committing gigabytes to disk.</span>
+                </span>
+              </button>
+
+              <button type="button" class="sd-tour-item" data-view="coop" role="tab" aria-selected="false">
+                <span class="sd-tour-row">
+                  <svg class="sd-tour-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                  <span class="sd-tour-name">Co-Op</span>
+                </span>
+                <span class="sd-tour-desc-wrap">
+                  <span class="sd-tour-desc">Detects active Open to LAN Java ports via tasklist/netstat and opens a public Pinggy TLS:443 or Bore TCP tunnel in one click.</span>
+                </span>
+              </button>
+
+              <button type="button" class="sd-tour-item" data-view="friends" role="tab" aria-selected="false">
+                <span class="sd-tour-row">
+                  <svg class="sd-tour-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span class="sd-tour-name">Friends Squad</span>
+                </span>
+                <span class="sd-tour-desc-wrap">
+                  <span class="sd-tour-desc">Zero-account cryptographic friend cards (SD-FR1) synced over Cloudflare Workers Durable Objects for 1-click world joining.</span>
+                </span>
+              </button>
+
+              <button type="button" class="sd-tour-item" data-view="skins" role="tab" aria-selected="false">
+                <span class="sd-tour-row">
+                  <svg class="sd-tour-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span class="sd-tour-name">Skins</span>
+                </span>
+                <span class="sd-tour-desc-wrap">
+                  <span class="sd-tour-desc">Real-time 3D turntable, Mojang username search, custom PNG import, and offline Resource Pack injection without touching account tokens.</span>
+                </span>
+              </button>
             </div>
-            <div id="sdChaosStateList" class="sd-grid-2 mt-5"></div>
+
+            <!-- Mobile/Tablet active description strip (keeps horizontal mobile pills crisp single-line) -->
+            <p id="sdShowcaseMobileDesc" class="sd-tour-mobile-desc">
+              Auto-binds active launcher instances, exposes JVM heap tuning, Crash Doctor status, and the integrated bottom Play Bar.
+            </p>
+
+            <div class="sd-tour-cta-wrap">
+              <a href="/tutorial" class="sd-btn sd-btn--secondary sd-btn--sm" style="width:100%">7-Step Walkthrough <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+            </div>
+          </aside>
+
+          <!-- RIGHT: CLEAN FULL-RESOLUTION SCREENSHOT STAGE -->
+          <div id="sdShowcaseStageFrame" class="sd-tour-stage">
+            <img
+              id="sdShowcaseImg"
+              src="./assets/screens/overview.png"
+              alt="SculkDock Overview workspace bound to Legacy Launcher MC 26.3 Fabric"
+              width="2560"
+              height="1600"
+              decoding="async"
+            >
+            <button
+              type="button"
+              id="sdShowcaseFullscreenBtn"
+              class="sd-icon-btn sd-tour-fs-btn"
+              aria-label="Inspect workspace screenshot fullscreen"
+              title="Inspect fullscreen"
+              data-tooltip="Fullscreen preview"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+            <span id="sdShowcaseBar" class="sd-sr-only" aria-live="polite">SculkDock — Overview &amp; Dependency Pipeline</span>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- SCENE 03 — INTERACTIVE & AUTO-ANIMATED COCKPIT SHOWCASE -->
-    <section id="sdShowcaseSection" class="sd-scene sd-spatial-bay" aria-labelledby="scene3-title">
-      <div class="sd-shell">
-        <div class="flex flex-wrap items-end justify-between gap-5" data-plane="3">
+      <!-- Lightbox Fullscreen Dialog (Escape to exit) -->
+      <dialog id="sdShowcaseFullscreenDlg" class="sd-dialog sd-tour-fs-dialog" aria-labelledby="sdShowcaseFsTitle">
+        <div class="sd-tour-fs-head">
           <div>
-            <div class="sd-scene-tag"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2z" fill="#3c4454"/><path d="M5 3h6v1h2v6h-2v2H5v-2H3V4h2V3z" fill="#8d99ae"/><rect x="4" y="5" width="8" height="6" fill="#232833"/><rect x="5" y="4" width="6" height="8" fill="#232833"/><rect x="7" y="4" width="2" height="4" fill="#ef4444"/><rect x="7" y="8" width="2" height="4" fill="#cbd5e1"/><rect x="7" y="7" width="2" height="2" fill="#f8fafc"/></svg><span>03 · Meet the Engine</span></div>
-            <h2 id="scene3-title" class="sd-h2">Seven cockpit views. One unified Deepslate engine.</h2>
+            <strong id="sdShowcaseFsTitle" style="color:var(--text-primary)">Overview</strong>
+            <span id="sdShowcaseFsCaption" class="sd-mono" style="display:block;font-size:0.78rem;color:var(--text-secondary)"></span>
           </div>
-          <div class="sd-tabs" id="sdShowcaseTabs" role="tablist" aria-label="SculkDock desktop views">
-            <button type="button" class="sd-tab is-active" data-view="overview" role="tab" aria-selected="true">Overview</button>
-            <button type="button" class="sd-tab" data-view="discover" role="tab" aria-selected="false">Discover</button>
-            <button type="button" class="sd-tab" data-view="crash" role="tab" aria-selected="false">Crash Doctor</button>
-            <button type="button" class="sd-tab" data-view="modpacks" role="tab" aria-selected="false">Modpacks</button>
-            <button type="button" class="sd-tab" data-view="coop" role="tab" aria-selected="false">Co-Op</button>
-            <button type="button" class="sd-tab" data-view="friends" role="tab" aria-selected="false">Friends Squad</button>
-            <button type="button" class="sd-tab" data-view="skins" role="tab" aria-selected="false">Skins</button>
-          </div>
+          <button type="button" id="sdShowcaseFsClose" class="sd-icon-btn" aria-label="Close fullscreen inspection (Escape)" data-tooltip="Close (Esc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
-
-        <div class="mc-xp-bar mt-4" aria-hidden="true">
-          <div id="sdShowcasePinXp" class="mc-xp-fill sd-scrub-bar" style="transform:scaleX(0.14)"></div>
-          <div class="mc-xp-notches"></div>
-        </div>
-
-        <div class="sd-app-frame mt-4" data-plane="4">
-          <div class="sd-app-frame-bar">
-            <span id="sdShowcaseBar">SCULKDOCK v1.1.3 — OVERVIEW & DEPENDENCY PIPELINE</span>
-            <span class="mc-badge mc-badge--green">Authentic v1.1.3 Capture</span>
-          </div>
-          <img id="sdShowcaseImg" src="./assets/screens/overview.png" alt="SculkDock v1.1.3 Overview workspace" width="1280" height="800" loading="eager">
-        </div>
-        <div class="mc-well p-4 mt-4" data-plane="5">
-          <p id="sdShowcaseCaption" class="sd-copy" style="max-width:none;font-size:0.92rem">
-            Auto-binds active launcher instances, exposes JVM heap tuning, Crash Doctor status, and the integrated bottom Play Bar.
-          </p>
-        </div>
-      </div>
+        <img id="sdShowcaseFsImg" src="./assets/screens/overview.png" alt="Fullscreen workspace preview" width="2560" height="1600">
+      </dialog>
     </section>
 
-    <!-- SCENE 04 — MODRINTH DEPENDENCY PIPELINE -->
-    <section id="sdDepSection" class="sd-scene sd-spatial-bay" aria-labelledby="scene4-title" data-reveal>
-      <div class="sd-shell sd-grid-12">
-        <div class="sd-col-5" data-plane="3">
-          <div class="sd-scene-tag"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="2" width="6" height="12" fill="#00dc82"/><rect x="3" y="4" width="10" height="8" fill="#00dc82"/><rect x="5" y="3" width="4" height="2" fill="#a7f3d0"/><rect x="9" y="5" width="3" height="6" fill="#059669"/><rect x="6" y="6" width="3" height="4" fill="#34d399"/></svg><span>04 · Modrinth v2 Resolver</span></div>
-          <h2 id="scene4-title" class="sd-h2">Pick the mod. We pull the rest cleanly.</h2>
-          <p class="sd-copy mt-4">
-            Select a mod below to trace how the desktop resolver inspects loader compatibility, walks required libraries recursively, and verifies SHA-512 hashes before touching <code class="sd-mono">mods/</code>.
+    <!-- SECTION 3 — MOD MANAGEMENT: DEPENDENCY VISUALIZATION -->
+    <section id="sdDepSection" class="sd-scene sd-spatial-bay" aria-labelledby="scene3-title">
+      <div class="sd-shell sd-shell--wide sd-grid-golden">
+        <div>
+          <h2 id="scene3-title" class="sd-h2">Pick a mod.<br>We'll handle the rest.</h2>
+          <p class="sd-lead mt-4">
+            SculkDock walks Modrinth v2 transitive dependencies recursively, checks loader and Minecraft version parity, and verifies SHA-512 hashes before touching your <code class="sd-mono">mods/</code> folder.
           </p>
-          <p class="sd-mono mt-3" style="font-size:0.78rem;color:var(--mc-ink-muted)">
-            Interactive web simulation of the desktop resolver pipeline.
+          <p class="mt-3" style="font-size:0.875rem;color:var(--text-muted)">
+            Interactive web simulation of the desktop Modrinth dependency resolver.
           </p>
-          <div class="sd-tabs mt-5" id="sdDepSelect" role="tablist" aria-label="Select mod to inspect dependency graph">
-            <button type="button" class="sd-tab is-active" data-dep-mod="iris" role="tab" aria-selected="true">Iris</button>
-            <button type="button" class="sd-tab" data-dep-mod="sodium" role="tab" aria-selected="false">Sodium</button>
-            <button type="button" class="sd-tab" data-dep-mod="create" role="tab" aria-selected="false">Create</button>
-            <button type="button" class="sd-tab" data-dep-mod="voice" role="tab" aria-selected="false">Voice Chat</button>
+
+          <div class="sd-underline-tabs mt-5" id="sdDepSelect" role="tablist" aria-label="Select mod to inspect dependency graph">
+            <span class="sd-underline-indicator" aria-hidden="true"></span>
+            <button type="button" class="sd-underline-tab is-active" data-dep-mod="iris" role="tab" aria-selected="true"><span>Iris Shaders</span></button>
+            <button type="button" class="sd-underline-tab" data-dep-mod="sodium" role="tab" aria-selected="false"><span>Sodium</span></button>
+            <button type="button" class="sd-underline-tab" data-dep-mod="create" role="tab" aria-selected="false"><span>Create</span></button>
+            <button type="button" class="sd-underline-tab" data-dep-mod="voice" role="tab" aria-selected="false"><span>Voice Chat</span></button>
           </div>
         </div>
 
-        <div class="sd-col-7" data-parallax="-0.15">
-          <div class="mc-panel p-6" data-plane="4">
-            <svg viewBox="0 0 640 210" class="sd-graph-canvas" role="img" aria-label="Stepped dependency conduit diagram">
-              <path d="M 185 105 H 262 V 44 H 340" class="sd-graph-edge is-active"/>
-              <path d="M 185 105 H 340" class="sd-graph-edge is-active"/>
-              <path d="M 185 105 H 262 V 166 H 340" class="sd-graph-edge is-active"/>
+        <div class="sd-dep-stage" data-plane="4">
+          <div class="sd-dep-svg-wrap">
+            <svg viewBox="0 0 640 248" class="sd-graph-canvas" role="img" aria-label="Isometric voxel mod dependency resolution pipeline">
+              <defs>
+                <linearGradient id="sdIsoCyanTop" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#36F1D0" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="#153238" stop-opacity="0.95" />
+                </linearGradient>
+                <linearGradient id="sdIsoSlateTop" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#233042" />
+                  <stop offset="100%" stop-color="#161E29" />
+                </linearGradient>
+              </defs>
+
+              <!-- Glowing Voxel Conduit Channels -->
+              <path d="M 196 124 C 248 124, 270 46, 330 46" class="sd-graph-edge is-active" />
+              <path d="M 196 124 L 330 124" class="sd-graph-edge is-active" />
+              <path d="M 196 124 C 248 124, 270 202, 330 202" class="sd-graph-edge is-active" />
+
+              <!-- Root Isometric Voxel Cube + Label -->
               <g class="sd-graph-node-box">
-                <rect x="8" y="75" width="177" height="60" fill="#171920" stroke="#55ff55" stroke-width="2"/>
-                <text x="96" y="100" text-anchor="middle" fill="#56f2e2" font-size="10" font-family="Silkscreen, monospace">SELECTED MOD</text>
-                <text id="sdGraphRootLabel" x="96" y="121" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700" font-family="Silkscreen, monospace">Iris Shaders</text>
+                <rect x="8" y="66" width="190" height="116" rx="10" fill="#10161E" stroke="#36F1D0" stroke-width="1.5" />
+                <!-- Mini Isometric Voxel Cube inside Root -->
+                <polygon points="40,86 58,76 76,86 58,96" fill="url(#sdIsoCyanTop)" stroke="#36F1D0" stroke-width="1.2" />
+                <polygon points="40,86 58,96 58,116 40,106" fill="#0E2028" stroke="#36F1D0" stroke-width="1" />
+                <polygon points="76,86 58,96 58,116 76,106" fill="#132B33" stroke="#36F1D0" stroke-width="1" />
+                <text x="86" y="96" fill="#A0ACBC" font-size="11.5" font-family="JetBrains Mono, monospace">Target Cube</text>
+                <text x="86" y="112" fill="#36F1D0" font-size="11" font-family="JetBrains Mono, monospace">SHA-512 Check</text>
+                <text id="sdGraphRootLabel" x="22" y="152" fill="#F4F7FA" font-size="15" font-weight="600" font-family="Space Grotesk, sans-serif">Iris Shaders 1.8.x</text>
               </g>
+
+              <!-- Dependency Voxel Cube 1 -->
               <g class="sd-graph-node-box">
-                <rect x="340" y="20" width="290" height="48" fill="#0e1015" stroke="#434859" stroke-width="2"/>
-                <text id="sdGraphDep1" x="356" y="49" fill="#f8fafc" font-size="12" font-family="JetBrains Mono, monospace">Sodium 0.6.x (Required)</text>
+                <rect x="330" y="16" width="302" height="60" rx="8" fill="#0B1017" stroke="rgba(54,241,208,0.34)" stroke-width="1.2" />
+                <polygon points="346,38 358,31 370,38 358,45" fill="url(#sdIsoCyanTop)" stroke="#36F1D0" stroke-width="1" />
+                <polygon points="346,38 358,45 358,58 346,51" fill="#0E2028" stroke="#36F1D0" stroke-width="0.9" />
+                <polygon points="370,38 358,45 358,58 370,51" fill="#132B33" stroke="#36F1D0" stroke-width="0.9" />
+                <text id="sdGraphDep1" x="384" y="51" fill="#F4F7FA" font-size="13" font-family="JetBrains Mono, monospace">Sodium 0.6.x (Required)</text>
               </g>
+
+              <!-- Dependency Voxel Cube 2 -->
               <g class="sd-graph-node-box">
-                <rect x="340" y="81" width="290" height="48" fill="#0e1015" stroke="#434859" stroke-width="2"/>
-                <text id="sdGraphDep2" x="356" y="110" fill="#f8fafc" font-size="12" font-family="JetBrains Mono, monospace">Fabric API (Required)</text>
+                <rect x="330" y="94" width="302" height="60" rx="8" fill="#0B1017" stroke="rgba(54,241,208,0.34)" stroke-width="1.2" />
+                <polygon points="346,116 358,109 370,116 358,123" fill="url(#sdIsoCyanTop)" stroke="#36F1D0" stroke-width="1" />
+                <polygon points="346,116 358,123 358,136 346,129" fill="#0E2028" stroke="#36F1D0" stroke-width="0.9" />
+                <polygon points="370,116 358,123 358,136 370,129" fill="#132B33" stroke="#36F1D0" stroke-width="0.9" />
+                <text id="sdGraphDep2" x="384" y="129" fill="#F4F7FA" font-size="13" font-family="JetBrains Mono, monospace">Fabric API (Required)</text>
               </g>
+
+              <!-- Dependency Voxel Cube 3 (Cobalt Optional) -->
               <g class="sd-graph-node-box">
-                <rect x="340" y="142" width="290" height="48" fill="#0e1015" stroke="#434859" stroke-width="2"/>
-                <text id="sdGraphDep3" x="356" y="171" fill="#f8fafc" font-size="12" font-family="JetBrains Mono, monospace">Mod Menu (Optional UI)</text>
+                <rect x="330" y="172" width="302" height="60" rx="8" fill="#0B1017" stroke="rgba(100,139,255,0.38)" stroke-width="1.2" />
+                <polygon points="346,194 358,187 370,194 358,201" fill="url(#sdIsoSlateTop)" stroke="#648BFF" stroke-width="1" />
+                <polygon points="346,194 358,201 358,214 346,207" fill="#121B2D" stroke="#648BFF" stroke-width="0.9" />
+                <polygon points="370,194 358,201 358,214 370,207" fill="#18253E" stroke="#648BFF" stroke-width="0.9" />
+                <text id="sdGraphDep3" x="384" y="207" fill="#F4F7FA" font-size="13" font-family="JetBrains Mono, monospace">Mod Menu (Optional UI)</text>
               </g>
             </svg>
-            <div id="sdGraphLog" class="mc-well p-4 mt-4 sd-mono" data-plane="5" style="font-size:0.78rem;color:#55ff55;line-height:1.65"></div>
           </div>
+          <div id="sdGraphLog" class="sd-dep-log"></div>
         </div>
       </div>
     </section>
 
-    <!-- SCENE 05 — SCRUBBED CRASH DOCTOR DIAGNOSTIC THEATER -->
-    <section id="sdCrashSection" class="sd-scene sd-spatial-bay" aria-labelledby="scene5-title" data-reveal>
-      <div class="sd-shell sd-grid-12">
-        <div class="sd-col-6" data-parallax="0.14">
-          <div class="mc-panel p-6" data-plane="4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-4" style="border-bottom:2px solid #08090c">
-              <div class="sd-tabs" id="sdCrashTabs" role="tablist" aria-label="Crash Doctor simulation cases">
-                <button type="button" class="sd-tab is-active" data-crash-case="missing" role="tab" aria-selected="true">Missing Dep</button>
-                <button type="button" class="sd-tab" data-crash-case="duplicate" role="tab" aria-selected="false">Duplicate ID</button>
-                <button type="button" class="sd-tab" data-crash-case="java" role="tab" aria-selected="false">Java Mismatch</button>
-              </div>
-              <span id="sdCrashStatus" class="mc-badge mc-badge--amber">Missing Dep Caught</span>
-            </div>
-
-            <div class="mt-4">
-              <div class="flex justify-between sd-pixel" style="font-size:0.68rem;margin-bottom:6px">
-                <span>Scroll-Synced Diagnostic Scan</span>
-                <span style="color:#55ff55">PRE-FIX GUARD ARMED</span>
-              </div>
-              <div class="mc-xp-bar"><div id="sdCrashXpFill" class="mc-xp-fill sd-scrub-bar" style="transform:scaleX(0.18)"></div><div class="mc-xp-notches"></div></div>
-            </div>
-
-            <pre id="sdCrashTrace" class="mc-well p-4 mt-4 sd-mono" style="margin-bottom:0;white-space:pre-wrap;font-size:0.8rem;color:#ff7b7b"></pre>
-            <div id="sdCrashFix" class="mc-slot p-4 mt-3" data-plane="5" style="font-size:0.9rem;color:var(--mc-ink-body)"></div>
-          </div>
-        </div>
-
-        <div class="sd-col-6" data-plane="3">
-          <div class="sd-scene-tag"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="3" width="4" height="2" fill="#ef4444"/><rect x="4" y="5" width="8" height="5" fill="#dc2626"/><rect x="5" y="4" width="3" height="2" fill="#f87171"/><rect x="5" y="10" width="6" height="2" fill="#991b1b"/><rect x="7" y="12" width="2" height="2" fill="#7f1d1d"/></svg><span>05 · Crash Doctor</span></div>
-          <h2 id="scene5-title" class="sd-h2">Minecraft crashed again? How unexpected.</h2>
-          <p class="sd-copy mt-4">
-            Instead of decoding raw Java stack traces at midnight, inspect documented dependency omissions, duplicate mod IDs, and Java bytecode mismatches cleanly—with a Vault Snapshot checkpoint armed before any repair runs.
-          </p>
-          <p class="sd-copy mt-3" style="font-size:0.9rem;color:var(--mc-ink-muted)">
-            Crash Doctor targets common installation faults transparently; novel internal mod code bugs still display full log context without claiming impossible auto-repairs.
-          </p>
-          <div class="mt-5">
-            <a href="/features" class="mc-btn-sculk">Open Features Lab <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCENE 06 — SEGMENTED TELEMETRY WORKBENCH -->
-    <section class="sd-scene sd-spatial-bay" aria-labelledby="scene6-title" data-reveal>
-      <div class="sd-shell sd-grid-12">
-        <div class="sd-col-5" data-plane="3">
-          <div class="sd-scene-tag"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="11" y="2" width="3" height="3" fill="#22d3ee"/><rect x="9" y="4" width="3" height="3" fill="#06b6d4"/><rect x="7" y="6" width="3" height="3" fill="#22d3ee"/><rect x="5" y="8" width="3" height="3" fill="#0891b2"/><rect x="3" y="8" width="2" height="2" fill="#78350f"/><rect x="6" y="11" width="2" height="2" fill="#78350f"/><rect x="2" y="12" width="2" height="2" fill="#92400e"/></svg><span>06 · Performance Stacks</span></div>
-          <h2 id="scene6-title" class="sd-h2">Smooth frame pacing without fake percentages.</h2>
-          <p class="sd-copy mt-4">
-            Actual FPS varies across CPUs, integrated vs. discrete GPUs, render distance, and shaders. SculkDock pairs proven open-source stacks directly with your system's safe memory envelope.
-          </p>
-          <div class="sd-tabs mt-5" id="sdPerfStacks" role="tablist" aria-label="Optimization stack presets">
-            <button type="button" class="sd-tab" data-perf-stack="vanilla" role="tab" aria-selected="false">Vanilla</button>
-            <button type="button" class="sd-tab is-active" data-perf-stack="fps" role="tab" aria-selected="true">Pure FPS</button>
-            <button type="button" class="sd-tab" data-perf-stack="shaders" role="tab" aria-selected="false">Shaders</button>
-            <button type="button" class="sd-tab" data-perf-stack="safegpu" role="tab" aria-selected="false">Safe-GPU</button>
-          </div>
-        </div>
-
-        <div class="sd-col-7" data-parallax="-0.12">
-          <div class="mc-panel p-6" data-plane="4">
-            <h3 id="sdPerfStackTitle" class="sd-h3">Pure FPS Optimization Stack</h3>
-            <p id="sdPerfStackMech" class="sd-copy mt-2" style="font-size:0.92rem"></p>
-
-            <div class="mt-5" style="display:grid;gap:14px">
-              <div>
-                <div class="flex justify-between sd-pixel" style="font-size:0.68rem;margin-bottom:6px">
-                  <span>Illustrative Chunk Scheduling Profile</span>
-                  <span style="color:#55ff55">RENDER PIPELINE</span>
-                </div>
-                <div class="mc-xp-bar"><div id="sdPerfBarChunk" class="mc-xp-fill"></div><div class="mc-xp-notches"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between sd-pixel" style="font-size:0.68rem;margin-bottom:6px">
-                  <span>Illustrative Heap Allocation Discipline</span>
-                  <span style="color:#56f2e2">MEMORY OVERHEAD</span>
-                </div>
-                <div class="mc-xp-bar"><div id="sdPerfBarMem" class="mc-xp-fill mc-xp-fill--cyan"></div><div class="mc-xp-notches"></div></div>
-              </div>
-            </div>
-
-            <div id="sdPerfModsList" class="flex flex-wrap gap-2 mt-5"></div>
-            <p class="sd-mono mt-4" style="font-size:0.74rem;color:var(--mc-ink-muted)">
-              Segmented bars show illustrative engineering behavior rather than universal hardware benchmarks.
+    <!-- SECTION 4 — CRASH DOCTOR: DIAGNOSTIC THEATER & DAMAGED CORE RESTORATION -->
+    <section id="sdCrashSection" class="sd-scene sd-spatial-bay sd-scene--ambient-cyan" aria-labelledby="scene4-title">
+      <div class="sd-shell sd-shell--wide">
+        <div class="sd-grid-golden" style="align-items:center">
+          <div>
+            <h2 id="scene4-title" class="sd-h2">Crash logs decoded before you lose an evening.</h2>
+            <p class="sd-lead mt-4">
+              Crash Doctor inspects <code class="sd-mono">latest.log</code>, flags missing dependencies, duplicate renderers, and Java version mismatches, and arms a Vault Snapshot prior to any change.
             </p>
           </div>
+          <div class="sd-floating-art-stage" data-parallax-art>
+            <img
+              src="./assets/art/crash-recovery-core.webp"
+              alt="Damaged obsidian voxel core stabilized by cyan restoration conduits and protective cobalt cage"
+              width="1080"
+              height="608"
+              decoding="async"
+              class="sd-floating-art-img"
+            >
+          </div>
+        </div>
+
+        <div class="sd-crash-workbench">
+          <div class="sd-crash-terminal" data-plane="4">
+            <div class="sd-crash-term-head">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="sd-mono" id="sdCrashLogLabel" style="font-size:0.8125rem;color:var(--text-secondary)">logs/latest.log</span>
+                <span class="sd-meta-inline" style="font-size:0.8125rem"><i class="sd-status-dot sd-status-dot--warn" aria-hidden="true"></i><span id="sdCrashStatus">Missing Dependency Caught</span></span>
+              </div>
+              <div class="sd-underline-tabs" id="sdCrashTabs" role="tablist" aria-label="Crash Doctor simulation cases" style="border-bottom:none">
+                <span class="sd-underline-indicator" aria-hidden="true"></span>
+                <button type="button" class="sd-underline-tab sd-underline-tab--compact is-active" data-crash-case="missing" role="tab" aria-selected="true"><span>Missing Dep</span></button>
+                <button type="button" class="sd-underline-tab sd-underline-tab--compact" data-crash-case="duplicate" role="tab" aria-selected="false"><span>Duplicate ID</span></button>
+                <button type="button" class="sd-underline-tab sd-underline-tab--compact" data-crash-case="java" role="tab" aria-selected="false"><span>Java Mismatch</span></button>
+              </div>
+            </div>
+
+            <div id="sdCrashTrace" class="sd-crash-log-body" role="log" aria-label="Highlighted crash log excerpt"></div>
+
+            <div class="sd-crash-sim-note">
+              <span>Simulation using safe sample logs &mdash; no local game files modified</span>
+              <span class="sd-meta-inline" style="font-size:0.8125rem;color:var(--accent-primary)">Fault pattern matched</span>
+            </div>
+          </div>
+
+          <div class="sd-crash-diagnosis" data-plane="4">
+            <!-- Sleek Borderless 3-Step Recovery Flow -->
+            <div class="sd-diag-steps" role="img" aria-label="Vault snapshot recovery workflow from fault detection to snapshot and recovery">
+              <div class="sd-diag-step">
+                <span class="sd-diag-node sd-diag-node--danger">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </span>
+                <span class="sd-diag-title">Detect Fault</span>
+                <span id="sdHomePipeStep1" class="sd-diag-sub sd-mono" style="font-size:0.75rem">missing fabric-api</span>
+              </div>
+
+              <div class="sd-diag-step">
+                <span class="sd-diag-node sd-diag-node--cobalt">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+                <span class="sd-diag-title">Vault Snapshot</span>
+                <span id="sdHomePipeStep2" class="sd-diag-sub sd-mono" style="font-size:0.75rem">saves/ untouched</span>
+              </div>
+
+              <div class="sd-diag-step">
+                <span class="sd-diag-node sd-diag-node--cyan">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span class="sd-diag-title">Clean Recovery</span>
+                <span id="sdHomePipeStep3" class="sd-diag-sub">Stage Fabric API</span>
+              </div>
+            </div>
+
+            <div class="sd-crash-block">
+              <span class="sd-kicker">Diagnosis</span>
+              <p id="sdCrashDiag" class="sd-copy" style="font-size:0.9375rem"></p>
+            </div>
+
+            <div class="sd-crash-block">
+              <span class="sd-kicker sd-kicker--accent">Recommended Solution</span>
+              <h3 id="sdCrashFixTitle" class="sd-h3" style="font-size:1.0625rem"></h3>
+              <p id="sdCrashFixDesc" class="sd-copy" style="font-size:0.92rem"></p>
+            </div>
+
+            <div class="sd-crash-block">
+              <span class="sd-kicker sd-kicker--cobalt">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                <span>Recovery Protection</span>
+              </span>
+              <p id="sdCrashRecovery" class="sd-copy" style="font-size:0.875rem;color:var(--text-primary)"></p>
+              <div>
+                <a href="/features" class="sd-text-btn">Try Crash Doctor Lab <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- SCENE 07 — MULTI-PLANE LAUNCHER BUS -->
-    <section class="sd-scene sd-spatial-bay" aria-labelledby="scene7-title" data-reveal>
-      <div class="sd-shell">
-        <div class="sd-scene-tag"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="#9c6a32"/><rect x="2" y="2" width="12" height="2" fill="#c78b47"/><rect x="2" y="6" width="12" height="2" fill="#2b2116"/><rect x="7" y="5" width="2" height="4" fill="#d4d4d8"/><rect x="1" y="1" width="14" height="1" fill="#0d0e11"/><rect x="1" y="14" width="14" height="1" fill="#0d0e11"/><rect x="1" y="2" width="1" height="12" fill="#0d0e11"/><rect x="14" y="2" width="1" height="12" fill="#0d0e11"/></svg><span>07 · One Engine. Multiple Launchers.</span></div>
-        <h2 id="scene7-title" class="sd-h2">Keep the launcher and worlds you already trust.</h2>
-        <p class="sd-copy mt-3">
-          Select a launcher node to inspect how SculkDock locates its directories, shares existing assets/libraries cleanly, and adds one-click <code class="sd-mono">Open Legacy</code> handoff.
-        </p>
+    <!-- SECTION 5 — PERFORMANCE CONFIGURATION & HARDWARE ASSEMBLY -->
+    <section id="sdPerfSection" class="sd-scene sd-spatial-bay sd-scene--ambient-cobalt" aria-labelledby="scene5-title">
+      <div class="sd-shell sd-shell--wide">
+        <div class="sd-grid-golden" style="align-items:center">
+          <div>
+            <h2 id="scene5-title" class="sd-h2">Tuned for your hardware.<br>Grounded in real mods.</h2>
+            <p class="sd-lead mt-4">
+              Inspect the optimization presets SculkDock recommends across 4 GB iGPUs through 32 GB dGPU setups. Pipeline indicators reflect mod architecture rather than synthetic benchmark claims.
+            </p>
+          </div>
+          <div class="sd-floating-art-stage" data-parallax-art>
+            <img
+              src="./assets/art/perf-hardware-rig.webp"
+              alt="Energized isometric deepslate voxel hardware assembly with cyan cooling blades and cobalt memory cubes"
+              width="1080"
+              height="608"
+              decoding="async"
+              class="sd-floating-art-img"
+            >
+          </div>
+        </div>
 
-        <div class="p-6 mt-6" data-plane="2">
-          <div class="sd-tabs w-full" id="sdLauncherNodes" data-plane="4" role="tablist" aria-label="Supported Minecraft launchers">
-            <button type="button" class="sd-tab is-active" data-launcher-key="tllegacy" role="tab" aria-selected="true">TL Legacy</button>
-            <button type="button" class="sd-tab" data-launcher-key="tlauncher" role="tab" aria-selected="false">TLauncher</button>
-            <button type="button" class="sd-tab" data-launcher-key="official" role="tab" aria-selected="false">Official</button>
-            <button type="button" class="sd-tab" data-launcher-key="prism" role="tab" aria-selected="false">Prism</button>
-            <button type="button" class="sd-tab" data-launcher-key="modrinth" role="tab" aria-selected="false">Modrinth App</button>
-            <button type="button" class="sd-tab" data-launcher-key="custom" role="tab" aria-selected="false">D:/ E:/ Custom</button>
+        <div class="sd-perf-grid">
+          <div class="sd-perf-presets" id="sdPerfStacks" role="tablist" aria-label="Optimization stack presets">
+            <span class="sd-perf-indicator" id="sdPerfIndicator" aria-hidden="true"></span>
+            <button type="button" class="sd-perf-btn" data-perf-stack="vanilla" role="tab" aria-selected="false">
+              <span><strong>Vanilla Baseline</strong><br><small style="color:var(--text-muted);font-size:0.8125rem">Unmodified renderer · Default GC</small></span>
+              <span style="font-size:0.8125rem;color:var(--text-muted)">Reference</span>
+            </button>
+            <button type="button" class="sd-perf-btn is-active" data-perf-stack="fps" role="tab" aria-selected="true">
+              <span><strong>Pure FPS Stack</strong><br><small style="color:var(--text-muted);font-size:0.8125rem">4–8 GB Laptops · 2–3.5 GB -Xmx</small></span>
+              <span class="sd-meta-inline" style="font-size:0.8125rem;color:var(--accent-primary)"><i class="sd-status-dot sd-status-dot--accent" aria-hidden="true"></i>Recommended</span>
+            </button>
+            <button type="button" class="sd-perf-btn" data-perf-stack="shaders" role="tab" aria-selected="false">
+              <span><strong>Iris + Sodium Shaders</strong><br><small style="color:var(--text-muted);font-size:0.8125rem">16 GB+ dGPU · 6 GB+ -Xmx</small></span>
+              <span style="font-size:0.8125rem;color:#9BB4FF">Visuals</span>
+            </button>
+            <button type="button" class="sd-perf-btn" data-perf-stack="safegpu" role="tab" aria-selected="false">
+              <span><strong>Safe-GPU Legacy Mode</strong><br><small style="color:var(--text-muted);font-size:0.8125rem">Older Intel HD iGPUs · <code class="sd-mono">--safe-gpu</code></small></span>
+              <span style="font-size:0.8125rem;color:var(--text-muted)">Fallback</span>
+            </button>
           </div>
 
-          <div class="sd-grid-2 mt-5">
-            <div class="mc-slot p-5" data-plane="4">
-              <div class="sd-pixel" style="font-size:0.7rem;color:#56f2e2">Detected Instance Path</div>
-              <h3 id="sdLauncherName" class="sd-h3 mt-2">TL Legacy (.tlauncher/legacy)</h3>
-              <div id="sdLauncherPath" class="mc-well p-3 mt-4 sd-mono" style="font-size:0.82rem;color:#55ff55"></div>
+          <div class="sd-card p-6" data-plane="4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 id="sdPerfStackTitle" class="sd-h3">Pure FPS Optimization Stack</h3>
+              <span class="sd-meta-inline" style="color:var(--accent-primary)"><i class="sd-status-dot sd-status-dot--accent" aria-hidden="true"></i><span id="sdPerfXmxHint" class="sd-mono">2 – 3.5 GB Safe -Xmx</span></span>
             </div>
-            <div class="mc-slot p-5" data-plane="4">
-              <div class="sd-pixel" style="font-size:0.7rem;color:var(--mc-emerald-bright)">Shared Integration</div>
-              <p id="sdLauncherNote" class="sd-copy mt-3" style="font-size:0.92rem"></p>
+            <p id="sdPerfStackMech" class="sd-copy mt-3" style="font-size:0.95rem"></p>
+
+            <!-- Architectural Optimization Breakdown (Replaces Misleading Benchmark Bars) -->
+            <div class="sd-arch-breakdown mt-5" id="sdPerfArchBreakdown">
+              <div class="sd-arch-row">
+                <span class="sd-arch-label">Render Pipeline</span>
+                <span id="sdPerfArchRender" class="sd-arch-val">Sodium OpenGL chunk batching</span>
+              </div>
+              <div class="sd-arch-row">
+                <span class="sd-arch-label">Memory &amp; GC</span>
+                <span id="sdPerfArchMem" class="sd-arch-val">FerriteCore state compaction</span>
+              </div>
+            </div>
+
+            <div class="sd-divider-top mt-4">
+              <span class="sd-kicker">Active Stack Composition</span>
+              <div id="sdPerfModsList" class="sd-stack-list"></div>
+            </div>
+            <div class="sd-divider-top mt-4 flex flex-wrap items-center justify-between gap-3">
+              <span style="font-size:0.8125rem;color:var(--text-muted)">Real frame pacing depends on CPU single-thread speed, drivers, and world density.</span>
+              <a href="/modpacks" class="sd-text-btn">Hardware Fit Advisor <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SCENE 08 — CO-OP & FRIENDS SQUAD DUAL-NODE BRIDGE -->
-    <section id="sdCoopSection" class="sd-scene sd-spatial-bay" aria-labelledby="scene8-title" data-reveal>
-      <div class="sd-shell sd-grid-12">
-        <div class="sd-col-5" data-plane="3">
-          <div class="sd-scene-tag"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="8" fill="#0e5961"/><rect x="3" y="4" width="10" height="6" fill="#073035"/><rect x="4" y="5" width="2" height="2" fill="#56f2e2"/><rect x="10" y="5" width="2" height="2" fill="#56f2e2"/><rect x="6" y="8" width="4" height="1" fill="#45f99c"/><rect x="7" y="11" width="2" height="3" fill="#4c5060"/><rect x="4" y="13" width="8" height="2" fill="#787e94"/></svg><span>08 · Co-Op & Friends Squad</span></div>
-          <h2 id="scene8-title" class="sd-h2">Playing with friends shouldn't require a networking degree.</h2>
-          <p class="sd-copy mt-4">
-            Open your singleplayer world to LAN and SculkDock scans active Java ports via <code class="sd-mono">tasklist</code> and <code class="sd-mono">netstat</code>, binds a public relay, and syncs live endpoints to signed Friends Squad cards.
+    <!-- SECTION 6 — ECOSYSTEM: LAUNCHERS, CO-OP, SKINS & RUNTIME -->
+    <section id="sdEcosystemSection" class="sd-scene sd-spatial-bay" aria-labelledby="scene6-title">
+      <div class="sd-shell sd-shell--wide">
+        <div style="max-width:680px">
+          <h2 id="scene6-title" class="sd-h2">Works with your setup.<br>Connects every layer.</h2>
+          <p class="sd-lead mt-4">
+            Keep your existing launcher and worlds, host LAN worlds without router forwarding, preview 3D skins offline, and isolate Java runtimes automatically.
           </p>
-          <div class="sd-tabs mt-5" id="sdCoopModes" role="tablist" aria-label="Co-Op relay architectures">
-            <button type="button" class="sd-tab is-active" data-coop-mode="pinggy" role="tab" aria-selected="true">Pinggy TLS</button>
-            <button type="button" class="sd-tab" data-coop-mode="bore" role="tab" aria-selected="false">Bore CLI</button>
-            <button type="button" class="sd-tab" data-coop-mode="squad" role="tab" aria-selected="false">Friends Squad</button>
-          </div>
         </div>
 
-        <div class="sd-col-7" data-parallax="0.16">
-          <div class="mc-panel p-6" data-plane="4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-4" style="border-bottom:2px solid #08090c">
-              <span class="sd-pixel" style="font-size:0.76rem;color:#56f2e2">DUAL-PLAYER RELAY HORIZON</span>
-              <span class="mc-badge mc-badge--cyan">ZERO ROUTER FORWARDING</span>
+        <div class="sd-eco-grid">
+          <!-- Module A: Multi-Launcher Hub -->
+          <div class="sd-eco-card sd-eco-launchers" data-plane="4">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="sd-h3">Multi-Launcher Detection</h3>
+              <span class="sd-meta-inline"><i class="sd-status-dot sd-status-dot--accent" aria-hidden="true"></i>Scans in place · Zero duplication</span>
             </div>
 
-            <div class="sd-coop-nodes mt-4 p-3 mc-slot" data-plane="5">
-              <span class="mc-badge mc-badge--green">HOST LAN :25565</span>
-              <div class="sd-coop-track" aria-hidden="true">
-                <div id="sdCoopBridgeLine" class="sd-coop-fill sd-scrub-bar" style="transform:scaleX(0.2)"></div>
+            <div class="sd-art-blend">
+              <img
+                src="./assets/art/launcher-vault-hub.webp"
+                alt="Isometric voxel architecture showing detected Minecraft launchers feeding into the SculkDock core hub and protected vault"
+                width="1200"
+                height="675"
+                decoding="async"
+              >
+            </div>
+            <div class="sd-meta-strip" style="justify-content:center;font-size:0.8125rem;color:var(--text-muted)">
+              <span>Installed Environments</span>
+              <span aria-hidden="true">&rarr;</span>
+              <span style="color:var(--accent-primary)">SculkDock Core</span>
+              <span aria-hidden="true">&rarr;</span>
+              <span style="color:#9BB4FF">Protected Directories</span>
+            </div>
+
+            <div class="sd-underline-tabs" id="sdLauncherNodes" role="tablist" aria-label="Supported Minecraft launchers">
+              <span class="sd-underline-indicator" aria-hidden="true"></span>
+              <button type="button" class="sd-underline-tab sd-underline-tab--compact is-active" data-launcher-key="tllegacy" role="tab" aria-selected="true"><span>TL Legacy</span></button>
+              <button type="button" class="sd-underline-tab sd-underline-tab--compact" data-launcher-key="tlauncher" role="tab" aria-selected="false"><span>TLauncher</span></button>
+              <button type="button" class="sd-underline-tab sd-underline-tab--compact" data-launcher-key="official" role="tab" aria-selected="false"><span>Official</span></button>
+              <button type="button" class="sd-underline-tab sd-underline-tab--compact" data-launcher-key="prism" role="tab" aria-selected="false"><span>Prism</span></button>
+              <button type="button" class="sd-underline-tab sd-underline-tab--compact" data-launcher-key="modrinth" role="tab" aria-selected="false"><span>Modrinth</span></button>
+              <button type="button" class="sd-underline-tab sd-underline-tab--compact" data-launcher-key="custom" role="tab" aria-selected="false"><span>Custom</span></button>
+            </div>
+
+            <div class="sd-eco-content">
+              <div id="sdLauncherName" class="sd-h3" style="font-size:1.0625rem">TL Legacy (.tlauncher/legacy)</div>
+              <div id="sdLauncherPath" class="sd-mono mt-1" style="font-size:0.8125rem;color:var(--accent-primary);overflow-wrap:anywhere"></div>
+              <p id="sdLauncherNote" class="sd-copy mt-2" style="font-size:0.9rem"></p>
+            </div>
+          </div>
+
+          <!-- Module B: Co-Op LAN Relay & Friends Squad -->
+          <div id="sdCoopSection" class="sd-eco-card sd-eco-coop" data-plane="4">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="sd-h3">Co-Op &amp; Friends Squad</h3>
+              <span class="sd-meta-inline"><i class="sd-status-dot sd-status-dot--cobalt" aria-hidden="true"></i>TLS :443 relay · No port forwarding</span>
+            </div>
+
+            <div class="sd-art-blend">
+              <img
+                src="./assets/art/coop-voxel-bridge.webp"
+                alt="Isometric Minecraft voxel islands linked across a Deep Dark chasm by an encrypted cyan Co-Op relay beam"
+                width="1200"
+                height="675"
+                decoding="async"
+              >
+            </div>
+
+            <div class="sd-coop-route" aria-hidden="true">
+              <span class="sd-meta-inline" style="color:var(--accent-primary)"><code class="sd-mono" style="font-size:0.8rem">LAN :25565</code></span>
+              <div class="sd-coop-track">
+                <div id="sdCoopBridgeLine" class="sd-coop-fill sd-scrub-bar" style="transform:scaleX(0.25)"></div>
                 <div class="sd-packet-dot"></div>
               </div>
-              <span class="mc-badge mc-badge--cyan">FRIEND CLIENT</span>
+              <span class="sd-meta-inline" style="color:#9BB4FF">Friend Direct Connect</span>
             </div>
 
-            <div class="mc-well p-4 mt-4">
-              <div class="sd-pixel" style="font-size:0.68rem;color:var(--mc-ink-muted)">Public Join Endpoint Example</div>
-              <div id="sdCoopEndpoint" class="sd-mono mt-1" style="font-size:0.95rem;color:#55ff55"></div>
-              <div class="sd-pixel mt-3" style="font-size:0.68rem;color:var(--mc-ink-muted)">Transport Pipeline</div>
-              <div id="sdCoopTransport" class="mt-1" style="font-size:0.88rem;color:var(--mc-ink)"></div>
+            <div class="sd-underline-tabs" id="sdCoopModes" role="tablist" aria-label="Co-Op relay architectures">
+              <span class="sd-underline-indicator" aria-hidden="true"></span>
+              <button type="button" class="sd-underline-tab sd-underline-tab--compact is-active" data-coop-mode="pinggy" role="tab" aria-selected="true"><span>Pinggy TLS</span></button>
+              <button type="button" class="sd-underline-tab sd-underline-tab--compact" data-coop-mode="bore" role="tab" aria-selected="false"><span>Bore CLI</span></button>
+              <button type="button" class="sd-underline-tab sd-underline-tab--compact" data-coop-mode="squad" role="tab" aria-selected="false"><span>Friends Squad</span></button>
             </div>
-            <p id="sdCoopDetail" class="sd-copy mt-4" style="font-size:0.9rem"></p>
+
+            <div class="sd-eco-content">
+              <div id="sdCoopEndpoint" class="sd-mono" style="font-size:0.84375rem;color:var(--accent-primary);overflow-wrap:anywhere"></div>
+              <div id="sdCoopTransport" class="mt-2" style="font-size:0.9rem;font-weight:500;color:var(--text-primary)"></div>
+              <p id="sdCoopDetail" class="sd-copy mt-2" style="font-size:0.9rem"></p>
+            </div>
+          </div>
+
+          <!-- Module C: 3D Skin Studio + Portable Java Runtime -->
+          <div class="sd-eco-card sd-eco-skins" data-plane="4">
+            <div class="sd-skin-layout">
+              <div>
+                <div id="sdHomeSkinStage" class="sd-skin-stage" role="region" aria-label="Interactive 3D Minecraft skin viewport">
+                  <img
+                    src="./assets/screens/skins.webp"
+                    alt="SculkDock 3D Skin Studio pedestal preview"
+                    width="1280"
+                    height="800"
+                    decoding="async"
+                    class="sd-skin-static-fallback"
+                  >
+                </div>
+              </div>
+
+              <div style="display:grid;gap:14px">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 class="sd-h3">3D Skin Studio &amp; Offline Packs</h3>
+                  <span class="sd-meta-inline"><i class="sd-status-dot sd-status-dot--accent" aria-hidden="true"></i>Works without login</span>
+                </div>
+                <p class="sd-copy" style="font-size:0.9375rem">
+                  Preview Classic (4px) and Slim (3px) arm geometry interactively in 3D, look up Java usernames, or package custom PNG skins cleanly inside SculkDock without touching Microsoft authentication tokens.
+                </p>
+
+                <div id="sdHomeSkinControls" style="display:grid;gap:14px">
+                  <div class="sd-underline-tabs" id="sdHomeSkinPresets" role="tablist" aria-label="3D skin preview presets">
+                    <span class="sd-underline-indicator" aria-hidden="true"></span>
+                    <button type="button" class="sd-underline-tab sd-underline-tab--compact is-active" data-skin-preset="sculk-knight" role="tab" aria-selected="true"><span>Sculk Knight</span></button>
+                    <button type="button" class="sd-underline-tab sd-underline-tab--compact" data-skin-preset="emerald-nomad" role="tab" aria-selected="false"><span>Sculk Nomad</span></button>
+                    <button type="button" class="sd-underline-tab sd-underline-tab--compact" data-skin-preset="classic-steve" role="tab" aria-selected="false"><span>Steve</span></button>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3">
+                    <div class="sd-sel-group" id="sdHomeSkinModelGroup" role="group" aria-label="Arm model">
+                      <span class="sd-sel-thumb" aria-hidden="true"></span>
+                      <button type="button" class="sd-sel-btn is-active" data-skin-model="default" aria-pressed="true">Classic 4px</button>
+                      <button type="button" class="sd-sel-btn" data-skin-model="slim" aria-pressed="false">Slim 3px</button>
+                    </div>
+                    <div class="sd-sel-group" id="sdHomeSkinPoseGroup" role="group" aria-label="Animation pose">
+                      <span class="sd-sel-thumb" aria-hidden="true"></span>
+                      <button type="button" class="sd-sel-btn" data-skin-pose="idle" aria-pressed="false">Idle</button>
+                      <button type="button" class="sd-sel-btn is-active" data-skin-pose="walk" aria-pressed="true">Walk</button>
+                      <button type="button" class="sd-sel-btn" data-skin-pose="run" aria-pressed="false">Run</button>
+                    </div>
+                    <a href="/minecraft-skin-library" class="sd-text-btn">Full Username Lookup <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SCENE 09 — SKIN STUDIO -->
-    <section class="sd-scene sd-spatial-bay" aria-labelledby="scene9-title" data-reveal>
-      <div class="sd-shell sd-grid-12">
-        <div class="sd-col-6" data-parallax="-0.1">
-          <div id="sdHomeSkinStage" class="sd-skin-stage" data-plane="4" aria-label="Interactive 3D Minecraft skin viewport">
-            <div class="sd-pixel" style="font-size:0.75rem;color:var(--mc-ink-muted)">Loading 3D Skin Stage...</div>
-          </div>
-        </div>
-
-        <div class="sd-col-6" data-plane="3">
-          <div class="sd-scene-tag"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="#c8a98a"/><rect x="3" y="3" width="10" height="3" fill="#3b2416"/><rect x="4" y="7" width="3" height="2" fill="#ffffff"/><rect x="5" y="7" width="2" height="2" fill="#00dc82"/><rect x="9" y="7" width="3" height="2" fill="#ffffff"/><rect x="9" y="7" width="2" height="2" fill="#00dc82"/><rect x="6" y="10" width="4" height="2" fill="#7c4a32"/></svg><span>09 · Skin Studio</span></div>
-          <h2 id="scene9-title" class="sd-h2">Preview in 3D. Equip offline without credentials.</h2>
-          <p class="sd-copy mt-4">
-            Inspect Classic (4px) and Slim (3px) arm geometry in real time, then export cleanly as a standard offline Resource Pack inside SculkDock without touching Microsoft passwords.
-          </p>
-          <div id="sdHomeSkinControls" class="mt-5" style="display:grid;gap:12px">
-            <div class="sd-tabs">
-              <button type="button" class="sd-tab is-active" data-skin-preset="sculk-knight">Sculk Knight</button>
-              <button type="button" class="sd-tab" data-skin-preset="emerald-nomad">Emerald</button>
-              <button type="button" class="sd-tab" data-skin-preset="classic-steve">Steve</button>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" class="mc-btn mc-btn--sm is-active" data-skin-model="default">Classic 4px</button>
-              <button type="button" class="mc-btn mc-btn--sm" data-skin-model="slim">Slim 3px</button>
-              <button type="button" class="mc-btn-sculk mc-btn--sm" data-skin-pose="idle">Idle</button>
-              <button type="button" class="mc-btn-sculk mc-btn--sm is-active" data-skin-pose="walk">Walk</button>
-              <button type="button" class="mc-btn-sculk mc-btn--sm" data-skin-pose="run">Run</button>
-            </div>
-          </div>
-          <div class="mt-5">
-            <a href="/minecraft-skin-library" class="mc-btn">Open Full Username Search <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCENE 10 — BUILT IN THE OPEN -->
-    <section class="sd-scene sd-spatial-bay" aria-labelledby="scene10-title" data-reveal>
+    <!-- SECTION 7 — QUIET OPEN-SOURCE TRUST ARCHITECTURE -->
+    <section id="sdTrustSection" class="sd-scene sd-trust-section" aria-labelledby="scene7-title">
       <div class="sd-shell">
-        <div class="sd-scene-tag"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="2" width="10" height="12" fill="#7c2d12"/><rect x="4" y="3" width="8" height="10" fill="#9a3412"/><rect x="5" y="4" width="7" height="8" fill="#fef3c7"/><rect x="6" y="5" width="4" height="1" fill="#92400e"/><rect x="6" y="7" width="5" height="1" fill="#92400e"/></svg><span>10 · Open-Source Architecture</span></div>
-        <h2 id="scene10-title" class="sd-h2">Transparent code. Verifiable binaries.</h2>
-        <div class="sd-grid-3 mt-6">
-          <div class="mc-panel p-6" data-plane="4">
-            <h3 class="sd-h3">Context-Isolated Sandbox</h3>
-            <p class="sd-copy mt-3" style="font-size:0.9rem">
-              UI runs with <code class="sd-mono">nodeIntegration: false</code> and scoped preload IPC. Friends Squad keys stay sealed in Windows DPAPI <code class="sd-mono">safeStorage</code>.
+        <div style="max-width:640px">
+          <h2 id="scene7-title" class="sd-h2">Built in the open.<br>Verified before launch.</h2>
+          <p class="sd-lead mt-4">
+            Zero telemetry walls, zero forced logins, and full cryptographic checksum parity across the application binary and its runtime dependencies.
+          </p>
+        </div>
+
+        <div class="sd-trust-grid">
+          <div class="sd-trust-cell">
+            <h3 class="sd-h3">Context-Isolated IPC</h3>
+            <p class="sd-copy mt-2" style="font-size:0.9375rem">
+              Renderer runs with <code class="sd-mono">nodeIntegration: false</code> and strict preload bridging. Ed25519 Friends Squad secrets remain encrypted under Windows DPAPI <code class="sd-mono">safeStorage</code>.
             </p>
           </div>
-          <div class="mc-panel p-6" data-plane="4">
-            <h3 class="sd-h3">Cryptographic Digests</h3>
-            <p class="sd-copy mt-3" style="font-size:0.9rem">
-              Every installer release carries a verifiable SHA-256 hash and downloads check official Modrinth SHA-512 and Adoptium checksums.
+          <div class="sd-trust-cell">
+            <h3 class="sd-h3">Release & Asset Checksums</h3>
+            <p class="sd-copy mt-2" style="font-size:0.9375rem">
+              Verify the Windows setup <code class="sd-mono">SHA-256</code> hash on <a href="/download" style="color:var(--accent-primary);text-decoration:underline">Download Hub</a>. Mod downloads validate Modrinth <code class="sd-mono">SHA-512</code> and Adoptium Java digests.
             </p>
           </div>
-          <div class="mc-panel p-6" data-plane="4">
-            <h3 class="sd-h3">MIT & Open Telemetry</h3>
-            <p class="sd-copy mt-3" style="font-size:0.9rem">
-              MIT licensed with automated <a href="https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" style="color:#56f2e2;text-decoration:underline">ScanRepo analysis</a> (distinct from third-party audits) and clear <code class="sd-mono">SECURITY.md</code> reporting.
+          <div class="sd-trust-cell">
+            <h3 class="sd-h3">MIT Source & Security</h3>
+            <p class="sd-copy mt-2" style="font-size:0.9375rem">
+              Inspect the source on <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" style="color:var(--accent-primary);text-decoration:underline">GitHub</a>, review automated <a href="https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" style="color:var(--accent-primary);text-decoration:underline">ScanRepo output</a>, or report vulnerabilities via <code class="sd-mono">SECURITY.md</code>.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SCENE 11 — ELEVATED CLOSING MONOLITH -->
-    <section class="sd-scene sd-spatial-bay" aria-labelledby="scene11-title" data-reveal>
-      <div class="sd-shell">
-        <div class="mc-panel-elevated sd-closing-monolith p-6" data-plane="4" style="text-align:center;padding-block:52px">
-          <img src="./logo.svg" alt="SculkDock" width="56" height="56" style="margin:0 auto 18px">
-          <h2 id="scene11-title" class="sd-display" style="font-size:clamp(1.65rem,3.6vw,2.75rem)">BREAK BLOCKS.<br>NOT YOUR MINECRAFT INSTALLATION.</h2>
-          <p class="sd-lead mt-4" style="margin-inline:auto">
-            Less configuring. More playing.
-          </p>
-          <div class="flex flex-wrap justify-center gap-3 mt-6">
-            <a href="https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.1.3/SculkDock-Setup-1.1.3.exe" class="mc-btn-green mc-btn--lg">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M21 15v4H3v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Download v1.1.3 (.exe)</span>
-            </a>
-            <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="mc-btn mc-btn--lg">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-              <span>GitHub Repository</span>
-            </a>
+    <!-- SECTION 8 — FINAL ATMOSPHERIC CTA: MONUMENTAL VOXEL PORTAL -->
+    <section id="sdClosingSection" class="sd-closing-horizon" aria-labelledby="scene8-title">
+      <div class="sd-closing-portal-bg" aria-hidden="true">
+        <img
+          src="./assets/art/guide-walkthrough.webp"
+          alt=""
+          width="1100"
+          height="619"
+          decoding="async"
+          class="sd-closing-portal-img"
+        >
+        <div class="sd-closing-portal-scrim"></div>
+      </div>
+      <div class="sd-shell sd-shell--wide">
+        <div class="sd-closing-grid sd-closing-monolith">
+          <div class="sd-closing-inner">
+            <img src="./logo.svg" alt="SculkDock emblem" width="52" height="52" style="margin-bottom:21px">
+            <h2 id="scene8-title" class="sd-display" style="font-size:clamp(2.25rem,1.4rem + 2.8vw,4.25rem)">Your next world starts here.</h2>
+            <p class="sd-hero-copy" style="margin-inline:0;max-width:46ch">
+              Clean mod installs, predictable recovery, and instant Co-Op play for Windows Minecraft Java.
+            </p>
+            <div class="sd-hero-actions" style="justify-content:flex-start">
+              <a href="https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.2.0/SculkDock-Setup-1.2.0.exe" class="sd-btn sd-btn--primary sd-btn--lg">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Download for Windows</span>
+              </a>
+              <a href="/download" class="sd-btn sd-btn--secondary sd-btn--lg">
+                <span>Release Notes & SHA-256</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="sd-floating-core-stage" data-parallax-art>
+            <div class="sd-floating-core-halo" aria-hidden="true"></div>
+            <img
+              src="./assets/art/sculkdock-core.webp"
+              alt="Floating SculkDock isometric deepslate monolith core housing glowing cyan sculk crystal"
+              width="960"
+              height="960"
+              decoding="async"
+              class="sd-floating-core-img"
+            >
+            <div class="sd-floating-core-shadow" aria-hidden="true"></div>
           </div>
         </div>
       </div>
@@ -536,61 +831,80 @@
   </main>
 
   <footer class="sd-footer">
-    <div class="sd-shell">
+    <div class="sd-shell sd-shell--wide">
       <div class="sd-footer-grid">
-        <div>
+        <div class="sd-footer-brand">
           <a href="/" class="sd-brand">
-            <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="22" height="22"></span>
-            <span class="sd-brand-name">SCULKDOCK</span>
+            <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
+            <span class="sd-brand-lockup">
+              <span class="sd-brand-name">SculkDock</span>
+              <span class="sd-brand-sub">v1.2.0</span>
+            </span>
           </a>
-          <p class="sd-copy mt-3" style="font-size:0.9rem;max-width:34ch">
-            Open-source Windows Minecraft mod engine, Crash Doctor diagnostics, optimization launcher, and Co-Op LAN relay suite.
+          <p class="sd-copy mt-3" style="font-size:0.9375rem;max-width:36ch;color:var(--text-secondary)">
+            Open-source Windows Minecraft Java mod engine featuring dependency resolution, Crash Doctor diagnostics, hardware tuning, and Co-Op LAN relays.
           </p>
-          <div class="flex flex-wrap gap-2 mt-4">
-            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="high" aria-pressed="false">High</button>
-            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="balanced" aria-pressed="false">Balanced</button>
-            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="lightweight" aria-pressed="false">Light</button>
+
+          <div class="sd-meta-strip mt-4">
+            <span class="sd-meta-inline"><i class="sd-status-dot sd-status-dot--accent" aria-hidden="true"></i>Release v1.2.0</span>
+            <span aria-hidden="true">·</span>
+            <span>2.81 MB</span>
+            <span aria-hidden="true">·</span>
+            <span>Windows x64</span>
+          </div>
+
+          <div class="sd-footer-motion mt-4">
+            <span class="sd-kicker">Motion</span>
+            <div class="sd-sel-group" id="sdFooterMotionGroup" role="group" aria-label="Motion preferences">
+              <span class="sd-sel-thumb" aria-hidden="true"></span>
+              <button type="button" class="sd-sel-btn" data-set-quality="high" aria-pressed="false">High</button>
+              <button type="button" class="sd-sel-btn" data-set-quality="balanced" aria-pressed="false">Balanced</button>
+              <button type="button" class="sd-sel-btn" data-set-quality="lightweight" aria-pressed="false">Light</button>
+            </div>
           </div>
         </div>
 
         <div>
-          <h3 class="sd-footer-title">Platform</h3>
+          <h3 class="sd-footer-title">Product</h3>
           <ul class="sd-footer-list">
             <li><a href="/">Overview</a></li>
             <li><a href="/features">Features Lab</a></li>
             <li><a href="/modpacks">Modpacks Advisor</a></li>
             <li><a href="/minecraft-skin-library">3D Skin Studio</a></li>
-            <li><a href="/download">Download v1.1.3</a></li>
+            <li><a href="/download">Download v1.2.0 (.exe)</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="sd-footer-title">Guides</h3>
+          <h3 class="sd-footer-title">Documentation</h3>
           <ul class="sd-footer-list">
             <li><a href="/tutorial">Interactive 7-Step Tutorial</a></li>
-            <li><a href="/guides">Documentation & Guides Hub</a></li>
+            <li><a href="/guides">Guides Hub</a></li>
             <li><a href="/fps-booster-minecraft">FPS Optimization Guide</a></li>
-            <li><a href="/tlauncher-mod-installer">TLauncher & TL Legacy Setup</a></li>
+            <li><a href="/tlauncher-mod-installer">TLauncher & TL Legacy Guide</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="sd-footer-title">Open Source</h3>
+          <h3 class="sd-footer-title">Open Source & Legal</h3>
           <ul class="sd-footer-list">
             <li><a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
-            <li><a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.3" target="_blank" rel="noopener noreferrer">Release v1.1.3</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">Release v1.2.0 Notes</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></li>
             <li><a href="https://github.com/saksham-kumar1621/sculkdock/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security Policy</a></li>
             <li><a href="https://github.com/saksham-kumar1621/sculkdock/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a></li>
           </ul>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-4 mt-8 pt-6 sd-mono" style="border-top:2px solid #08090c;font-size:0.8rem;color:var(--mc-ink-muted)">
-        <span>SculkDock v1.1.3 · Built by ~One Saksham · MIT License</span>
-        <span>Not affiliated with Mojang Studios or Microsoft.</span>
+      <div class="sd-footer-bottom">
+        <span>SculkDock v1.2.0 · Built by ~One Saksham · Open-Source MIT License</span>
+        <span>Not an official Minecraft product. Not approved by or associated with Mojang Studios or Microsoft.</span>
       </div>
     </div>
   </footer>
+
+  <div id="sdToastRegion" class="sd-toast-region" aria-live="polite" aria-atomic="true"></div>
 
   <script type="module" src="./assets/v2/core.js"></script>
   <script type="module" src="./assets/v2/home.js"></script>

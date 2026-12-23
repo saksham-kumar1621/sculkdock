@@ -3,83 +3,120 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SculkDock App Tutorial — Complete 7-Step Walkthrough</title>
-  <meta name="description" content="Follow our interactive 7-step SculkDock walkthrough: auto-detect Minecraft folders, set safe JVM RAM, install verified mods, run Crash Doctor, and host Co-Op worlds.">
+  <title>SculkDock App Tutorial — 7-Step Onboarding & Documentation</title>
+  <meta name="description" content="Set up SculkDock in seven guided steps: auto-detect Minecraft installations, tune safe JVM RAM, install verified mods, run Crash Doctor, and host Co-Op worlds.">
   <meta name="author" content="Saksham">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://sculkdock.vercel.app/tutorial">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SculkDock">
-  <meta property="og:title" content="SculkDock App Tutorial — Complete 7-Step Walkthrough">
-  <meta property="og:description" content="Follow our interactive 7-step SculkDock walkthrough: auto-detect Minecraft folders, set safe JVM RAM, install verified mods, run Crash Doctor, and host Co-Op worlds.">
+  <meta property="og:title" content="SculkDock App Tutorial — 7-Step Onboarding & Documentation">
+  <meta property="og:description" content="Set up SculkDock in seven guided steps: auto-detect Minecraft installations, tune safe JVM RAM, install verified mods, run Crash Doctor, and host Co-Op worlds.">
   <meta property="og:url" content="https://sculkdock.vercel.app/tutorial">
   <meta property="og:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SculkDock App Tutorial — Complete 7-Step Walkthrough">
-  <meta name="twitter:description" content="Follow our interactive 7-step SculkDock walkthrough: auto-detect Minecraft folders, set safe JVM RAM, install verified mods, run Crash Doctor, and host Co-Op worlds.">
+  <meta name="twitter:title" content="SculkDock App Tutorial — 7-Step Onboarding & Documentation">
+  <meta name="twitter:description" content="Set up SculkDock in seven guided steps: auto-detect Minecraft installations, tune safe JVM RAM, install verified mods, run Crash Doctor, and host Co-Op worlds.">
   <meta name="twitter:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=VT323&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=optional" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=optional"></noscript>
   <link rel="stylesheet" href="./assets/v2/sculkdock.css">
   
 </head>
 <body data-page="tutorial">
-  <a href="#main-content" class="sd-skip-link mc-btn-green mc-btn--sm">Skip to content</a>
-  <div class="sd-progress-rail" aria-hidden="true"><div class="sd-progress-fill" id="sdScrollFill"></div><div class="mc-xp-notches"></div></div>
+  <a href="#main-content" class="sd-skip-link sd-btn sd-btn--primary sd-btn--sm">Skip to content</a>
+  <div class="sd-progress-rail" aria-hidden="true"><div class="sd-progress-fill" id="sdScrollFill"></div></div>
   <div class="sd-ambient-field" aria-hidden="true"></div>
   <div class="sd-ambient-grid" aria-hidden="true"></div>
 
-  <header class="sd-nav-wrap">
-    <div class="sd-shell sd-nav-inner">
-      <a href="/" class="sd-brand" aria-label="SculkDock Home">
-        <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
-        <span>
-          <span class="sd-brand-name">SCULKDOCK</span>
-          <span class="sd-brand-sub">v1.1.3 · Deepslate Engine</span>
-        </span>
-      </a>
+  <header class="sd-nav-shell">
+    <div class="sd-nav-wrap">
+      <div class="sd-nav-inner">
+        <a href="/" class="sd-brand" aria-label="SculkDock Home">
+          <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
+          <span class="sd-brand-lockup">
+            <span class="sd-brand-name">SculkDock</span>
+            <span class="sd-brand-sub">v1.2.0</span>
+          </span>
+        </a>
 
-      <nav class="sd-nav-links" aria-label="Primary navigation">
-        <a href="/" class="sd-nav-link">Overview</a>
+        <nav class="sd-nav-links" id="sdNavLinks" aria-label="Primary navigation">
+          <span class="sd-nav-indicator" id="sdNavIndicator" aria-hidden="true"></span>
+          <a href="/" class="sd-nav-link">Overview</a>
         <a href="/features" class="sd-nav-link">Features</a>
         <a href="/modpacks" class="sd-nav-link">Modpacks</a>
         <a href="/minecraft-skin-library" class="sd-nav-link">Skins</a>
         <a href="/tutorial" class="sd-nav-link" aria-current="page">Tutorial</a>
         <a href="/guides" class="sd-nav-link">Guides</a>
-      </nav>
+        </nav>
 
-      <div class="sd-nav-actions">
-        <button type="button" class="sd-quality-btn" data-cycle-quality title="Cycle visual motion quality (High, Balanced, Lightweight)">
-          <span class="sd-quality-dot" aria-hidden="true"></span>
-          <span data-quality-label>Motion: High</span>
-        </button>
-        <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="mc-btn mc-btn--sm sd-hide-xs" aria-label="SculkDock on GitHub">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-          <span>GitHub</span>
-        </a>
-        <a href="/download" class="mc-btn-green mc-btn--sm">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M21 15v4H3v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Download</span>
-        </a>
-        <button type="button" id="sdMobileBtn" class="sd-hamburger" aria-expanded="false" aria-controls="sdMobileDrawer" aria-label="Toggle navigation menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-        </button>
+        <div class="sd-nav-actions">
+          <button
+            type="button"
+            class="sd-quality-btn"
+            data-cycle-quality
+            data-tooltip="Switch motion level: High, Balanced, or Light"
+            title="Cycle visual motion quality (High, Balanced, Light)"
+          >
+            <span class="sd-quality-dot" aria-hidden="true"></span>
+            <span data-quality-label>Motion: High</span>
+          </button>
+          <a
+            href="https://github.com/saksham-kumar1621/sculkdock"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="sd-btn sd-btn--quiet sd-btn--sm sd-hide-xs"
+            aria-label="SculkDock on GitHub"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>GitHub</span>
+          </a>
+          <a href="/download" class="sd-btn sd-btn--primary sd-btn--sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download</span>
+          </a>
+          <button
+            type="button"
+            id="sdMobileBtn"
+            class="sd-hamburger"
+            aria-expanded="false"
+            aria-controls="sdMobileDrawer"
+            aria-label="Toggle navigation menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
+  <div id="sdMobileBackdrop" class="sd-mobile-backdrop" hidden aria-hidden="true"></div>
   <nav id="sdMobileDrawer" class="sd-mobile-drawer" aria-label="Mobile navigation" hidden>
-    <a href="/" class="sd-nav-link">Overview</a>
-      <a href="/features" class="sd-nav-link">Features</a>
-      <a href="/modpacks" class="sd-nav-link">Modpacks</a>
-      <a href="/minecraft-skin-library" class="sd-nav-link">Skins</a>
-      <a href="/tutorial" class="sd-nav-link" aria-current="page">Tutorial</a>
-      <a href="/guides" class="sd-nav-link">Guides</a>
-      <a href="/download" class="sd-nav-link">Download v1.1.3 (.exe)</a>
-    <div class="pt-3 mt-2 flex flex-wrap gap-2" style="border-top:2px solid #08090c">
-      <button type="button" class="mc-btn mc-btn--sm w-full" data-cycle-quality>
+    <div class="sd-mobile-drawer-head">
+      <span class="sd-kicker">Navigation</span>
+      <button type="button" id="sdMobileClose" class="sd-icon-btn" aria-label="Close navigation menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sd-mobile-drawer-links">
+      <a href="/" class="sd-mobile-link">Overview</a>
+      <a href="/features" class="sd-mobile-link">Features</a>
+      <a href="/modpacks" class="sd-mobile-link">Modpacks</a>
+      <a href="/minecraft-skin-library" class="sd-mobile-link">Skins</a>
+      <a href="/tutorial" class="sd-mobile-link" aria-current="page">Tutorial</a>
+      <a href="/guides" class="sd-mobile-link">Guides</a>
+      <a href="/download" class="sd-mobile-link">Download v1.2.0 (.exe)</a>
+    </div>
+    <div class="sd-mobile-drawer-foot">
+      <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="sd-btn sd-btn--secondary sd-btn--sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button type="button" class="sd-btn sd-btn--secondary sd-btn--sm" data-cycle-quality>
+        <span class="sd-quality-dot" aria-hidden="true"></span>
         <span data-quality-label>Motion: High</span>
       </button>
     </div>
@@ -87,112 +124,430 @@
 
   <main id="main-content" class="sd-main">
     
-    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="tut-title">
-      <div class="sd-shell" data-plane="3">
-        <div class="flex flex-wrap items-end justify-between gap-4">
+    <!-- STREAMLINED HEADER & SINGLE PROGRESS LINE -->
+    <section class="sd-scene sd-tut-hero" aria-labelledby="tut-title">
+      <div class="sd-shell sd-shell--wide">
+        <div class="sd-tut-head-row">
           <div>
-            <span class="mc-badge mc-badge--green"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="2" width="10" height="12" fill="#7c2d12"/><rect x="4" y="3" width="8" height="10" fill="#9a3412"/><rect x="5" y="4" width="7" height="8" fill="#fef3c7"/><rect x="6" y="5" width="4" height="1" fill="#92400e"/><rect x="6" y="7" width="5" height="1" fill="#92400e"/></svg><span>Interactive Walkthrough · 7 Steps</span></span>
-            <h1 id="tut-title" class="sd-display mt-4">FROM CLEAN INSTALL<br>TO MODDED PLAY.</h1>
+            <h1 id="tut-title" class="sd-display" style="font-size:clamp(2.2rem,1.5rem + 2.5vw,3.75rem)">Let's get you playing.</h1>
+            <p class="sd-lead mt-2">Set up SculkDock in seven guided steps.</p>
           </div>
-          <button type="button" id="sdTutReadingMode" class="mc-btn mc-btn--sm">Switch to Plain Text Mode</button>
+          <div class="sd-sel-group sd-tut-mode-switch" id="sdTutModeGroup" role="group" aria-label="Reading mode switch">
+            <span class="sd-sel-thumb" aria-hidden="true"></span>
+            <button type="button" id="sdTutModeInteractive" class="sd-sel-btn is-active" aria-pressed="true">Interactive Guide</button>
+            <button type="button" id="sdTutReadingMode" class="sd-sel-btn" aria-pressed="false">Plain Text Docs</button>
+          </div>
         </div>
 
-        <div class="mc-xp-bar mt-6"><div id="sdTutProgress" class="mc-xp-fill" style="transform:scaleX(0.14)"></div><div class="mc-xp-notches"></div></div>
-
-        <div class="sd-grid-12 mt-6">
-          <div class="sd-col-4">
-            <div id="sdTutStepList" class="mc-well sd-tut-rail p-3" data-plane="2" style="display:grid;gap:6px">
-              <button type="button" class="sd-tab is-active" style="text-align:left;width:100%" data-step-idx="0">01 · Detect Installations</button>
-<button type="button" class="sd-tab" style="text-align:left;width:100%" data-step-idx="1">02 · Tune Hardware & -Xmx</button>
-<button type="button" class="sd-tab" style="text-align:left;width:100%" data-step-idx="2">03 · Live Modrinth Catalog</button>
-<button type="button" class="sd-tab" style="text-align:left;width:100%" data-step-idx="3">04 · Snapshots & Java 21</button>
-<button type="button" class="sd-tab" style="text-align:left;width:100%" data-step-idx="4">05 · Crash Doctor Repair</button>
-<button type="button" class="sd-tab" style="text-align:left;width:100%" data-step-idx="5">06 · Skins & Co-Op Tunnels</button>
-<button type="button" class="sd-tab" style="text-align:left;width:100%" data-step-idx="6">07 · Migrate MC Versions</button>
-            </div>
+        <div class="sd-tut-progress-wrap" id="sdTutProgressWrap">
+          <div class="sd-tut-progress-meta">
+            <span id="sdTutCounter" style="font-size:0.86rem;color:var(--accent-primary);font-weight:600">Step 01 of 07</span>
+            <span style="font-size:0.82rem;color:var(--text-muted)">Use numbers or Left / Right arrow keys</span>
           </div>
+          <div class="sd-progress"><div id="sdTutProgress" class="sd-progress-fill" style="transform:scaleX(0.142)"></div></div>
+        </div>
+      </div>
+    </section>
 
-          <div class="sd-col-8">
-            <div class="mc-panel p-6" data-plane="4">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <span id="sdTutCounter" class="sd-pixel" style="font-size:0.78rem;color:#55ff55">STEP 01 OF 07</span>
-                <div class="flex gap-2">
-                  <button type="button" id="sdTutPrev" class="mc-btn mc-btn--sm">Previous</button>
-                  <button type="button" id="sdTutNext" class="mc-btn-green mc-btn--sm">Next Step</button>
+    <!-- INTERACTIVE TWO-COLUMN ONBOARDING WORKSPACE -->
+    <section class="sd-scene sd-tut-workspace-section sd-tut-interactive-wrap" id="sdTutInteractiveWrap" aria-label="Interactive Onboarding Walkthrough">
+      <div class="sd-shell sd-shell--wide">
+        <div class="sd-tut-grid">
+
+          <!-- MOBILE COLLAPSIBLE STEP SELECTOR -->
+          <details class="sd-tut-mobile-nav" id="sdTutMobileNav">
+            <summary>
+              <span id="sdTutMobileLabel">Step 01 · Detect installations</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="mt-3" id="sdTutMobileList" style="display:grid;gap:4px">
+              
+      <button type="button" class="sd-tl-btn is-active" data-step-idx="0">
+        <span class="sd-tl-node">01</span>
+        <span class="sd-tl-text"><strong>Detect installations</strong></span>
+      </button>
+      <button type="button" class="sd-tl-btn" data-step-idx="1">
+        <span class="sd-tl-node">02</span>
+        <span class="sd-tl-text"><strong>Tune hardware and memory</strong></span>
+      </button>
+      <button type="button" class="sd-tl-btn" data-step-idx="2">
+        <span class="sd-tl-node">03</span>
+        <span class="sd-tl-text"><strong>Explore Modrinth</strong></span>
+      </button>
+      <button type="button" class="sd-tl-btn" data-step-idx="3">
+        <span class="sd-tl-node">04</span>
+        <span class="sd-tl-text"><strong>Snapshots and Java</strong></span>
+      </button>
+      <button type="button" class="sd-tl-btn" data-step-idx="4">
+        <span class="sd-tl-node">05</span>
+        <span class="sd-tl-text"><strong>Crash Doctor</strong></span>
+      </button>
+      <button type="button" class="sd-tl-btn" data-step-idx="5">
+        <span class="sd-tl-node">06</span>
+        <span class="sd-tl-text"><strong>Skins and Co-op</strong></span>
+      </button>
+      <button type="button" class="sd-tl-btn" data-step-idx="6">
+        <span class="sd-tl-node">07</span>
+        <span class="sd-tl-text"><strong>Migrate Minecraft versions</strong></span>
+      </button>
+            </div>
+          </details>
+
+          <!-- DESKTOP STICKY TIMELINE -->
+          <aside class="sd-tut-sidebar-desktop" aria-label="Walkthrough Steps Timeline">
+            <div class="sd-timeline" id="sdTutStepList">
+              <div class="sd-timeline-track" aria-hidden="true">
+                <div class="sd-timeline-fill" id="sdTutTimelineFill" style="transform:scaleY(0)"></div>
+              </div>
+              
+      <button type="button" class="sd-tl-btn is-active" data-step-idx="0" aria-current="step">
+        <span class="sd-tl-node">01</span>
+        <span class="sd-tl-text">
+          <strong>Detect installations</strong>
+          <span>Step 01 of 07</span>
+        </span>
+      </button>
+      <button type="button" class="sd-tl-btn" data-step-idx="1" aria-current="false">
+        <span class="sd-tl-node">02</span>
+        <span class="sd-tl-text">
+          <strong>Tune hardware and memory</strong>
+          <span>Step 02 of 07</span>
+        </span>
+      </button>
+      <button type="button" class="sd-tl-btn" data-step-idx="2" aria-current="false">
+        <span class="sd-tl-node">03</span>
+        <span class="sd-tl-text">
+          <strong>Explore Modrinth</strong>
+          <span>Step 03 of 07</span>
+        </span>
+      </button>
+      <button type="button" class="sd-tl-btn" data-step-idx="3" aria-current="false">
+        <span class="sd-tl-node">04</span>
+        <span class="sd-tl-text">
+          <strong>Snapshots and Java</strong>
+          <span>Step 04 of 07</span>
+        </span>
+      </button>
+      <button type="button" class="sd-tl-btn" data-step-idx="4" aria-current="false">
+        <span class="sd-tl-node">05</span>
+        <span class="sd-tl-text">
+          <strong>Crash Doctor</strong>
+          <span>Step 05 of 07</span>
+        </span>
+      </button>
+      <button type="button" class="sd-tl-btn" data-step-idx="5" aria-current="false">
+        <span class="sd-tl-node">06</span>
+        <span class="sd-tl-text">
+          <strong>Skins and Co-op</strong>
+          <span>Step 06 of 07</span>
+        </span>
+      </button>
+      <button type="button" class="sd-tl-btn" data-step-idx="6" aria-current="false">
+        <span class="sd-tl-node">07</span>
+        <span class="sd-tl-text">
+          <strong>Migrate Minecraft versions</strong>
+          <span>Step 07 of 07</span>
+        </span>
+      </button>
+            </div>
+          </aside>
+
+          <!-- RIGHT — LEARNING WORKSPACE -->
+          <div style="display:grid;gap:var(--space-4)">
+            <article class="sd-tut-stage" id="sdTutWorkspace">
+              <div class="sd-tut-stage-head">
+                <div class="sd-meta-strip">
+                  <span id="sdTutBadgeNum" style="color:var(--text-muted);font-weight:600">Step 01 / 07</span>
+                  <span aria-hidden="true">&middot;</span>
+                  <span id="sdTutNavTitle" class="sd-meta-inline" style="color:var(--accent-primary)">Detect installations</span>
                 </div>
               </div>
 
-              <h2 id="sdTutTitle" class="sd-h2 mt-3" style="font-size:clamp(1.2rem,2.2vw,1.7rem)">Launch & Auto-Detect Minecraft Installations</h2>
-              <p id="sdTutSummary" class="sd-copy mt-3"></p>
-              <ul id="sdTutBullets" class="mt-4" style="padding-left:20px;display:grid;gap:8px;color:var(--mc-ink-body)"></ul>
+              <div>
+                <h2 id="sdTutTitle" class="sd-h2">Launch &amp; Auto-Detect Minecraft Installations</h2>
+                <p id="sdTutSummary" class="sd-lead mt-2"></p>
+              </div>
 
-              <div class="sd-app-frame sd-visual-only mt-5">
-                <img id="sdTutImg" src="./assets/tutorial/step1_onboarding.jpg" alt="SculkDock Step 1 onboarding" width="1280" height="720">
+              <!-- PRIMARY ACTION INSTRUCTIONS ABOVE SUPPORTING SCREENSHOT -->
+              <div class="sd-tut-details-grid">
+                <div class="sd-tut-steps-box">
+                  <span class="sd-kicker sd-kicker--accent">Primary Action Instructions</span>
+                  <ol id="sdTutBullets" class="sd-tut-ol"></ol>
+                </div>
+              </div>
+
+              <!-- CONSTRAINED BRIGHT APPLICATION SCREENSHOT + CLICK TO ZOOM -->
+              <div class="sd-tut-shot-frame">
+                <button type="button" id="sdTutShotZoomBtn" class="sd-tut-shot-trigger" aria-label="Click to inspect full size">
+                  <img id="sdTutImg" src="./assets/tutorial/step1_onboarding.jpg" alt="SculkDock Step 1 onboarding screenshot" width="1200" height="760">
+                  <span class="sd-tut-zoom-pill">Click to inspect full size</span>
+                </button>
+                <div class="sd-tut-callouts" id="sdTutCallouts" aria-label="Key visible interface controls"></div>
+              </div>
+
+              <!-- TIP & EXPECTED OUTCOME -->
+              <div class="sd-tut-outcome-row">
+                <div class="sd-tut-callout-card">
+                  <span class="sd-kicker">Tip</span>
+                  <p id="sdTutTip" style="margin:0;font-size:0.9rem;color:var(--text-secondary)"></p>
+                </div>
+                <div class="sd-tut-callout-card sd-tut-callout-card--outcome">
+                  <span class="sd-kicker sd-kicker--accent">Expected Outcome</span>
+                  <p id="sdTutOutcome" style="margin:0;font-size:0.9rem;color:var(--text-primary)"></p>
+                </div>
+              </div>
+
+              <!-- SINGLE PRIMARY NAVIGATION GROUP -->
+              <div class="sd-tut-stage-foot">
+                <span style="font-size:0.82rem;color:var(--text-muted)">Progress saved locally in browser</span>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="sdTutPrev" class="sd-btn sd-btn--secondary sd-btn--sm">&larr; Previous</button>
+                  <button type="button" id="sdTutNext" class="sd-btn sd-btn--primary sd-btn--sm">Continue to Step 02 &rarr;</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- COMPLETION STATE -->
+            <div id="sdTutCompleteCard" class="sd-tut-complete" hidden>
+              <span class="sd-kicker sd-kicker--accent">All 7 Steps Complete</span>
+              <h2 id="sdTutCompleteTitle" class="sd-display" style="font-size:clamp(1.85rem,1.2rem + 2vw,2.75rem)">You're ready to play.</h2>
+              <p class="sd-lead" style="max-width:52ch">
+                SculkDock is ready to manage verified Modrinth instances, guard changes with Vault snapshots, diagnose crashes, and host Co-Op LAN sessions cleanly.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-4 mt-2">
+                <a href="/download" class="sd-btn sd-btn--primary sd-btn--lg"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> <span>Download SculkDock</span></a>
+                <a href="/modpacks" class="sd-btn sd-btn--secondary sd-btn--lg">Explore Modpacks</a>
+                <a href="/guides" class="sd-text-btn">Read Guides <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+              </div>
+              <button type="button" id="sdTutRestartBtn" class="sd-text-btn sd-text-btn--muted mt-1">Review from Step 01</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLAIN TEXT DOCUMENTATION READING MODE -->
+    <section class="sd-scene sd-tut-workspace-section sd-tut-plain-wrap" id="sdTutPlainWrap" hidden aria-label="Plain Text Documentation">
+      <div class="sd-shell sd-shell--wide">
+        <div class="sd-tut-plain-grid">
+          <nav class="sd-plain-toc" aria-label="Tutorial Table of Contents">
+            <span class="sd-kicker sd-kicker--accent">Table of Contents</span>
+            <a href="#tut-plain-step-01">01 · Detect installations</a><a href="#tut-plain-step-02">02 · Tune hardware and memory</a><a href="#tut-plain-step-03">03 · Explore Modrinth</a><a href="#tut-plain-step-04">04 · Snapshots and Java</a><a href="#tut-plain-step-05">05 · Crash Doctor</a><a href="#tut-plain-step-06">06 · Skins and Co-op</a><a href="#tut-plain-step-07">07 · Migrate Minecraft versions</a>
+          </nav>
+          <div class="sd-plain-article">
+            
+      <article id="tut-plain-step-01" class="sd-plain-step">
+        <div class="sd-kicker sd-kicker--accent">Step 01 of 07 &middot; Detect installations</div>
+        <h2 class="sd-h3">Launch & Auto-Detect Minecraft Installations</h2>
+        <p class="sd-copy">Open SculkDock and let it discover TL Legacy, TLauncher, Official Vanilla, Prism, Modrinth App, SKlauncher, or custom D:/E: folders automatically.</p>
+        <ol class="sd-tut-ol">
+          <li>Open SculkDock on Windows and click Detect Installations on the Overview cockpit.</li><li>Confirm your active mods/ folder path, Minecraft game version, and loader (Fabric, NeoForge, Forge, or Quilt).</li><li>Bind any external instance on D:/ or E:/ manually if you store portable packs outside %APPDATA%.</li>
+        </ol>
+        <div class="sd-tut-callout-card">
+          <span class="sd-kicker">Tip</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-secondary)">SculkDock never asks for Microsoft passwords or alters your launcher credentials.</p>
+        </div>
+        <div class="sd-tut-callout-card sd-tut-callout-card--outcome">
+          <span class="sd-kicker sd-kicker--accent">Expected Outcome</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-primary)">Your active instance badge turns emerald-lit in the top cockpit bar and binds your target mod loader.</p>
+        </div>
+      </article>
+      <article id="tut-plain-step-02" class="sd-plain-step">
+        <div class="sd-kicker sd-kicker--accent">Step 02 of 07 &middot; Tune hardware and memory</div>
+        <h2 class="sd-h3">Tune Hardware Profile & Safe JVM Heap</h2>
+        <p class="sd-copy">Inspect your Windows RAM, CPU threads, and GPU adapter before installing heavy modpacks or shader suites.</p>
+        <ol class="sd-tut-ol">
+          <li>Open Modpacks & Fit to view detected Windows WMI GPU, physical RAM, and logical CPU thread headroom.</li><li>Pick a safe -Xmx limit aligned with your installed memory (leaving Windows OS headroom intact).</li><li>Check compatibility badges (Ideal, Playable, Too Heavy) before committing large packs to disk.</li>
+        </ol>
+        <div class="sd-tut-callout-card">
+          <span class="sd-kicker">Tip</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-secondary)">Integrated GPU PCs automatically favor Sodium + Lithium + FerriteCore over heavy ray-traced shader packs.</p>
+        </div>
+        <div class="sd-tut-callout-card sd-tut-callout-card--outcome">
+          <span class="sd-kicker sd-kicker--accent">Expected Outcome</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-primary)">Safe JVM -Xmx memory bounds are persisted per profile and modpacks score accurately against your real hardware.</p>
+        </div>
+      </article>
+      <article id="tut-plain-step-03" class="sd-plain-step">
+        <div class="sd-kicker sd-kicker--accent">Step 03 of 07 &middot; Explore Modrinth</div>
+        <h2 class="sd-h3">Browse Live Modrinth Catalog with Auto-Dependencies</h2>
+        <p class="sd-copy">Search mods, shaders, or resource packs filtered cleanly by your bound loader and Minecraft version.</p>
+        <ol class="sd-tut-ol">
+          <li>Switch to Discover Mods and filter or search directly across live Modrinth v2 builds.</li><li>Click Install on any mod card — SculkDock recursively resolves required libraries (e.g. Fabric API, Cloth Config).</li><li>Inspect SHA-512 hash verification status in the background activity queue.</li>
+        </ol>
+        <div class="sd-tut-callout-card">
+          <span class="sd-kicker">Tip</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-secondary)">Need an OptiFine or Performance stack fast? Load a one-click optimization preset from Overview.</p>
+        </div>
+        <div class="sd-tut-callout-card sd-tut-callout-card--outcome">
+          <span class="sd-kicker sd-kicker--accent">Expected Outcome</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-primary)">Mod JARs and transitive dependencies stage cleanly into mods/ without loader or version mismatches.</p>
+        </div>
+      </article>
+      <article id="tut-plain-step-04" class="sd-plain-step">
+        <div class="sd-kicker sd-kicker--accent">Step 04 of 07 &middot; Snapshots and Java</div>
+        <h2 class="sd-h3">Arm Vault Snapshots & Provision Portable Java</h2>
+        <p class="sd-copy">Keep world saves untouched while Vault checkpoints guard your mods/ and config/ directories before changes.</p>
+        <ol class="sd-tut-ol">
+          <li>Verify Vault Snapshot state before bulk changes so every mods/ and config/ edit stays reversible.</li><li>Allow SculkDock to fetch verified Eclipse Temurin Java 8, 17, or 21 inside AppData if an older/newer Minecraft profile requires it.</li><li>Export portable SD1 share codes or open folders directly whenever sharing builds.</li>
+        </ol>
+        <div class="sd-tut-callout-card">
+          <span class="sd-kicker">Tip</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-secondary)">Portable Temurin runtimes live strictly inside user-space AppData with zero System PATH mutations or UAC prompts.</p>
+        </div>
+        <div class="sd-tut-callout-card sd-tut-callout-card--outcome">
+          <span class="sd-kicker sd-kicker--accent">Expected Outcome</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-primary)">Java version mismatches stop triggering UnsupportedClassVersionError crashes, and bad mod edits roll back in one click.</p>
+        </div>
+      </article>
+      <article id="tut-plain-step-05" class="sd-plain-step">
+        <div class="sd-kicker sd-kicker--accent">Step 05 of 07 &middot; Crash Doctor</div>
+        <h2 class="sd-h3">Run Crash Doctor on Exit Code 1 Errors</h2>
+        <p class="sd-copy">Inspect logs/latest.log inside SculkDock instead of decoding raw Java stack traces by hand.</p>
+        <ol class="sd-tut-ol">
+          <li>When Minecraft fails to start, open Crash Doctor directly from the Overview banner or sidebar.</li><li>Review highlighted fault lines extracted from logs/latest.log (missing libraries, duplicate mod IDs, or Java classfile mismatches).</li><li>Trigger guided resolution — SculkDock captures a snapshot prior to quarantining duplicates or fetching missing dependencies.</li>
+        </ol>
+        <div class="sd-tut-callout-card">
+          <span class="sd-kicker">Tip</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-secondary)">Every repair arms a reversible Vault checkpoint first so your saves/ and working mods remain protected.</p>
+        </div>
+        <div class="sd-tut-callout-card sd-tut-callout-card--outcome">
+          <span class="sd-kicker sd-kicker--accent">Expected Outcome</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-primary)">Diagnosed root causes resolve before your next launch instead of looping through vague Exit Code 1 popups.</p>
+        </div>
+      </article>
+      <article id="tut-plain-step-06" class="sd-plain-step">
+        <div class="sd-kicker sd-kicker--accent">Step 06 of 07 &middot; Skins and Co-op</div>
+        <h2 class="sd-h3">Equip Free 3D Skins & Host Co-Op TCP Worlds</h2>
+        <p class="sd-copy">Preview skins in 360° 3D or launch an Open to LAN Pinggy / Bore relay tunnel from Co-Op Hub.</p>
+        <ol class="sd-tut-ol">
+          <li>Visit Skin Studio to preview Classic 4px or Slim 3px skins in 3D and apply clean offline Resource Packs (SculkDock-Active-Skin.zip).</li><li>Open a singleplayer Minecraft world, click Open to LAN, then open Co-Op Hub in SculkDock.</li><li>Click Start Pinggy Tunnel (TLS:443 with OpenSSH/ssh2) or Bore relay, or pair friends permanently via Ed25519 SD-FR1 Friend Cards.</li>
+        </ol>
+        <div class="sd-tut-callout-card">
+          <span class="sd-kicker">Tip</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-secondary)">No router port forwarding required — Pinggy TLS:443 works over restrictive CGNAT and hostel/college Wi-Fi.</p>
+        </div>
+        <div class="sd-tut-callout-card sd-tut-callout-card--outcome">
+          <span class="sd-kicker sd-kicker--accent">Expected Outcome</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-primary)">Your friends paste one public TCP endpoint in Multiplayer -> Direct Connection and join cleanly.</p>
+        </div>
+      </article>
+      <article id="tut-plain-step-07" class="sd-plain-step">
+        <div class="sd-kicker sd-kicker--accent">Step 07 of 07 &middot; Migrate Minecraft versions</div>
+        <h2 class="sd-h3">Clone & Migrate Across Minecraft Versions Safely</h2>
+        <p class="sd-copy">Moving from 1.20.1 to 1.21.4? Clone your instance, match compatible Modrinth builds, and preserve old worlds.</p>
+        <ol class="sd-tut-ol">
+          <li>Launch the Version Migrator modal and pick your target Minecraft version (e.g. 1.21.4) and loader.</li><li>Keep Automatic Clone checked so your existing working instance stays intact beside the migrated copy.</li><li>Inspect mod availability status, swap mods awaiting updates, and hit Play from the integrated Play Bar.</li>
+        </ol>
+        <div class="sd-tut-callout-card">
+          <span class="sd-kicker">Tip</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-secondary)">Test new major releases on a cloned profile first before updating primary survival saves.</p>
+        </div>
+        <div class="sd-tut-callout-card sd-tut-callout-card--outcome">
+          <span class="sd-kicker sd-kicker--accent">Expected Outcome</span>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-primary)">Your updated profile runs with matched Modrinth builds while your original profile remains untouched.</p>
+        </div>
+      </article>
+            <div class="sd-tut-complete">
+              <h2 class="sd-h2">You're ready to play.</h2>
+              <p class="sd-copy">Install SculkDock for Windows, match modpacks to your PC hardware, or browse troubleshooting guides.</p>
+              <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="/download" class="sd-btn sd-btn--primary sd-btn--sm">Download SculkDock</a>
+                <a href="/modpacks" class="sd-btn sd-btn--secondary sd-btn--sm">Explore Modpacks</a>
+                <a href="/guides" class="sd-text-btn">Read Guides <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
               </div>
             </div>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- ACCESSIBLE CLICK-TO-ZOOM SCREENSHOT DIALOG -->
+    <dialog id="sdTutZoomDialog" class="sd-dialog sd-tut-zoom-dialog" aria-labelledby="sdTutZoomTitle">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border)">
+        <strong id="sdTutZoomTitle" class="sd-mono" style="font-size:0.84rem;color:var(--text-primary)">Step Screenshot</strong>
+        <button type="button" id="sdTutZoomClose" class="sd-icon-btn" aria-label="Close zoomed screenshot" data-tooltip="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <img id="sdTutZoomImg" src="./assets/tutorial/step1_onboarding.jpg" alt="Zoomed SculkDock screenshot" width="1200" height="760">
+    </dialog>
   
   </main>
 
   <footer class="sd-footer">
-    <div class="sd-shell">
+    <div class="sd-shell sd-shell--wide">
       <div class="sd-footer-grid">
-        <div>
+        <div class="sd-footer-brand">
           <a href="/" class="sd-brand">
-            <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="22" height="22"></span>
-            <span class="sd-brand-name">SCULKDOCK</span>
+            <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
+            <span class="sd-brand-lockup">
+              <span class="sd-brand-name">SculkDock</span>
+              <span class="sd-brand-sub">v1.2.0</span>
+            </span>
           </a>
-          <p class="sd-copy mt-3" style="font-size:0.9rem;max-width:34ch">
-            Open-source Windows Minecraft mod engine, Crash Doctor diagnostics, optimization launcher, and Co-Op LAN relay suite.
+          <p class="sd-copy mt-3" style="font-size:0.9375rem;max-width:36ch;color:var(--text-secondary)">
+            Open-source Windows Minecraft Java mod engine featuring dependency resolution, Crash Doctor diagnostics, hardware tuning, and Co-Op LAN relays.
           </p>
-          <div class="flex flex-wrap gap-2 mt-4">
-            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="high" aria-pressed="false">High</button>
-            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="balanced" aria-pressed="false">Balanced</button>
-            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="lightweight" aria-pressed="false">Light</button>
+
+          <div class="sd-meta-strip mt-4">
+            <span class="sd-meta-inline"><i class="sd-status-dot sd-status-dot--accent" aria-hidden="true"></i>Release v1.2.0</span>
+            <span aria-hidden="true">·</span>
+            <span>2.81 MB</span>
+            <span aria-hidden="true">·</span>
+            <span>Windows x64</span>
+          </div>
+
+          <div class="sd-footer-motion mt-4">
+            <span class="sd-kicker">Motion</span>
+            <div class="sd-sel-group" id="sdFooterMotionGroup" role="group" aria-label="Motion preferences">
+              <span class="sd-sel-thumb" aria-hidden="true"></span>
+              <button type="button" class="sd-sel-btn" data-set-quality="high" aria-pressed="false">High</button>
+              <button type="button" class="sd-sel-btn" data-set-quality="balanced" aria-pressed="false">Balanced</button>
+              <button type="button" class="sd-sel-btn" data-set-quality="lightweight" aria-pressed="false">Light</button>
+            </div>
           </div>
         </div>
 
         <div>
-          <h3 class="sd-footer-title">Platform</h3>
+          <h3 class="sd-footer-title">Product</h3>
           <ul class="sd-footer-list">
             <li><a href="/">Overview</a></li>
             <li><a href="/features">Features Lab</a></li>
             <li><a href="/modpacks">Modpacks Advisor</a></li>
             <li><a href="/minecraft-skin-library">3D Skin Studio</a></li>
-            <li><a href="/download">Download v1.1.3</a></li>
+            <li><a href="/download">Download v1.2.0 (.exe)</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="sd-footer-title">Guides</h3>
+          <h3 class="sd-footer-title">Documentation</h3>
           <ul class="sd-footer-list">
             <li><a href="/tutorial">Interactive 7-Step Tutorial</a></li>
-            <li><a href="/guides">Documentation & Guides Hub</a></li>
+            <li><a href="/guides">Guides Hub</a></li>
             <li><a href="/fps-booster-minecraft">FPS Optimization Guide</a></li>
-            <li><a href="/tlauncher-mod-installer">TLauncher & TL Legacy Setup</a></li>
+            <li><a href="/tlauncher-mod-installer">TLauncher & TL Legacy Guide</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="sd-footer-title">Open Source</h3>
+          <h3 class="sd-footer-title">Open Source & Legal</h3>
           <ul class="sd-footer-list">
             <li><a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
-            <li><a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.3" target="_blank" rel="noopener noreferrer">Release v1.1.3</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">Release v1.2.0 Notes</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></li>
             <li><a href="https://github.com/saksham-kumar1621/sculkdock/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security Policy</a></li>
             <li><a href="https://github.com/saksham-kumar1621/sculkdock/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a></li>
           </ul>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-4 mt-8 pt-6 sd-mono" style="border-top:2px solid #08090c;font-size:0.8rem;color:var(--mc-ink-muted)">
-        <span>SculkDock v1.1.3 · Built by ~One Saksham · MIT License</span>
-        <span>Not affiliated with Mojang Studios or Microsoft.</span>
+      <div class="sd-footer-bottom">
+        <span>SculkDock v1.2.0 · Built by ~One Saksham · Open-Source MIT License</span>
+        <span>Not an official Minecraft product. Not approved by or associated with Mojang Studios or Microsoft.</span>
       </div>
     </div>
   </footer>
+
+  <div id="sdToastRegion" class="sd-toast-region" aria-live="polite" aria-atomic="true"></div>
 
   <script type="module" src="./assets/v2/core.js"></script>
   

@@ -3,83 +3,120 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SculkDock Modpacks Advisor — Safe JVM RAM & Live Modrinth Fit Scores</title>
-  <meta name="description" content="Check safe -Xmx JVM heap targets for 4GB, 8GB, 16GB, and 32GB PCs and score live Modrinth modpacks honestly before downloading.">
+  <title>SculkDock Modpacks Discovery — Hardware Fit Advisor & Live Modrinth Catalog</title>
+  <meta name="description" content="Discover Minecraft modpacks from Modrinth v2 tuned to 4GB, 8GB, 16GB, and 32GB PCs with safe -Xmx JVM allocation estimates.">
   <meta name="author" content="Saksham">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://sculkdock.vercel.app/modpacks">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SculkDock">
-  <meta property="og:title" content="SculkDock Modpacks Advisor — Safe JVM RAM & Live Modrinth Fit Scores">
-  <meta property="og:description" content="Check safe -Xmx JVM heap targets for 4GB, 8GB, 16GB, and 32GB PCs and score live Modrinth modpacks honestly before downloading.">
+  <meta property="og:title" content="SculkDock Modpacks Discovery — Hardware Fit Advisor & Live Modrinth Catalog">
+  <meta property="og:description" content="Discover Minecraft modpacks from Modrinth v2 tuned to 4GB, 8GB, 16GB, and 32GB PCs with safe -Xmx JVM allocation estimates.">
   <meta property="og:url" content="https://sculkdock.vercel.app/modpacks">
   <meta property="og:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SculkDock Modpacks Advisor — Safe JVM RAM & Live Modrinth Fit Scores">
-  <meta name="twitter:description" content="Check safe -Xmx JVM heap targets for 4GB, 8GB, 16GB, and 32GB PCs and score live Modrinth modpacks honestly before downloading.">
+  <meta name="twitter:title" content="SculkDock Modpacks Discovery — Hardware Fit Advisor & Live Modrinth Catalog">
+  <meta name="twitter:description" content="Discover Minecraft modpacks from Modrinth v2 tuned to 4GB, 8GB, 16GB, and 32GB PCs with safe -Xmx JVM allocation estimates.">
   <meta name="twitter:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=VT323&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=optional" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=optional"></noscript>
   <link rel="stylesheet" href="./assets/v2/sculkdock.css">
   
 </head>
 <body data-page="modpacks">
-  <a href="#main-content" class="sd-skip-link mc-btn-green mc-btn--sm">Skip to content</a>
-  <div class="sd-progress-rail" aria-hidden="true"><div class="sd-progress-fill" id="sdScrollFill"></div><div class="mc-xp-notches"></div></div>
+  <a href="#main-content" class="sd-skip-link sd-btn sd-btn--primary sd-btn--sm">Skip to content</a>
+  <div class="sd-progress-rail" aria-hidden="true"><div class="sd-progress-fill" id="sdScrollFill"></div></div>
   <div class="sd-ambient-field" aria-hidden="true"></div>
   <div class="sd-ambient-grid" aria-hidden="true"></div>
 
-  <header class="sd-nav-wrap">
-    <div class="sd-shell sd-nav-inner">
-      <a href="/" class="sd-brand" aria-label="SculkDock Home">
-        <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
-        <span>
-          <span class="sd-brand-name">SCULKDOCK</span>
-          <span class="sd-brand-sub">v1.1.3 · Deepslate Engine</span>
-        </span>
-      </a>
+  <header class="sd-nav-shell">
+    <div class="sd-nav-wrap">
+      <div class="sd-nav-inner">
+        <a href="/" class="sd-brand" aria-label="SculkDock Home">
+          <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
+          <span class="sd-brand-lockup">
+            <span class="sd-brand-name">SculkDock</span>
+            <span class="sd-brand-sub">v1.2.0</span>
+          </span>
+        </a>
 
-      <nav class="sd-nav-links" aria-label="Primary navigation">
-        <a href="/" class="sd-nav-link">Overview</a>
+        <nav class="sd-nav-links" id="sdNavLinks" aria-label="Primary navigation">
+          <span class="sd-nav-indicator" id="sdNavIndicator" aria-hidden="true"></span>
+          <a href="/" class="sd-nav-link">Overview</a>
         <a href="/features" class="sd-nav-link">Features</a>
         <a href="/modpacks" class="sd-nav-link" aria-current="page">Modpacks</a>
         <a href="/minecraft-skin-library" class="sd-nav-link">Skins</a>
         <a href="/tutorial" class="sd-nav-link">Tutorial</a>
         <a href="/guides" class="sd-nav-link">Guides</a>
-      </nav>
+        </nav>
 
-      <div class="sd-nav-actions">
-        <button type="button" class="sd-quality-btn" data-cycle-quality title="Cycle visual motion quality (High, Balanced, Lightweight)">
-          <span class="sd-quality-dot" aria-hidden="true"></span>
-          <span data-quality-label>Motion: High</span>
-        </button>
-        <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="mc-btn mc-btn--sm sd-hide-xs" aria-label="SculkDock on GitHub">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-          <span>GitHub</span>
-        </a>
-        <a href="/download" class="mc-btn-green mc-btn--sm">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M21 15v4H3v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Download</span>
-        </a>
-        <button type="button" id="sdMobileBtn" class="sd-hamburger" aria-expanded="false" aria-controls="sdMobileDrawer" aria-label="Toggle navigation menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-        </button>
+        <div class="sd-nav-actions">
+          <button
+            type="button"
+            class="sd-quality-btn"
+            data-cycle-quality
+            data-tooltip="Switch motion level: High, Balanced, or Light"
+            title="Cycle visual motion quality (High, Balanced, Light)"
+          >
+            <span class="sd-quality-dot" aria-hidden="true"></span>
+            <span data-quality-label>Motion: High</span>
+          </button>
+          <a
+            href="https://github.com/saksham-kumar1621/sculkdock"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="sd-btn sd-btn--quiet sd-btn--sm sd-hide-xs"
+            aria-label="SculkDock on GitHub"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>GitHub</span>
+          </a>
+          <a href="/download" class="sd-btn sd-btn--primary sd-btn--sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download</span>
+          </a>
+          <button
+            type="button"
+            id="sdMobileBtn"
+            class="sd-hamburger"
+            aria-expanded="false"
+            aria-controls="sdMobileDrawer"
+            aria-label="Toggle navigation menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
+  <div id="sdMobileBackdrop" class="sd-mobile-backdrop" hidden aria-hidden="true"></div>
   <nav id="sdMobileDrawer" class="sd-mobile-drawer" aria-label="Mobile navigation" hidden>
-    <a href="/" class="sd-nav-link">Overview</a>
-      <a href="/features" class="sd-nav-link">Features</a>
-      <a href="/modpacks" class="sd-nav-link" aria-current="page">Modpacks</a>
-      <a href="/minecraft-skin-library" class="sd-nav-link">Skins</a>
-      <a href="/tutorial" class="sd-nav-link">Tutorial</a>
-      <a href="/guides" class="sd-nav-link">Guides</a>
-      <a href="/download" class="sd-nav-link">Download v1.1.3 (.exe)</a>
-    <div class="pt-3 mt-2 flex flex-wrap gap-2" style="border-top:2px solid #08090c">
-      <button type="button" class="mc-btn mc-btn--sm w-full" data-cycle-quality>
+    <div class="sd-mobile-drawer-head">
+      <span class="sd-kicker">Navigation</span>
+      <button type="button" id="sdMobileClose" class="sd-icon-btn" aria-label="Close navigation menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sd-mobile-drawer-links">
+      <a href="/" class="sd-mobile-link">Overview</a>
+      <a href="/features" class="sd-mobile-link">Features</a>
+      <a href="/modpacks" class="sd-mobile-link" aria-current="page">Modpacks</a>
+      <a href="/minecraft-skin-library" class="sd-mobile-link">Skins</a>
+      <a href="/tutorial" class="sd-mobile-link">Tutorial</a>
+      <a href="/guides" class="sd-mobile-link">Guides</a>
+      <a href="/download" class="sd-mobile-link">Download v1.2.0 (.exe)</a>
+    </div>
+    <div class="sd-mobile-drawer-foot">
+      <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="sd-btn sd-btn--secondary sd-btn--sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button type="button" class="sd-btn sd-btn--secondary sd-btn--sm" data-cycle-quality>
+        <span class="sd-quality-dot" aria-hidden="true"></span>
         <span data-quality-label>Motion: High</span>
       </button>
     </div>
@@ -87,125 +124,368 @@
 
   <main id="main-content" class="sd-main">
     
-    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="mp-title">
-      <div class="sd-shell" data-plane="3">
-        <span class="mc-badge mc-badge--cyan"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="3" fill="#4f545e"/><rect x="2" y="3" width="12" height="1" fill="#7c8291"/><rect x="4" y="6" width="8" height="2" fill="#3a3e47"/><rect x="6" y="8" width="4" height="3" fill="#4a4f59"/><rect x="3" y="11" width="10" height="3" fill="#363942"/></svg><span>Hardware Fit Advisor · Live Modrinth v2</span></span>
-        <h1 id="mp-title" class="sd-display mt-4">TUNE MODPACKS TO THE<br>PC YOU ACTUALLY OWN.</h1>
-        <p class="sd-lead mt-4">
-          Pick a representative hardware tier below—or test your browser's privacy-capped hints—to inspect safe JVM <code class="sd-mono">-Xmx</code> allocations and filter live Modrinth modpacks cleanly.
-        </p>
-
-        <div class="mc-panel p-6 mt-8" data-plane="4">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div class="sd-tabs" id="sdRigButtons" role="group" aria-label="Hardware tier selection">
-              <button type="button" class="sd-tab" data-rig-key="potato" aria-pressed="false">Legacy · 4 GB</button>
-              <button type="button" class="sd-tab" data-rig-key="laptop" aria-pressed="false">Laptop · 8 GB</button>
-              <button type="button" class="sd-tab is-active" data-rig-key="mid" aria-pressed="true">dGPU · 16 GB</button>
-              <button type="button" class="sd-tab" data-rig-key="ultra" aria-pressed="false">RTX · 32 GB</button>
-            </div>
-            <button type="button" id="sdDetectBrowserBtn" class="mc-btn-sculk mc-btn--sm">Check Browser Hint</button>
-          </div>
-
-          <div id="sdBrowserSpecNote" class="mc-well p-4 mt-4" hidden style="font-size:0.88rem;color:var(--mc-ink-body)"></div>
-
-          <div class="sd-grid-2 mt-6">
-            <div>
-              <h2 id="sdRigTitle" class="sd-h3">Shaders & Adventure Ready (~6 GB -Xmx)</h2>
-              <p id="sdRigDesc" class="sd-copy mt-2" style="font-size:0.92rem"></p>
-              <div id="sdRigChips" class="flex flex-wrap gap-2 mt-4"></div>
-            </div>
-            <div class="mc-slot p-5" data-plane="5">
-              <div class="flex justify-between sd-pixel" style="font-size:0.72rem">
-                <span>Safe JVM Allocation</span>
-                <span id="sdRigXmx" style="color:#55ff55">6 GB Safe -Xmx</span>
-              </div>
-              <div class="mc-xp-bar mt-3"><div id="sdRigBar" class="mc-xp-fill"></div><div class="mc-xp-notches"></div></div>
-              <p class="sd-mono mt-3" style="font-size:0.75rem;color:var(--mc-ink-muted)">
-                Note: Browsers cap <code class="sd-mono">navigator.deviceMemory</code> at 8 GB and hide exact GPU WMI names. The desktop app reads full system specifications directly on Windows.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="sdModpacksLiveSection" class="sd-scene sd-spatial-bay" aria-labelledby="mp-live-title">
-      <div class="sd-shell" data-plane="3">
-        <div class="flex flex-wrap items-end justify-between gap-4">
+    <!-- SECTION 1 — PAGE HEADER -->
+    <section class="sd-scene sd-mp-hero sd-spatial-bay" aria-labelledby="mp-title">
+      <div class="sd-shell sd-shell--wide" data-plane="3">
+        <div class="sd-mp-hero-row">
           <div>
-            <h2 id="mp-live-title" class="sd-h2">Live Modrinth Modpack Scorer</h2>
-            <p class="sd-copy mt-2">Results queried live from <code class="sd-mono">api.modrinth.com/v2/search</code> and scored against your selected RAM tier.</p>
+            <h1 id="mp-title" class="sd-display">Find your next adventure.</h1>
+            <p class="sd-lead mt-3">
+              Discover modpacks that fit your hardware and playstyle.
+            </p>
           </div>
-          <div class="sd-tabs" id="sdPackStyleTabs" role="tablist">
-            <button type="button" class="sd-tab is-active" data-pack-style="all" role="tab" aria-selected="true">Best Overall</button>
-            <button type="button" class="sd-tab" data-pack-style="fps" role="tab" aria-selected="false">Max FPS</button>
-            <button type="button" class="sd-tab" data-pack-style="shaders" role="tab" aria-selected="false">Shaders</button>
-            <button type="button" class="sd-tab" data-pack-style="heavy" role="tab" aria-selected="false">Heavy</button>
+          <form id="sdMpHeroSearchForm" class="sd-mp-search-wrap" role="search" aria-label="Search Modrinth modpacks">
+            <span class="sd-mp-search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <input
+              type="search"
+              id="sdMpHeroSearchInput"
+              class="sd-input"
+              placeholder="Search Fabulously Optimized, Create, Cobblemon..."
+              autocomplete="off"
+              aria-label="Search Modrinth modpacks"
+            >
+            <button type="button" id="sdMpHeroSearchClear" class="sd-icon-btn sd-mp-search-clear" hidden aria-label="Clear search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            <button type="submit" class="sd-btn sd-btn--primary sd-btn--sm" style="flex-shrink:0">Search</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 — HARDWARE FIT CONFIGURATOR (Borderless Apple/Gaming Configurator) -->
+    <section class="sd-scene sd-cfg-section" id="sdHardwareAdvisor" aria-labelledby="mp-advisor-title">
+      <div class="sd-shell sd-shell--wide">
+        <!-- Optional compact summary strip for returning users -->
+        <div id="sdCfgCollapsedBar" class="sd-cfg-collapsed" hidden>
+          <span class="sd-cfg-collapsed-text">
+            <strong id="sdCfgSummaryTier">Gaming</strong>
+            <span aria-hidden="true">&middot;</span>
+            <span id="sdCfgSummaryRam">16 GB RAM</span>
+            <span aria-hidden="true">&middot;</span>
+            <span id="sdCfgSummaryXmx" style="color:var(--accent-primary)">6 GB recommended</span>
+          </span>
+          <button type="button" id="sdCfgExpandBtn" class="sd-text-btn" style="min-height:36px">Change setup</button>
+        </div>
+
+        <div id="sdCfgExpandedWrap" class="sd-cfg-wrap">
+          <!-- Area 1: Section Header & Minimal Estimate Action -->
+          <div class="sd-cfg-head">
+            <div>
+              <h2 id="mp-advisor-title" class="sd-cfg-heading">What's powering your world?</h2>
+              <p class="sd-cfg-sub">Choose your hardware to discover modpacks that fit your setup.</p>
+            </div>
+            <div class="sd-cfg-head-actions">
+              <button type="button" id="sdDetectBrowserBtn" class="sd-cfg-scan-btn">
+                <span class="sd-cfg-scan-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg></span>
+                <span id="sdDetectBtnLabel">Estimate my setup</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="sdBrowserSpecNote" class="sd-cfg-estimate-note" hidden aria-live="polite"></div>
+
+          <!-- Area 2: Borderless Horizontal Hardware Profile Navigation -->
+          <div class="sd-cfg-tabs" id="sdRigButtons" role="tablist" aria-label="Hardware profile selection">
+            <span class="sd-underline-indicator" aria-hidden="true"></span>
+            <button type="button" class="sd-cfg-tab" data-rig-key="potato" role="tab" aria-selected="false">
+              <span class="sd-cfg-tab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><circle cx="12" cy="17" r="1"/></svg></span>
+              <span class="sd-cfg-tab-copy">
+                <strong data-tab-label>Legacy</strong>
+                <span>4 GB RAM</span>
+              </span>
+            </button>
+            <button type="button" class="sd-cfg-tab" data-rig-key="laptop" role="tab" aria-selected="false">
+              <span class="sd-cfg-tab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><line x1="2" y1="19" x2="22" y2="19"/></svg></span>
+              <span class="sd-cfg-tab-copy">
+                <strong data-tab-label>Laptop</strong>
+                <span>8 GB RAM</span>
+              </span>
+            </button>
+            <button type="button" class="sd-cfg-tab is-active" data-rig-key="mid" role="tab" aria-selected="true">
+              <span class="sd-cfg-tab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4"/><line x1="9" y1="6.5" x2="15" y2="6.5"/></svg></span>
+              <span class="sd-cfg-tab-copy">
+                <strong data-tab-label>Gaming</strong>
+                <span>16 GB RAM</span>
+              </span>
+            </button>
+            <button type="button" class="sd-cfg-tab" data-rig-key="ultra" role="tab" aria-selected="false">
+              <span class="sd-cfg-tab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>
+              <span class="sd-cfg-tab-copy">
+                <strong data-tab-label>High-End</strong>
+                <span>32 GB RAM</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- Area 3: Golden Ratio Configurator (38.2% Hardware Visual / 61.8% Recommendations) -->
+          <div class="sd-cfg-grid">
+            <!-- LEFT: Dynamic Isometric Voxel Hardware Stage -->
+            <div class="sd-cfg-stage" data-active-rig="mid" id="sdCfgStage" aria-label="Selected hardware illustration">
+              <div class="sd-cfg-aura" aria-hidden="true"></div>
+              <img
+                src="./assets/art/hw-legacy.webp"
+                alt="Isometric voxel Legacy compact desktop PC with integrated graphics"
+                width="960"
+                height="720"
+                decoding="async"
+                data-rig-img="potato"
+                class="sd-cfg-hw-img"
+              >
+              <img
+                src="./assets/art/hw-laptop.webp"
+                alt="Isometric voxel dark metallic gaming laptop with cyan-backlit keyboard"
+                width="960"
+                height="720"
+                decoding="async"
+                data-rig-img="laptop"
+                class="sd-cfg-hw-img"
+              >
+              <img
+                src="./assets/art/hw-gaming.webp"
+                alt="Isometric voxel mid-tower gaming desktop with dedicated GPU and dual RAM modules"
+                width="960"
+                height="720"
+                decoding="async"
+                data-rig-img="mid"
+                class="sd-cfg-hw-img is-visible"
+              >
+              <img
+                src="./assets/art/hw-highend.webp"
+                alt="Isometric voxel high-end workstation with liquid cooling and triple-fan GPU"
+                width="960"
+                height="720"
+                decoding="async"
+                data-rig-img="ultra"
+                class="sd-cfg-hw-img"
+              >
+            </div>
+
+            <!-- RIGHT: Editorial Recommendation, Memory Focal Point, DIMM Allocation & Mods -->
+            <div class="sd-cfg-panel" id="sdCfgPanel">
+              <div>
+                <h3 id="sdRigTitle" class="sd-cfg-rec-title">Ready for shaders and adventures.</h3>
+                <p id="sdRigDesc" class="sd-cfg-rec-desc"></p>
+              </div>
+
+              <!-- Primary Memory Focal Point -->
+              <div class="sd-cfg-focal">
+                <div class="sd-cfg-mem-hero">
+                  <span id="sdRigXmxNum" class="sd-cfg-mem-num tabular-nums">6</span>
+                  <span class="sd-cfg-mem-unit">GB</span>
+                </div>
+                <div class="sd-cfg-mem-meta">
+                  <strong class="sd-cfg-mem-label">Recommended Minecraft memory</strong>
+                  <span class="sd-cfg-mem-sub">
+                    <span id="sdRigMaxXmx" class="tabular-nums">10 GB</span> maximum suggested allocation
+                    &middot; <span id="sdRigTotalMem" class="tabular-nums">16 GB</span> system RAM (<code class="sd-mono" style="font-size:0.86em">-Xmx</code>)
+                  </span>
+                </div>
+              </div>
+
+              <!-- Physical Memory Module Segmented Allocation Visualization -->
+              <div class="sd-dimm-wrap">
+                <div class="sd-dimm-bar" id="sdDimmBar" role="group" aria-label="Memory allocation across operating system, Minecraft, and free headroom">
+                  <button type="button" class="sd-dimm-seg sd-dimm-seg--os" id="sdRamSegOs" style="flex-grow:4" aria-label="OS Reserve 4 GB" data-tip="Reserved for Windows, drivers, and background apps"></button>
+                  <button type="button" class="sd-dimm-seg sd-dimm-seg--mc" id="sdRamSegJvm" style="flex-grow:6" aria-label="Minecraft memory 6 GB" data-tip="Recommended JVM heap allocation (-Xmx) for Minecraft"></button>
+                  <button type="button" class="sd-dimm-seg sd-dimm-seg--free" id="sdRamSegFree" style="flex-grow:6" aria-label="Available headroom 6 GB" data-tip="Remaining memory headroom for browsers, Discord, and voice chat"></button>
+                </div>
+                <div class="sd-dimm-tooltip" id="sdDimmTooltip" hidden role="tooltip"></div>
+                <div class="sd-dimm-legend">
+                  <div class="sd-dimm-key">
+                    <i class="sd-dimm-swatch sd-dimm-swatch--os" aria-hidden="true"></i>
+                    <span>OS Reserve</span>
+                    <strong id="sdRamValOs" class="tabular-nums">4 GB</strong>
+                  </div>
+                  <div class="sd-dimm-key">
+                    <i class="sd-dimm-swatch sd-dimm-swatch--mc" aria-hidden="true"></i>
+                    <span>Minecraft</span>
+                    <strong id="sdRamValJvm" class="tabular-nums" style="color:var(--accent-primary)">6 GB</strong>
+                  </div>
+                  <div class="sd-dimm-key">
+                    <i class="sd-dimm-swatch sd-dimm-swatch--free" aria-hidden="true"></i>
+                    <span>Headroom</span>
+                    <strong id="sdRamValFree" class="tabular-nums">6 GB</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recommended Optimization Stack (Real Modrinth Icons + Tooltips) -->
+              <div class="sd-cfg-mods-block">
+                <div class="sd-cfg-mods-label">Recommended optimization mods</div>
+                <div id="sdRigChips" class="sd-cfg-mods-row" aria-label="Recommended optimization mods"></div>
+              </div>
+
+              <!-- Marketplace Handoff & Returning User Collapse -->
+              <div class="sd-cfg-footer">
+                <a href="#sdModpacksLiveSection" class="sd-cfg-cta" id="sdCfgExploreBtn">
+                  <span>Explore compatible modpacks</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+                <button type="button" id="sdCfgCollapseBtn" class="sd-cfg-collapse-btn">Minimize</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 & 4 — DISCOVERY TOOLBAR & MODPACK GALLERY -->
+    <section id="sdModpacksLiveSection" class="sd-scene" style="padding-top:var(--space-5)" aria-labelledby="mp-live-title">
+      <div class="sd-shell sd-shell--wide">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+          <div>
+            <h2 id="mp-live-title" class="sd-h2">Modpack Marketplace</h2>
+            <p class="sd-copy mt-1" style="font-size:0.92rem">Live results from Modrinth v2 scored against your selected RAM &amp; GPU headroom.</p>
+          </div>
+          <span id="sdMpResultCount" class="sd-meta-inline tabular-nums" style="color:var(--accent-primary);font-size:0.84rem">Loading Modrinth catalog...</span>
+        </div>
+
+        <div class="sd-mp-toolbar" id="sdMpToolbar">
+          <div class="sd-mp-toolbar-left">
+            <div class="sd-underline-tabs" id="sdPackStyleTabs" role="tablist" aria-label="Modpack playstyle filter" style="border-bottom:none">
+              <span class="sd-underline-indicator" aria-hidden="true"></span>
+              <button type="button" class="sd-underline-tab is-active" data-pack-style="all" role="tab" aria-selected="true"><span>Best Overall</span></button>
+              <button type="button" class="sd-underline-tab" data-pack-style="fps" role="tab" aria-selected="false"><span>Max FPS</span></button>
+              <button type="button" class="sd-underline-tab" data-pack-style="shaders" role="tab" aria-selected="false"><span>Shaders</span></button>
+              <button type="button" class="sd-underline-tab" data-pack-style="heavy" role="tab" aria-selected="false"><span>Heavy</span></button>
+            </div>
+          </div>
+          <div class="sd-mp-toolbar-right">
+            <label for="sdMpSortSelect" class="sd-mono" style="font-size:0.76rem;color:var(--text-muted)">Sort</label>
+            <select id="sdMpSortSelect" class="sd-select sd-mp-select" aria-label="Sort modpacks">
+              <option value="fit">Hardware Fit Score</option>
+              <option value="downloads">Most Downloaded</option>
+              <option value="follows">Most Followed</option>
+              <option value="updated">Recently Updated</option>
+            </select>
           </div>
         </div>
 
-        <div id="sdLivePacksGrid" class="sd-grid-3 mt-6"></div>
+        <div id="sdLivePacksGrid" class="sd-mp-gallery" aria-live="polite"></div>
       </div>
     </section>
+
+    <!-- SECTION 5 — ACCESSIBLE MODPACK DETAILS DIALOG -->
+    <dialog id="sdPackDialog" class="sd-dialog sd-mp-dialog" aria-labelledby="sdDlgTitle">
+      <div class="sd-mp-dlg-hero">
+        <img id="sdDlgBanner" src="./assets/screens/modpacks.png" alt="" width="720" height="190">
+        <button type="button" class="sd-icon-btn sd-mp-dlg-close" id="sdDlgCloseBtn" aria-label="Close modpack details" data-tooltip="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="sd-mp-dlg-body">
+        <div class="flex items-center gap-3">
+          <img id="sdDlgIcon" src="./logo.svg" alt="" width="52" height="52" class="sd-mp-icon">
+          <div style="min-width:0;flex:1">
+            <h2 id="sdDlgTitle" class="sd-h3">Modpack Details</h2>
+            <div id="sdDlgMeta" class="sd-mono mt-1" style="font-size:0.78rem;color:var(--text-muted)"></div>
+          </div>
+          <span id="sdDlgFitPill" class="sd-mp-fit-pill is-ideal">Ideal Fit</span>
+        </div>
+
+        <p id="sdDlgDesc" class="sd-copy" style="font-size:0.95rem"></p>
+
+        <div class="sd-ram-card sd-divider-top" style="padding:14px 0 0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="sd-kicker" style="color:var(--text-primary)">Hardware Compatibility Notes</span>
+            <span id="sdDlgRamEst" class="sd-meta-inline tabular-nums" style="color:var(--accent-primary);font-size:0.84rem">Est. 4 GB RAM</span>
+          </div>
+          <ul id="sdDlgReasons" style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:0.86rem;color:var(--text-secondary)"></ul>
+          <div id="sdDlgVersions" class="flex flex-wrap gap-3 mt-1" style="font-size:0.8rem;color:var(--text-secondary)"></div>
+        </div>
+
+        <div id="sdDlgHandoffFallback" class="sd-mp-handoff-fallback" hidden>
+          <strong style="color:var(--status-warning)">Desktop app handoff did not respond in browser</strong>
+          <span>Browsers cannot verify whether SculkDock is installed locally. Download SculkDock for Windows to install modpacks with automatic dependency and hash checks, or copy the slug to search inside the app.</span>
+          <div class="flex flex-wrap gap-2">
+            <a href="/download" class="sd-btn sd-btn--primary sd-btn--sm">Download SculkDock v1.2.0</a>
+            <button type="button" id="sdDlgCopySlugBtn" class="sd-btn sd-btn--secondary sd-btn--sm">Copy Modrinth Slug</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2" style="border-top:1px solid var(--border)">
+          <a id="sdDlgModrinthLink" href="https://modrinth.com" target="_blank" rel="noopener noreferrer" class="sd-text-btn">Open on Modrinth <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="sdDlgAppInstallBtn" class="sd-btn sd-btn--primary sd-btn--sm">Install in App</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
   
   </main>
 
   <footer class="sd-footer">
-    <div class="sd-shell">
+    <div class="sd-shell sd-shell--wide">
       <div class="sd-footer-grid">
-        <div>
+        <div class="sd-footer-brand">
           <a href="/" class="sd-brand">
-            <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="22" height="22"></span>
-            <span class="sd-brand-name">SCULKDOCK</span>
+            <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
+            <span class="sd-brand-lockup">
+              <span class="sd-brand-name">SculkDock</span>
+              <span class="sd-brand-sub">v1.2.0</span>
+            </span>
           </a>
-          <p class="sd-copy mt-3" style="font-size:0.9rem;max-width:34ch">
-            Open-source Windows Minecraft mod engine, Crash Doctor diagnostics, optimization launcher, and Co-Op LAN relay suite.
+          <p class="sd-copy mt-3" style="font-size:0.9375rem;max-width:36ch;color:var(--text-secondary)">
+            Open-source Windows Minecraft Java mod engine featuring dependency resolution, Crash Doctor diagnostics, hardware tuning, and Co-Op LAN relays.
           </p>
-          <div class="flex flex-wrap gap-2 mt-4">
-            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="high" aria-pressed="false">High</button>
-            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="balanced" aria-pressed="false">Balanced</button>
-            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="lightweight" aria-pressed="false">Light</button>
+
+          <div class="sd-meta-strip mt-4">
+            <span class="sd-meta-inline"><i class="sd-status-dot sd-status-dot--accent" aria-hidden="true"></i>Release v1.2.0</span>
+            <span aria-hidden="true">·</span>
+            <span>2.81 MB</span>
+            <span aria-hidden="true">·</span>
+            <span>Windows x64</span>
+          </div>
+
+          <div class="sd-footer-motion mt-4">
+            <span class="sd-kicker">Motion</span>
+            <div class="sd-sel-group" id="sdFooterMotionGroup" role="group" aria-label="Motion preferences">
+              <span class="sd-sel-thumb" aria-hidden="true"></span>
+              <button type="button" class="sd-sel-btn" data-set-quality="high" aria-pressed="false">High</button>
+              <button type="button" class="sd-sel-btn" data-set-quality="balanced" aria-pressed="false">Balanced</button>
+              <button type="button" class="sd-sel-btn" data-set-quality="lightweight" aria-pressed="false">Light</button>
+            </div>
           </div>
         </div>
 
         <div>
-          <h3 class="sd-footer-title">Platform</h3>
+          <h3 class="sd-footer-title">Product</h3>
           <ul class="sd-footer-list">
             <li><a href="/">Overview</a></li>
             <li><a href="/features">Features Lab</a></li>
             <li><a href="/modpacks">Modpacks Advisor</a></li>
             <li><a href="/minecraft-skin-library">3D Skin Studio</a></li>
-            <li><a href="/download">Download v1.1.3</a></li>
+            <li><a href="/download">Download v1.2.0 (.exe)</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="sd-footer-title">Guides</h3>
+          <h3 class="sd-footer-title">Documentation</h3>
           <ul class="sd-footer-list">
             <li><a href="/tutorial">Interactive 7-Step Tutorial</a></li>
-            <li><a href="/guides">Documentation & Guides Hub</a></li>
+            <li><a href="/guides">Guides Hub</a></li>
             <li><a href="/fps-booster-minecraft">FPS Optimization Guide</a></li>
-            <li><a href="/tlauncher-mod-installer">TLauncher & TL Legacy Setup</a></li>
+            <li><a href="/tlauncher-mod-installer">TLauncher & TL Legacy Guide</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="sd-footer-title">Open Source</h3>
+          <h3 class="sd-footer-title">Open Source & Legal</h3>
           <ul class="sd-footer-list">
             <li><a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
-            <li><a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.3" target="_blank" rel="noopener noreferrer">Release v1.1.3</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">Release v1.2.0 Notes</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></li>
             <li><a href="https://github.com/saksham-kumar1621/sculkdock/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security Policy</a></li>
             <li><a href="https://github.com/saksham-kumar1621/sculkdock/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a></li>
           </ul>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-4 mt-8 pt-6 sd-mono" style="border-top:2px solid #08090c;font-size:0.8rem;color:var(--mc-ink-muted)">
-        <span>SculkDock v1.1.3 · Built by ~One Saksham · MIT License</span>
-        <span>Not affiliated with Mojang Studios or Microsoft.</span>
+      <div class="sd-footer-bottom">
+        <span>SculkDock v1.2.0 · Built by ~One Saksham · Open-Source MIT License</span>
+        <span>Not an official Minecraft product. Not approved by or associated with Mojang Studios or Microsoft.</span>
       </div>
     </div>
   </footer>
+
+  <div id="sdToastRegion" class="sd-toast-region" aria-live="polite" aria-atomic="true"></div>
 
   <script type="module" src="./assets/v2/core.js"></script>
   

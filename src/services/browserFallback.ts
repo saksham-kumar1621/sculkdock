@@ -17,6 +17,10 @@ import {
   FriendsState,
   FriendPresenceHeartbeat,
   DetectedExternalLauncher,
+  LocalServerWorldConfig,
+  LocalServerState,
+  LocalServerStartResult,
+  AppMemoryStats,
 } from '../types';
 import {
   buildCuratedRecommendations,
@@ -769,6 +773,24 @@ export function initializeBrowserFallback() {
         window.open('./landing.html', '_blank', 'noopener,noreferrer');
         return '';
       },
+      getMemoryStats: async (): Promise<AppMemoryStats> => ({
+        totalWorkingMB: 0,
+        totalPrivateMB: 0,
+        mainMB: 0,
+        gpuMB: 0,
+        rendererMB: 0,
+        otherMB: 0,
+        processCount: 1,
+      }),
+      trimMemory: async (): Promise<AppMemoryStats> => ({
+        totalWorkingMB: 0,
+        totalPrivateMB: 0,
+        mainMB: 0,
+        gpuMB: 0,
+        rendererMB: 0,
+        otherMB: 0,
+        processCount: 1,
+      }),
     },
     skins: {
       fetchTexture: async (textureUrl: string) => {
@@ -879,12 +901,12 @@ export function initializeBrowserFallback() {
       },
     },
     appUpdate: {
-      getCurrentVersion: async () => '1.1.3',
+      getCurrentVersion: async () => '1.2.0',
       check: async (_forceRefresh = false) => {
         const mockRaw = localStorage.getItem('sculkdock_mock_update');
         if (mockRaw) {
           try {
-            return parseGitHubReleasePayload(JSON.parse(mockRaw), '1.1.3');
+            return parseGitHubReleasePayload(JSON.parse(mockRaw), '1.2.0');
           } catch {
             // ignore invalid mock
           }
@@ -901,7 +923,7 @@ export function initializeBrowserFallback() {
           throw new Error(`GitHub update check returned HTTP ${res.status}`);
         }
         const data = await res.json();
-        return parseGitHubReleasePayload(data, '1.1.3');
+        return parseGitHubReleasePayload(data, '1.2.0');
       },
     },
     coop: (() => {
@@ -1376,6 +1398,93 @@ export function initializeBrowserFallback() {
           launched: true,
           name: exePath.split('\\').pop() || 'Legacy Launcher',
         }),
+      };
+    })(),
+    localServer: (() => {
+      const listeners = new Set<(s: LocalServerState) => void>();
+      let worlds: LocalServerWorldConfig[] = [];
+      let simState: LocalServerState = {
+        status: 'idle',
+        activeWorldId: null,
+        activeWorldName: null,
+        mcVersion: null,
+        port: null,
+        offlineMode: true,
+        playersOnline: 0,
+        maxPlayers: 8,
+        startedAt: null,
+        downloadProgress: null,
+        logs: [],
+        error: null,
+      };
+      const emit = () => {
+        const snap = { ...simState, logs: [...simState.logs] };
+        listeners.forEach((cb) => cb(snap));
+        return snap;
+      };
+      return {
+        getVersions: async () => ['26.3', '1.21.5', '1.21.4', '1.21.1', '1.20.4', '1.20.1', '1.19.4'],
+        listWorlds: async () => [...worlds],
+        saveWorld: async (config: LocalServerWorldConfig) => {
+          const id = config.id || `world-${Math.random().toString(36).slice(2, 8)}`;
+          const saved: LocalServerWorldConfig = { ...config, id };
+          const idx = worlds.findIndex((w) => w.id === id);
+          if (idx >= 0) worlds[idx] = saved;
+          else worlds = [saved, ...worlds];
+          return saved;
+        },
+        deleteWorld: async (worldId: string) => {
+          worlds = worlds.filter((w) => w.id !== worldId);
+          return true;
+        },
+        pickDatapacks: async () => [],
+        openWorldFolder: async () => true,
+        getState: async () => ({ ...simState, logs: [...simState.logs] }),
+        startWorld: async (config: LocalServerWorldConfig): Promise<LocalServerStartResult> => {
+          if (!config.eulaAccepted) {
+            throw new Error('Accept the Mojang EULA before starting the local server.');
+          }
+          simState = {
+            status: 'online',
+            activeWorldId: config.id || 'preview-world',
+            activeWorldName: config.name,
+            mcVersion: config.mcVersion,
+            port: config.port,
+            offlineMode: config.offlineMode,
+            playersOnline: 0,
+            maxPlayers: config.maxPlayers,
+            startedAt: new Date().toISOString(),
+            downloadProgress: 100,
+            logs: [
+              `[Preview] Simulated official Minecraft ${config.mcVersion} server on 127.0.0.1:${config.port}`,
+              `[Preview] online-mode=${!config.offlineMode} | Done (1.2s)! For help, type "help"`,
+            ],
+            error: null,
+          };
+          return { serverState: emit(), tunnelState: null };
+        },
+        stopServer: async () => {
+          simState = {
+            ...simState,
+            status: 'idle',
+            activeWorldId: null,
+            activeWorldName: null,
+            startedAt: null,
+            playersOnline: 0,
+            error: null,
+          };
+          return emit();
+        },
+        sendCommand: async (cmd: string) => {
+          if (simState.status !== 'online') return false;
+          simState.logs = [...simState.logs.slice(-119), `> ${cmd}`, '[Preview] Command sent.'];
+          emit();
+          return true;
+        },
+        onStateChange: (cb: (state: LocalServerState) => void) => {
+          listeners.add(cb);
+          return () => listeners.delete(cb);
+        },
       };
     })(),
     windowControls: {

@@ -50,8 +50,9 @@ export class ErrorBoundary extends Component<Props, State> {
               </div>
             </div>
 
-            <div className="p-3 rounded-lg bg-obsidian-950 border border-obsidian-800 text-[11px] font-mono text-red-300 max-h-32 overflow-y-auto break-all">
+            <div className="p-3 rounded-lg bg-obsidian-950 border border-obsidian-800 text-[11px] font-mono text-red-300 max-h-32 overflow-y-auto break-all whitespace-pre-wrap">
               {this.state.error?.message || 'An unexpected runtime error occurred.'}
+              {this.state.error?.stack ? `\n\n${this.state.error.stack.split('\n').slice(0, 4).join('\n')}` : ''}
             </div>
 
             <p className="text-xs text-slate-400">

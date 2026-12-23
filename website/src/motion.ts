@@ -1,5 +1,11 @@
 import { getQualityTier, onQualityChange } from './core';
-import { initScrollTriggerSystem, refreshScrollTriggerSystem } from './scrollStages';
+
+type ScrollStagesMod = typeof import('./scrollStages');
+let scrollModPromise: Promise<ScrollStagesMod> | null = null;
+function loadScrollStages(): Promise<ScrollStagesMod> {
+  if (!scrollModPromise) scrollModPromise = import('./scrollStages');
+  return scrollModPromise;
+}
 
 /**
  * Centralized Global Motion Engine for SculkDock Website
@@ -18,52 +24,7 @@ import { initScrollTriggerSystem, refreshScrollTriggerSystem } from './scrollSta
 const SCRAMBLE_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@%';
 
 function splitHeroWords(): void {
-  const tier = getQualityTier();
-  if (tier === 'lightweight') return;
-
-  document.querySelectorAll<HTMLElement>('.sd-display').forEach((heading) => {
-    if (heading.dataset.motionPrepared === '1') return;
-    heading.dataset.motionPrepared = '1';
-
-    // Preserve semantic accessibility while wrapping visual text nodes per word
-    const fullText = (heading.textContent || '').replace(/\s+/g, ' ').trim();
-    if (!fullText) return;
-    heading.setAttribute('aria-label', fullText);
-
-    let wordIndex = 0;
-    const walkAndWrap = (node: Node): void => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const text = node.textContent || '';
-        const parts = text.split(/(\s+)/);
-        const frag = document.createDocumentFragment();
-        parts.forEach((part) => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) {
-            frag.appendChild(document.createTextNode(part));
-          } else {
-            const mask = document.createElement('span');
-            mask.className = 'sd-word-mask';
-            mask.setAttribute('aria-hidden', 'true');
-            const inner = document.createElement('span');
-            inner.className = 'sd-word';
-            inner.style.setProperty('--word-delay', `${Math.min(wordIndex * 24, 150)}ms`);
-            inner.textContent = part;
-            wordIndex++;
-            mask.appendChild(inner);
-            frag.appendChild(mask);
-          }
-        });
-        node.parentNode?.replaceChild(frag, node);
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        const el = node as HTMLElement;
-        if (el.tagName !== 'BR') {
-          Array.from(el.childNodes).forEach(walkAndWrap);
-        }
-      }
-    };
-
-    Array.from(heading.childNodes).forEach(walkAndWrap);
-  });
+  // Hero headlines render immediately at full contrast & height to maintain zero CLS and fast LCP.
 }
 
 function scrambleTagText(el: HTMLElement): void {
@@ -204,25 +165,18 @@ function initElementRevealSystem(): void {
         io.unobserve(el);
       });
     },
-    { threshold: 0.14, rootMargin: '0px 0px -10% 0px' }
+    { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
   );
 
-  const aboveFold: HTMLElement[] = [];
   animatedEls.forEach((el) => {
     const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight * 0.85) {
-      aboveFold.push(el);
+    if (r.top < window.innerHeight * 0.9) {
+      el.classList.add('is-revealed');
+      if (el.getAttribute('data-anim') === 'tag') scrambleTagText(el);
     } else {
       io.observe(el);
     }
   });
-
-  if (aboveFold.length) {
-    aboveFold.forEach((el) => {
-      el.classList.add('is-revealed');
-      if (el.getAttribute('data-anim') === 'tag') scrambleTagText(el);
-    });
-  }
 }
 
 function initAccordionMotion(): void {
@@ -236,11 +190,48 @@ function initAccordionMotion(): void {
   });
 }
 
+function initMagneticButtons(): void {
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+  document.querySelectorAll<HTMLElement>('.sd-btn--primary').forEach((btn) => {
+    let rect: DOMRect | null = null;
+    btn.addEventListener('pointerenter', () => {
+      if (getQualityTier() === 'lightweight') return;
+      rect = btn.getBoundingClientRect();
+    });
+    btn.addEventListener('pointermove', (ev) => {
+      if (getQualityTier() === 'lightweight' || !rect || !rect.width) return;
+      const dx = (ev.clientX - (rect.left + rect.width * 0.5)) * 0.14;
+      const dy = (ev.clientY - (rect.top + rect.height * 0.5)) * 0.2;
+      btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    });
+    btn.addEventListener('pointerleave', () => {
+      rect = null;
+      btn.style.transform = '';
+    });
+  });
+}
+
 export function initGlobalMotion(): void {
   splitHeroWords();
   initElementRevealSystem();
-  initScrollTriggerSystem();
   initAccordionMotion();
+  initMagneticButtons();
+
+  // Boot GSAP ScrollTrigger engine once the user starts scrolling or after first paint settles,
+  // keeping TBT and main-thread boot work minimal across documentation/utility routes.
+  let scrollBooted = false;
+  const bootScrollOnce = () => {
+    if (scrollBooted || getQualityTier() === 'lightweight') return;
+    scrollBooted = true;
+    window.removeEventListener('scroll', bootScrollOnce);
+    window.removeEventListener('wheel', bootScrollOnce);
+    window.removeEventListener('touchstart', bootScrollOnce);
+    void loadScrollStages().then((m) => m.initScrollTriggerSystem());
+  };
+
+  window.addEventListener('scroll', bootScrollOnce, { passive: true, once: true });
+  window.addEventListener('wheel', bootScrollOnce, { passive: true, once: true });
+  window.addEventListener('touchstart', bootScrollOnce, { passive: true, once: true });
 
   onQualityChange((tier) => {
     if (tier === 'lightweight') {
@@ -248,6 +239,8 @@ export function initGlobalMotion(): void {
         el.classList.add('is-revealed');
       });
     }
-    refreshScrollTriggerSystem();
+    if (scrollBooted) {
+      void loadScrollStages().then((m) => m.refreshScrollTriggerSystem());
+    }
   });
 }

@@ -8,7 +8,7 @@ import {
   McChestIcon,
   McSwordIcon,
 } from './McIcons';
-import { AppSettings, AppUpdateInfo, InstalledMod, MinecraftInstance, ModLoader } from '../types';
+import { AppMemoryStats, AppSettings, AppUpdateInfo, InstalledMod, MinecraftInstance, ModLoader } from '../types';
 import { formatBytes } from '../utils/format';
 import { RuntimeSetupPanel } from './RuntimeSetupPanel';
 
@@ -70,6 +70,9 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
   const [checkUpdates, setCheckUpdates] = useState<boolean>(settings.checkUpdatesOnLaunch ?? true);
   const [maxDownloads, setMaxDownloads] = useState<number>(settings.maxConcurrentDownloads || 3);
   const [maxSnapshots, setMaxSnapshots] = useState<number>(settings.maxSnapshots || 12);
+  const [lowRamMode, setLowRamMode] = useState<'auto' | 'on' | 'off'>(settings.lowRamMode || 'auto');
+  const [memStats, setMemStats] = useState<AppMemoryStats | null>(null);
+  const [isTrimmingMem, setIsTrimmingMem] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState<boolean>(false);
   const [copiedFlags, setCopiedFlags] = useState<boolean>(false);
   const [apiPingMs, setApiPingMs] = useState<number | null>(null);
@@ -82,7 +85,37 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
     setCheckUpdates(settings.checkUpdatesOnLaunch ?? true);
     setMaxDownloads(settings.maxConcurrentDownloads || 3);
     setMaxSnapshots(settings.maxSnapshots || 12);
+    setLowRamMode(settings.lowRamMode || 'auto');
   }, [settings]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadStats = () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      window.api.system
+        .getMemoryStats()
+        .then((stats) => {
+          if (mounted) setMemStats(stats);
+        })
+        .catch(() => {});
+    };
+    loadStats();
+    const id = setInterval(loadStats, 8000);
+    return () => {
+      mounted = false;
+      clearInterval(id);
+    };
+  }, []);
+
+  const handleTrimMemory = async () => {
+    setIsTrimmingMem(true);
+    try {
+      const stats = await window.api.system.trimMemory();
+      setMemStats(stats);
+    } finally {
+      setIsTrimmingMem(false);
+    }
+  };
 
   const measureModrinthLatency = async () => {
     setIsPinging(true);
@@ -110,6 +143,7 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
       ramAllocationMB: ramAllocation,
       keepLauncherOpen: keepOpen,
       maxSnapshots,
+      lowRamMode,
     });
     setSavedFeedback(true);
     setTimeout(() => setSavedFeedback(false), 2000);
@@ -273,6 +307,57 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
               >
                 Active: {mcTheme === 'classic' ? 'Classic Stone #C6C6C6' : 'Dark Deepslate'}
               </button>
+            </section>
+          )}
+
+          {/* Ultra-Low RAM Mode & Live Memory Trimmer */}
+          {activeSubTab === 'general' && (
+            <section className="mc-slot p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h4 className="text-xs font-bold text-white">Ultra-Low RAM Mode</h4>
+                  <p className="text-xs font-mono text-slate-300 mt-0.5">
+                    Drops backdrop blurs, wallpaper texture, idle pulses, and pauses animations so Minecraft &amp; servers get maximum RAM.
+                  </p>
+                </div>
+                <select
+                  aria-label="Ultra-Low RAM Mode"
+                  value={lowRamMode}
+                  onChange={(e) => {
+                    const next = e.target.value as 'auto' | 'on' | 'off';
+                    setLowRamMode(next);
+                    onSaveSettings({ lowRamMode: next });
+                  }}
+                  className="mc-slot text-white text-xs font-mono px-3 py-1.5"
+                >
+                  <option value="auto">Auto (ON for ≤8 GB PCs)</option>
+                  <option value="on">Always ON (Lowest RAM)</option>
+                  <option value="off">OFF (Visual Effects)</option>
+                </select>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-black/30">
+                <div className="text-xs font-mono text-slate-300 tabular-nums">
+                  {memStats && memStats.totalWorkingMB > 0 ? (
+                    <>
+                      App RAM: <strong className="text-[#55ff55]">{memStats.totalWorkingMB} MB</strong>{' '}
+                      <span className="text-slate-400">
+                        (Main {memStats.mainMB} · UI {memStats.rendererMB} · GPU {memStats.gpuMB} MB)
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-slate-400">Desktop memory meter ready in Electron app.</span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleTrimMemory}
+                  disabled={isTrimmingMem}
+                  className="mc-btn px-3 py-1.5 text-xs font-mono disabled:opacity-50"
+                >
+                  {isTrimmingMem ? 'Trimming...' : 'Free RAM Now'}
+                </button>
+              </div>
             </section>
           )}
 

@@ -7,9 +7,9 @@ export interface HeroSceneController {
 }
 
 /**
- * Ambient 3D Deepslate Voxel & Sculk Particle Field rendered cleanly behind the
- * interactive desktop showcase window, giving tactile spatial depth without competing
- * with the real product UI foreground.
+ * Procedural Underground Deep Dark Voxel Environment
+ * Renders stepped deepslate-inspired obsidian strata, restrained sculk-cyan
+ * atmospheric lighting, and suspended dust spores behind the central Hero.
  */
 export function mountHeroCore(container: HTMLElement, initialQuality: QualityTier): HeroSceneController | null {
   if (initialQuality === 'lightweight') return null;
@@ -26,63 +26,102 @@ export function mountHeroCore(container: HTMLElement, initialQuality: QualityTie
   }
 
   let quality = initialQuality;
-  const maxDpr = () => (quality === 'high' ? 1.5 : 1.1);
+  const maxDpr = () => (quality === 'high' ? 1.5 : 1.0);
+  const getWidth = () => Math.max(320, container.clientWidth || window.innerWidth || 1280);
+  const getHeight = () => Math.max(320, container.clientHeight || 680);
+
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr()));
-  renderer.setSize(container.clientWidth || 560, container.clientHeight || 400, false);
+  renderer.setSize(getWidth(), getHeight(), false);
   renderer.setClearColor(0x000000, 0);
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(
-    45,
-    (container.clientWidth || 560) / Math.max(1, container.clientHeight || 400),
-    0.1,
-    100
-  );
-  camera.position.set(0, 0, 7.5);
+  scene.fog = new THREE.FogExp2(0x070a0f, 0.055);
 
-  const group = new THREE.Group();
-  scene.add(group);
+  const camera = new THREE.PerspectiveCamera(42, getWidth() / getHeight(), 0.1, 80);
+  camera.position.set(0, 1.4, 14);
+  camera.lookAt(0, -0.3, 0);
 
-  // Subtle floating wireframe deepslate voxel prisms at corners for depth parallax
-  const boxGeo = new THREE.BoxGeometry(0.95, 0.95, 0.95);
-  const edgeGeo = new THREE.EdgesGeometry(boxGeo);
-  const emeraldMat = new THREE.LineBasicMaterial({ color: 0x3c8527, transparent: true, opacity: 0.45 });
-  const cyanMat = new THREE.LineBasicMaterial({ color: 0x269fa9, transparent: true, opacity: 0.4 });
+  const world = new THREE.Group();
+  scene.add(world);
 
-  const voxels: THREE.LineSegments[] = [];
-  const coords: [number, number, number, boolean][] = [
-    [-3.1, 1.9, -1.6, true],
-    [3.2, -1.7, -1.4, false],
-    [2.9, 2.0, -2.5, true],
-    [-2.8, -1.8, -2.2, false],
-  ];
-  for (const [x, y, z, useGreen] of coords) {
-    const m = new THREE.LineSegments(edgeGeo, useGreen ? emeraldMat : cyanMat);
-    m.position.set(x, y, z);
-    group.add(m);
-    voxels.push(m);
-  }
+  // Subtle Deep Dark directional lighting
+  const ambientLight = new THREE.AmbientLight(0x162230, 1.4);
+  const sculkKeyLight = new THREE.PointLight(0x36f1d0, 22, 28, 1.6);
+  sculkKeyLight.position.set(0, 4.2, 4.5);
+  const cobaltRimLight = new THREE.PointLight(0x648bff, 14, 26, 1.8);
+  cobaltRimLight.position.set(-7.5, 2.5, -2.5);
+  scene.add(ambientLight, sculkKeyLight, cobaltRimLight);
 
-  // Rising sculk energy particles
-  const maxSpores = 72;
-  const pos = new Float32Array(maxSpores * 3);
-  for (let i = 0; i < maxSpores; i++) {
-    pos[i * 3] = (((i * 37) % 100) / 100 - 0.5) * 9.5;
-    pos[i * 3 + 1] = (((i * 53) % 100) / 100 - 0.5) * 5.8;
-    pos[i * 3 + 2] = -0.8 - (i % 5) * 0.65;
-  }
-  const sporeGeo = new THREE.BufferGeometry();
-  sporeGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  sporeGeo.setDrawRange(0, quality === 'high' ? maxSpores : 30);
-  const sporeMat = new THREE.PointsMaterial({
-    color: 0x56f2e2,
-    size: 0.065,
-    transparent: true,
-    opacity: 0.55,
+  // Stepped Deepslate Voxel Cavern Strata (low-poly instanced blocks)
+  const blockGeo = new THREE.BoxGeometry(1.15, 1.15, 1.15);
+  const blockMat = new THREE.MeshStandardMaterial({
+    color: 0x0e141d,
+    roughness: 0.85,
+    metalness: 0.18,
   });
-  const spores = new THREE.Points(sporeGeo, sporeMat);
-  scene.add(spores);
+
+  const placements: [number, number, number, number][] = [];
+  for (let gx = -9; gx <= 9; gx++) {
+    for (let gz = -6; gz <= 1; gz++) {
+      const distCenter = Math.abs(gx);
+      if (distCenter < 2 && gz > -2) continue; // keep center open for hero luminance
+      const ridge = Math.sin(gx * 0.48) * 1.1 + Math.cos(gz * 0.62) * 0.9;
+      const height = Math.max(0.5, 1.2 + distCenter * 0.34 + ridge);
+      const y = -4.2 + height * 0.55;
+      placements.push([gx * 1.22, y, gz * 1.25 - 1.5, height]);
+    }
+  }
+
+  const strataMesh = new THREE.InstancedMesh(blockGeo, blockMat, placements.length);
+  const dummy = new THREE.Object3D();
+  placements.forEach(([x, y, z, h], idx) => {
+    dummy.position.set(x, y, z);
+    dummy.scale.set(1, h, 1);
+    dummy.updateMatrix();
+    strataMesh.setMatrixAt(idx, dummy.matrix);
+  });
+  strataMesh.instanceMatrix.needsUpdate = true;
+  world.add(strataMesh);
+
+  // Restrained cyan wireframe sculk crystals flanking the chamber
+  const cBoxGeo = new THREE.BoxGeometry(0.85, 0.85, 0.85);
+  const crystalGeo = new THREE.EdgesGeometry(cBoxGeo);
+  cBoxGeo.dispose();
+  const crystalMat = new THREE.LineBasicMaterial({ color: 0x36f1d0, transparent: true, opacity: 0.28 });
+  const cobaltCrystalMat = new THREE.LineBasicMaterial({ color: 0x648bff, transparent: true, opacity: 0.22 });
+  const crystalCoords: [number, number, number, boolean][] = [
+    [-6.2, 2.2, -2.2, true],
+    [6.4, 1.9, -2.8, false],
+    [-4.8, -1.2, 1.1, false],
+    [5.2, -0.9, 0.8, true],
+  ];
+  const crystals: THREE.LineSegments[] = crystalCoords.map(([x, y, z, isCyan]) => {
+    const seg = new THREE.LineSegments(crystalGeo, isCyan ? crystalMat : cobaltCrystalMat);
+    seg.position.set(x, y, z);
+    world.add(seg);
+    return seg;
+  });
+
+  // Underground drifting dust particles
+  const maxDust = 110;
+  const dustPos = new Float32Array(maxDust * 3);
+  for (let i = 0; i < maxDust; i++) {
+    dustPos[i * 3] = (((i * 41) % 100) / 100 - 0.5) * 22;
+    dustPos[i * 3 + 1] = (((i * 67) % 100) / 100 - 0.5) * 10;
+    dustPos[i * 3 + 2] = -7 + ((i * 23) % 100) / 10;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  dustGeo.setDrawRange(0, quality === 'high' ? maxDust : 48);
+  const dustMat = new THREE.PointsMaterial({
+    color: 0x36f1d0,
+    size: 0.075,
+    transparent: true,
+    opacity: 0.42,
+  });
+  const dustPoints = new THREE.Points(dustGeo, dustMat);
+  scene.add(dustPoints);
 
   let targetX = 0;
   let targetY = 0;
@@ -93,15 +132,15 @@ export function mountHeroCore(container: HTMLElement, initialQuality: QualityTie
   const onPointerMove = (ev: PointerEvent) => {
     const r = container.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    targetX = ((ev.clientX - r.left) / r.width - 0.5) * 0.45;
-    targetY = ((ev.clientY - r.top) / r.height - 0.5) * 0.35;
+    targetX = ((ev.clientX - r.left) / r.width - 0.5) * 0.65;
+    targetY = ((ev.clientY - r.top) / r.height - 0.5) * 0.4;
   };
-  container.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
 
   const onResize = () => {
     if (isDestroyed) return;
-    const w = container.clientWidth || 560;
-    const h = Math.max(1, container.clientHeight || 400);
+    const w = getWidth();
+    const h = getHeight();
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr()));
@@ -115,7 +154,7 @@ export function mountHeroCore(container: HTMLElement, initialQuality: QualityTie
       isVisible = Boolean(entries[0]?.isIntersecting);
       if (isVisible && !isDestroyed && !rafId && !document.hidden) rafId = requestAnimationFrame(tick);
     },
-    { threshold: 0.05 }
+    { threshold: 0.02 }
   );
   io.observe(container);
 
@@ -130,14 +169,19 @@ export function mountHeroCore(container: HTMLElement, initialQuality: QualityTie
     if (isDestroyed || !isVisible || document.hidden || quality === 'lightweight') return;
     const t = clock.getElapsedTime();
 
-    group.rotation.y += (targetX * 0.25 - group.rotation.y) * 0.06;
-    group.rotation.x += (targetY * 0.2 - group.rotation.x) * 0.06;
+    world.rotation.y += (targetX * 0.14 - world.rotation.y) * 0.05;
+    world.rotation.x += (targetY * 0.08 - world.rotation.x) * 0.05;
 
-    voxels.forEach((v, idx) => {
-      v.rotation.x = t * 0.18 + idx;
-      v.rotation.y = t * 0.24 - idx;
+    sculkKeyLight.intensity = 20 + Math.sin(t * 1.15) * 3.5;
+
+    crystals.forEach((c, idx) => {
+      c.rotation.x = t * 0.12 + idx;
+      c.rotation.y = t * 0.16 - idx;
+      c.position.y += Math.sin(t * 0.8 + idx) * 0.0014;
     });
-    spores.position.y = Math.sin(t * 0.45) * 0.22;
+
+    dustPoints.position.y = Math.sin(t * 0.35) * 0.32;
+    dustPoints.rotation.y = t * 0.015;
 
     renderer.render(scene, camera);
     rafId = requestAnimationFrame(tick);
@@ -152,17 +196,18 @@ export function mountHeroCore(container: HTMLElement, initialQuality: QualityTie
     if (rafId) cancelAnimationFrame(rafId);
     rafId = 0;
     container.removeAttribute('data-webgl');
-    container.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointermove', onPointerMove);
     document.removeEventListener('visibilitychange', onVis);
     ro.disconnect();
     io.disconnect();
 
-    boxGeo.dispose();
-    edgeGeo.dispose();
-    emeraldMat.dispose();
-    cyanMat.dispose();
-    sporeGeo.dispose();
-    sporeMat.dispose();
+    blockGeo.dispose();
+    blockMat.dispose();
+    crystalGeo.dispose();
+    crystalMat.dispose();
+    cobaltCrystalMat.dispose();
+    dustGeo.dispose();
+    dustMat.dispose();
     renderer.dispose();
     if (renderer.domElement.parentNode === container) container.removeChild(renderer.domElement);
   };
@@ -174,7 +219,7 @@ export function mountHeroCore(container: HTMLElement, initialQuality: QualityTie
         return;
       }
       quality = next;
-      sporeGeo.setDrawRange(0, quality === 'high' ? maxSpores : 30);
+      dustGeo.setDrawRange(0, quality === 'high' ? maxDust : 48);
       onResize();
     },
     destroy,

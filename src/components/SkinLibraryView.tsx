@@ -181,7 +181,12 @@ export const SkinLibraryView: React.FC<SkinLibraryViewProps> = ({
       .then((dataUrl) => {
         if (cancelled) return;
         setActiveDataUrl(dataUrl);
-        setTextureCache((prev) => ({ ...prev, [selectedSkin.id]: dataUrl }));
+        setTextureCache((prev) => {
+          const entries = Object.entries({ ...prev, [selectedSkin.id]: dataUrl });
+          // Keep at most 8 base64 skin textures in memory
+          const trimmed = entries.slice(-8);
+          return Object.fromEntries(trimmed);
+        });
       })
       .catch((err) => {
         if (cancelled) return;
@@ -203,17 +208,35 @@ export const SkinLibraryView: React.FC<SkinLibraryViewProps> = ({
 
     let viewer: SkinViewer | null = null;
     try {
+      const isLowRam = document.documentElement.getAttribute('data-low-ram') === 'true';
       viewer = new SkinViewer({
         canvas: canvasRef.current,
         width: 280,
         height: 330,
+        pixelRatio: isLowRam ? 1 : Math.min(window.devicePixelRatio || 1, 1.25),
       });
       viewer.fov = 42;
       viewer.zoom = 0.88;
-      viewer.autoRotate = autoRotate;
+      viewer.autoRotate = !isLowRam && autoRotate;
       viewer.autoRotateSpeed = 0.7;
-      viewer.animation = new WalkingAnimation();
+      viewer.animation = isLowRam ? new IdleAnimation() : new WalkingAnimation();
       viewerRef.current = viewer;
+
+      const onVisibilityChange = () => {
+        if (viewer) {
+          viewer.renderPaused = document.hidden;
+        }
+      };
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      viewer.renderPaused = document.hidden;
+
+      return () => {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        if (viewer) {
+          viewer.dispose();
+          viewerRef.current = null;
+        }
+      };
     } catch (err) {
       console.warn('WebGL 3D skin viewer unavailable, showing crisp 2D fallback:', err);
       setWebglFailed(true);

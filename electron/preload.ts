@@ -40,6 +40,9 @@ import {
   LanPortCandidate,
   MinecraftServerPing,
   CoopSystemToolsStatus,
+  LocalServerWorldConfig,
+  LocalServerState,
+  LocalServerStartResult,
   AccountsState,
   LaunchableVersionEntry,
   LauncherProgressState,
@@ -47,6 +50,7 @@ import {
   FriendsState,
   FriendPresenceHeartbeat,
   DetectedExternalLauncher,
+  AppMemoryStats,
 } from '../src/types';
 
 const api = {
@@ -342,6 +346,8 @@ const api = {
   system: {
     openExternal: (url: string): Promise<void> => ipcRenderer.invoke('system:openExternal', url),
     openLandingPage: (): Promise<string> => ipcRenderer.invoke('system:openLandingPage'),
+    getMemoryStats: (): Promise<AppMemoryStats> => ipcRenderer.invoke('system:getMemoryStats'),
+    trimMemory: (): Promise<AppMemoryStats> => ipcRenderer.invoke('system:trimMemory'),
   },
   skins: {
     fetchTexture: (textureUrl: string): Promise<string> =>
@@ -471,6 +477,32 @@ const api = {
       ipcRenderer.invoke('externalLauncher:pickExe'),
     launch: (exePath: string): Promise<{ launched: boolean; name: string }> =>
       ipcRenderer.invoke('externalLauncher:launch', exePath),
+  },
+  localServer: {
+    getVersions: (): Promise<string[]> => ipcRenderer.invoke('localServer:getVersions'),
+    listWorlds: (): Promise<LocalServerWorldConfig[]> =>
+      ipcRenderer.invoke('localServer:listWorlds'),
+    saveWorld: (config: LocalServerWorldConfig): Promise<LocalServerWorldConfig> =>
+      ipcRenderer.invoke('localServer:saveWorld', config),
+    deleteWorld: (worldId: string): Promise<boolean> =>
+      ipcRenderer.invoke('localServer:deleteWorld', worldId),
+    pickDatapacks: (): Promise<string[]> => ipcRenderer.invoke('localServer:pickDatapacks'),
+    openWorldFolder: (worldId: string): Promise<boolean> =>
+      ipcRenderer.invoke('localServer:openWorldFolder', worldId),
+    getState: (): Promise<LocalServerState> => ipcRenderer.invoke('localServer:getState'),
+    startWorld: (config: LocalServerWorldConfig): Promise<LocalServerStartResult> =>
+      ipcRenderer.invoke('localServer:startWorld', config),
+    stopServer: (): Promise<LocalServerState> => ipcRenderer.invoke('localServer:stopServer'),
+    sendCommand: (cmd: string): Promise<boolean> =>
+      ipcRenderer.invoke('localServer:sendCommand', cmd),
+    onStateChange: (callback: (state: LocalServerState) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, state: LocalServerState) =>
+        callback(state);
+      ipcRenderer.on('localServer:state', listener);
+      return () => {
+        ipcRenderer.removeListener('localServer:state', listener);
+      };
+    },
   },
   windowControls: {
     isElectron: true,

@@ -74,10 +74,11 @@ export const FriendsSquadSection: React.FC<FriendsSquadSectionProps> = ({
     onSquadCountChangeRef.current?.(hostingCount, friendsState.incomingRequests.length);
   }, [friendsState]);
 
-  // Background 15s presence poll ONLY when user configured a Relay server
+  // Background 15s presence poll ONLY when user configured a Relay server AND window is visible
   useEffect(() => {
     if (!friendsState?.identity.relayUrl) return;
     const id = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       window.api.friends
         .syncRelay()
         .then((next) => {

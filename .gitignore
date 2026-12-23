@@ -15,3 +15,7 @@ npm-debug.log*
 *.blockmap
 landing/*.exe
 .wrangler/
+src-tauri/target/
+libraries/
+versions/
+*.tmp

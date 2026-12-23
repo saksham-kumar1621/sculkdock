@@ -1,0 +1,850 @@
+/* ============================================================================
+   SCULKDOCK FEATURES LAB ("/features") — INTERACTIVE ENGINEERING LABORATORY
+   Scoped strictly to /features without affecting sibling routes or desktop app.
+   ============================================================================ */
+
+/* Blueprint Atmospheric Hero */
+.sd-feat-hero {
+  position: relative;
+  overflow: hidden;
+  border-top: none;
+  padding-top: calc(var(--nav-offset) + clamp(16px, 2.8vw, 34px));
+  padding-bottom: clamp(var(--space-6), 7vw, var(--space-10));
+  background:
+    radial-gradient(ellipse 60% 50% at 78% 35%, rgba(54, 241, 208, 0.09), transparent 65%),
+    radial-gradient(ellipse 45% 40% at 15% 20%, rgba(100, 139, 255, 0.07), transparent 60%);
+}
+
+.sd-feat-blueprint {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image:
+    linear-gradient(to right, rgba(54, 241, 208, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(54, 241, 208, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, transparent 95%);
+}
+
+.sd-feat-hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(var(--space-4), 4vw, var(--space-6));
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .sd-feat-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .sd-feat-hero-grid > div:first-child {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 520px) {
+  .sd-feat-hero-grid > div:first-child {
+    min-height: 440px;
+  }
+}
+
+/* Exploded 3D Mechanical Voxel Engine */
+.sd-cube-lab {
+  padding: var(--space-3);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 45%, rgba(54, 241, 208, 0.1), transparent 68%),
+    var(--surface);
+  border: 1px solid rgba(54, 241, 208, 0.22);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.sd-cube-stage {
+  position: relative;
+  min-height: 410px;
+  padding: 0;
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(circle at 50% 48%, rgba(54, 241, 208, 0.14) 0%, rgba(11, 16, 23, 0.94) 68%, #06090e 100%);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.sd-engine-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(360px, 40vw, 490px);
+  cursor: grab;
+  display: grid;
+  place-items: center;
+}
+
+.sd-engine-viewport:active {
+  cursor: grabbing;
+}
+
+.sd-engine-viewport canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.sd-engine-fallback-img {
+  width: min(310px, 84%);
+  height: auto;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(circle at 50% 48%, #000 54%, rgba(0, 0, 0, 0.78) 70%, transparent 90%);
+  mask-image: radial-gradient(circle at 50% 48%, #000 54%, rgba(0, 0, 0, 0.78) 70%, transparent 90%);
+}
+
+.sd-cube-lab > .flex {
+  flex-wrap: wrap;
+}
+
+.sd-cube-readout {
+  margin-top: 12px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* Section 2 — Unified 2-Column 61.8% / 38.2% Crash Doctor Workspace */
+.sd-crash-app {
+  margin-top: var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.sd-crash-app-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 21px;
+  background: var(--surface-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+.sd-crash-app-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .sd-crash-app-grid {
+    grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+  }
+}
+
+.sd-crash-pane-left {
+  padding: 21px;
+  background: #070B11;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .sd-crash-pane-left {
+    border-bottom: none;
+    border-right: 1px solid var(--border);
+  }
+}
+
+.sd-crash-term-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sd-crash-log-lines {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-height: 220px;
+  max-height: 295px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.84375rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sd-log-line {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  color: var(--text-secondary);
+}
+
+.sd-log-num {
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.sd-log-line.is-error {
+  background: rgba(244, 107, 107, 0.13);
+  color: #FCA5A5;
+}
+
+.sd-log-line.is-warn {
+  background: rgba(245, 184, 65, 0.1);
+  color: #FCD34D;
+}
+
+.sd-crash-context-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.sd-crash-pane-right {
+  padding: 21px;
+  background: var(--surface);
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+
+.sd-crash-solution-section {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sd-crash-solution-section:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.sd-crash-preview-toggle {
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+  padding: 14px 21px;
+}
+
+.sd-crash-preview-toggle summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sd-crash-preview-toggle summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Section 3 — Symmetrical 2-Column Core Architecture Systems (Apple/Linear Product Showcase) */
+.sd-sys-section-intro {
+  max-width: 680px;
+}
+
+.sd-feat-sys-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin-top: var(--space-5);
+  align-items: stretch;
+}
+
+@media (min-width: 960px) {
+  .sd-feat-sys-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sd-sys-card {
+  position: relative;
+  padding: clamp(26px, 2.6vw, 32px);
+  background:
+    radial-gradient(ellipse 85% 55% at 50% 92%, rgba(54, 241, 208, 0.045), transparent 72%),
+    var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+  overflow: hidden;
+  transition: border-color 260ms ease, box-shadow 260ms ease;
+}
+
+.sd-sys-card:hover {
+  border-color: rgba(54, 241, 208, 0.22);
+}
+
+.sd-sys-editorial {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.sd-sys-name {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--accent-primary);
+  line-height: 1.3;
+}
+
+.sd-sys-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.28rem + 0.65vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.sd-sys-desc {
+  margin: 4px 0 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 0.96rem + 0.14vw, 1.0625rem);
+  line-height: 1.56;
+  color: var(--text-secondary);
+  max-width: 54ch;
+}
+
+.sd-sys-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 20px;
+  margin-top: 8px;
+}
+
+.sd-sys-trigger {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--accent-primary);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 180ms ease, transform 200ms var(--ease-out-ui);
+}
+
+.sd-sys-trigger:hover {
+  opacity: 0.88;
+  transform: translate3d(2px, 0, 0);
+}
+
+.sd-sys-trigger:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.sd-sys-details {
+  flex: 1 1 180px;
+}
+
+.sd-sys-details summary {
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  transition: color 180ms ease;
+}
+
+.sd-sys-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.sd-sys-details summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.sd-sys-details[open] summary::after {
+  content: "−";
+  color: var(--accent-primary);
+}
+
+.sd-sys-details summary:hover,
+.sd-sys-details[open] summary {
+  color: var(--text-primary);
+}
+
+.sd-sys-details-body {
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(54, 241, 208, 0.3);
+  display: grid;
+  gap: 6px;
+}
+
+.sd-sys-details-body p {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.sd-sys-code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--accent-primary);
+  overflow-wrap: anywhere;
+}
+
+/* Visual Stage (61.8% Visual Focus, No Nested Boxes) */
+.sd-sys-canvas {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  outline: none;
+}
+
+.sd-sys-canvas:focus-visible {
+  box-shadow: 0 0 0 2px rgba(54, 241, 208, 0.45);
+  border-radius: 14px;
+}
+
+.sd-sys-art-wrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.sd-sys-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(ellipse 76% 74% at 50% 50%, #000 48%, rgba(0, 0, 0, 0.48) 70%, transparent 91%);
+  mask-image: radial-gradient(ellipse 76% 74% at 50% 50%, #000 48%, rgba(0, 0, 0, 0.48) 70%, transparent 91%);
+  transition: transform 480ms var(--ease-out-ui), filter 460ms ease;
+}
+
+.sd-sys-art-img--coop {
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 56%, rgba(0, 0, 0, 0.52) 76%, transparent 94%);
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 56%, rgba(0, 0, 0, 0.52) 76%, transparent 94%);
+}
+
+.sd-sys-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sd-sys-caption {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.45;
+  transition: color 240ms ease;
+}
+
+.sd-sys-card:hover .sd-sys-caption,
+.sd-sys-card.is-active .sd-sys-caption {
+  color: var(--text-secondary);
+}
+
+/* 1. Zero-Freeze Async Verifier Scanning Motion */
+.sd-scan-beam {
+  opacity: 0.52;
+  transition: opacity 280ms ease, transform 480ms var(--ease-out-ui);
+}
+
+.sd-scan-cube--1 { transform: translate(118px, 168px); }
+.sd-scan-cube--2 { transform: translate(238px, 128px); }
+.sd-scan-cube--3 { transform: translate(334px, 94px); }
+
+#sdSysVerifier:hover .sd-scan-beam,
+#sdSysVerifier.is-scanning .sd-scan-beam,
+.sd-sys-canvas--verifier:focus-visible .sd-scan-beam {
+  opacity: 1;
+}
+
+@keyframes sdVerifierBlockPass {
+  0% { transform: translate(106px, 174px); opacity: 0.35; }
+  48% { transform: translate(236px, 129px) scale(1.06); opacity: 1; }
+  100% { transform: translate(352px, 86px); opacity: 0.82; }
+}
+
+#sdSysVerifier:hover .sd-scan-cube--1,
+#sdSysVerifier.is-scanning .sd-scan-cube--1,
+.sd-sys-canvas--verifier:focus-visible .sd-scan-cube--1 {
+  animation: sdVerifierBlockPass 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+#sdSysVerifier:hover .sd-scan-cube--2,
+#sdSysVerifier.is-scanning .sd-scan-cube--2,
+.sd-sys-canvas--verifier:focus-visible .sd-scan-cube--2 {
+  animation: sdVerifierBlockPass 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.45s infinite;
+}
+
+#sdSysVerifier:hover .sd-scan-cube--3,
+#sdSysVerifier.is-scanning .sd-scan-cube--3,
+.sd-sys-canvas--verifier:focus-visible .sd-scan-cube--3 {
+  animation: sdVerifierBlockPass 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.9s infinite;
+}
+
+/* 2. Vault Snapshots Layered Separation */
+.sd-vault-svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  display: block;
+}
+
+.sd-vault-layer {
+  transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sd-vault-beam {
+  opacity: 0.45;
+  transition: opacity 320ms ease;
+}
+
+#sdSysVault:hover .sd-vault-layer--mods,
+#sdSysVault.is-separated .sd-vault-layer--mods,
+.sd-sys-canvas--vault:focus-visible .sd-vault-layer--mods {
+  transform: translate3d(0, -18px, 0);
+}
+
+#sdSysVault:hover .sd-vault-layer--config,
+#sdSysVault.is-separated .sd-vault-layer--config,
+.sd-sys-canvas--vault:focus-visible .sd-vault-layer--config {
+  transform: translate3d(0, -7px, 0);
+}
+
+#sdSysVault:hover .sd-vault-beam,
+#sdSysVault.is-separated .sd-vault-beam,
+.sd-sys-canvas--vault:focus-visible .sd-vault-beam {
+  opacity: 1;
+}
+
+/* 3. Portable Temurin Java Runtime Core + Borderless Selector */
+.sd-sys-java-bar {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.sd-sys-java-compat {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  transition: color 240ms ease;
+}
+
+.sd-java-core-aura {
+  position: absolute;
+  inset: 14% 22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(54, 241, 208, 0.28), transparent 70%);
+  filter: blur(22px);
+  pointer-events: none;
+  transition: background 450ms ease, transform 450ms ease;
+}
+
+#sdSysJava[data-java-active="8"] .sd-java-core-aura {
+  background: radial-gradient(circle, rgba(245, 184, 65, 0.28), transparent 70%);
+}
+
+#sdSysJava[data-java-active="17"] .sd-java-core-aura {
+  background: radial-gradient(circle, rgba(100, 139, 255, 0.3), transparent 70%);
+}
+
+#sdSysJava[data-java-active="8"] .sd-java-core-img {
+  filter: hue-rotate(-130deg) saturate(1.12);
+}
+
+#sdSysJava[data-java-active="17"] .sd-java-core-img {
+  filter: hue-rotate(42deg) saturate(1.08);
+}
+
+.sd-java-badge-overlay {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  justify-items: end;
+  text-align: right;
+  pointer-events: none;
+}
+
+.sd-java-ring-num {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent-primary);
+  transition: color 350ms ease;
+}
+
+#sdSysJava[data-java-active="8"] .sd-java-ring-num { color: #F5B841; }
+#sdSysJava[data-java-active="17"] .sd-java-ring-num { color: #9BB4FF; }
+
+.sd-java-ring-sub {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* 4. Co-Op TCP Relay Connected Worlds */
+#sdSysCoop:hover .sd-sys-art-img--coop,
+#sdSysCoop.is-pulsing .sd-sys-art-img--coop {
+  transform: scale(1.022);
+}
+
+#sdSysCoop.is-pulsing .sd-bridge-signal {
+  r: 5.5;
+}
+
+/* 5. Friends Squad Connection Sequence */
+.sd-squad-halo {
+  opacity: 0.25;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 320ms ease, transform 420ms var(--ease-out-ui);
+}
+
+.sd-squad-signal {
+  opacity: 0.35;
+  transition: opacity 280ms ease;
+}
+
+#sdSysFriends:hover .sd-squad-halo,
+#sdSysFriends.is-linking .sd-squad-halo,
+.sd-sys-canvas--friends:focus-visible .sd-squad-halo {
+  opacity: 0.9;
+  transform: scale(1.18);
+}
+
+#sdSysFriends:hover .sd-squad-signal,
+#sdSysFriends.is-linking .sd-squad-signal,
+.sd-sys-canvas--friends:focus-visible .sd-squad-signal {
+  opacity: 1;
+}
+
+#sdSysFriends:hover .sd-sys-art-img--coop,
+#sdSysFriends.is-linking .sd-sys-art-img--coop {
+  transform: scale(1.022);
+}
+
+/* 6. Safe-GPU Legacy Mode Recovery Transition */
+.sd-gpu-aura {
+  position: absolute;
+  inset: 14% 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(54, 241, 208, 0.24), transparent 72%);
+  filter: blur(22px);
+  pointer-events: none;
+  transition: background 480ms ease;
+}
+
+.sd-gpu-trace {
+  stroke: #36F1D0;
+  stroke-dasharray: 180;
+  stroke-dashoffset: 0;
+  transition: stroke 420ms ease, opacity 420ms ease;
+}
+
+.sd-gpu-node {
+  fill: #36F1D0;
+  transition: fill 420ms ease;
+}
+
+#sdSysGpu[data-gpu-state="fault"] .sd-gpu-aura {
+  background: radial-gradient(circle, rgba(245, 184, 65, 0.28), transparent 72%);
+}
+
+#sdSysGpu[data-gpu-state="fault"] .sd-gpu-img {
+  filter: sepia(0.38) hue-rotate(-32deg) saturate(1.2);
+}
+
+#sdSysGpu[data-gpu-state="fault"] .sd-gpu-trace {
+  stroke: #F5B841;
+  stroke-dasharray: 6 6;
+}
+
+#sdSysGpu[data-gpu-state="fault"] .sd-gpu-node {
+  fill: #F5B841;
+}
+
+/* Reduced Motion & Lightweight Compliance */
+@media (prefers-reduced-motion: reduce) {
+  .sd-scan-cube {
+    animation: none !important;
+  }
+  .sd-squad-signal,
+  .sd-bridge-signal {
+    display: none;
+  }
+}
+
+html[data-quality="lightweight"] .sd-scan-cube {
+  animation: none !important;
+}
+
+html[data-quality="lightweight"] .sd-squad-signal,
+html[data-quality="lightweight"] .sd-bridge-signal {
+  display: none;
+}
+
+/* Section 4 — Highlighted Comparison Matrix & Expandable Details */
+.sd-compare-matrix {
+  margin-top: var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+
+.sd-compare-col-sd {
+  background: rgba(54, 241, 208, 0.045);
+}
+
+.sd-compare-detail summary {
+  margin-top: 6px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent-primary);
+  list-style: none;
+}
+
+.sd-compare-detail summary::-webkit-details-marker {
+  display: none;
+}
+
+.sd-compare-detail p {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 680px) {
+  .sd-compare-matrix .sd-table,
+  .sd-compare-matrix tbody,
+  .sd-compare-matrix tr,
+  .sd-compare-matrix td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .sd-compare-matrix thead {
+    display: none;
+  }
+
+  .sd-compare-matrix tr {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sd-compare-matrix tr:last-child {
+    border-bottom: none;
+  }
+
+  .sd-compare-matrix td {
+    padding: 6px 0;
+    border-bottom: none;
+  }
+
+  .sd-compare-matrix td.sd-compare-col-sd {
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(54, 241, 208, 0.2);
+  }
+
+  .sd-compare-matrix td.sd-compare-col-sd::before {
+    content: "SculkDock: ";
+    display: inline;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .sd-compare-matrix td:nth-child(3)::before {
+    content: "Manual: ";
+    display: inline;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+}
+
+/* Section 5 — Features Closing Horizon */
+.sd-feat-cta {
+  padding-block: clamp(var(--space-8), 8vw, 112px);
+  border-top: 1px solid var(--border);
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(54, 241, 208, 0.1), transparent 68%),
+    var(--bg-base);
+  text-align: center;
+}

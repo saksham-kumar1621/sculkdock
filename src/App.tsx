@@ -196,7 +196,7 @@ export const App: React.FC = () => {
   const [hardwareProfile, setHardwareProfile] = useState<SystemHardwareProfile | null>(null);
 
   // Priority 9: App Self-Update Notifier (GitHub Releases)
-  const [appCurrentVersion, setAppCurrentVersion] = useState<string>('1.1.3');
+  const [appCurrentVersion, setAppCurrentVersion] = useState<string>('1.2.0');
   const [appUpdateInfo, setAppUpdateInfo] = useState<AppUpdateInfo | null>(null);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isCheckingAppUpdate, setIsCheckingAppUpdate] = useState(false);
@@ -220,6 +220,31 @@ export const App: React.FC = () => {
     lastExitCode: null,
     error: null,
   });
+
+  // Compute effective Ultra-Low RAM mode ('auto' turns ON automatically on <= 8 GB RAM PCs)
+  const isLowRamActive = useMemo(() => {
+    const mode = settings.lowRamMode || 'auto';
+    if (mode === 'on') return true;
+    if (mode === 'off') return false;
+    if (hardwareProfile?.totalRamGB && hardwareProfile.totalRamGB <= 8) return true;
+    const navMem = typeof navigator !== 'undefined' ? (navigator as any).deviceMemory : undefined;
+    return typeof navMem === 'number' && navMem <= 8;
+  }, [settings.lowRamMode, hardwareProfile?.totalRamGB]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-low-ram', isLowRamActive ? 'true' : 'false');
+  }, [isLowRamActive]);
+
+  // Pause CSS animations & drop GPU churn whenever minimized, hidden, or while Minecraft is running
+  useEffect(() => {
+    const syncIdle = () => {
+      const idle = document.hidden || launchProgress.phase === 'running';
+      document.documentElement.setAttribute('data-app-idle', idle ? 'true' : 'false');
+    };
+    syncIdle();
+    document.addEventListener('visibilitychange', syncIdle);
+    return () => document.removeEventListener('visibilitychange', syncIdle);
+  }, [launchProgress.phase]);
   const [launchConsoleLogs, setLaunchConsoleLogs] = useState<string[]>([]);
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [isConsoleModalOpen, setIsConsoleModalOpen] = useState(false);
@@ -607,6 +632,9 @@ export const App: React.FC = () => {
 
     const unsubProgress = window.api.launcher.onProgressChange((next) => {
       setLaunchProgress((prev) => {
+        if (next.phase === 'running' && prev.phase !== 'running') {
+          window.api.system.trimMemory().catch(() => {});
+        }
         if (prev.phase === 'running' && next.phase === 'error' && next.lastExitCode) {
           addToast(
             'error',
@@ -1920,9 +1948,9 @@ export const App: React.FC = () => {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={isLowRamActive ? 'always' : 'user'}>
       <div className="relative flex flex-col h-screen w-screen overflow-hidden bg-obsidian-950 text-slate-200 antialiased font-sans">
-        {/* Drifting Blurred Minecraft Biome Panorama Wallpaper */}
+        {/* Static Low-GPU Minecraft Biome Panorama Backdrop */}
         <div className="mc-panorama-bg" aria-hidden="true" />
 
         {/* Custom Minecraft Lobby Titlebar (Frameless Electron Window Controls) */}
@@ -1931,9 +1959,9 @@ export const App: React.FC = () => {
           activeVersion={activeInstance?.detectedVersion || filter.version}
         />
 
-        {/* Top Buffer Loading Bar */}
+        {/* Top Buffer Loading Bar (unmounted when idle to keep 0% idle GPU/CPU) */}
         <div
-          className={`h-[3px] w-full bg-black/50 overflow-hidden relative z-50 transition-opacity duration-200 shrink-0 ${isLoadingMods ? 'opacity-100' : 'opacity-0'
+          className={`h-[3px] w-full bg-black/50 overflow-hidden relative z-50 shrink-0 ${isLoadingMods ? 'opacity-100' : 'opacity-0'
             }`}
         >
           {isLoadingMods && (

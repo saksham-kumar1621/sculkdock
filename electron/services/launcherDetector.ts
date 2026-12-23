@@ -736,32 +736,34 @@ export class LauncherDetector {
       loader = 'fabric';
     }
 
-    // 3. Extract game version
+    // 3. Extract game version (NEVER match against library artifact versions in libNames!)
+    const versionCandidates = `${json.jar || ''} ${json.inheritsFrom || ''} ${json.id || ''} ${folderName}`.toLowerCase();
+    const mcVersionRegex = /(?:^|[^0-9.])((?:1\.\d+|2[5-9]\.\d+|3\d\.\d+)(?:\.\d+)?)(?![0-9])/;
     let gameVersion = '1.20.1';
 
     // Priority A: JSON 'jar' field (official Mojang target version, e.g. "1.21.5" or "26.3")
     if (json.jar && json.jar.trim()) {
       gameVersion = json.jar.trim();
     }
-    // Priority B: inheritsFrom (e.g. "1.21.5")
+    // Priority B: inheritsFrom (e.g. "1.21.5" or "26.3")
     else if (json.inheritsFrom && json.inheritsFrom.trim()) {
-      const inhMatch = json.inheritsFrom.match(/1\.\d+(\.\d+)?/);
+      const inhMatch = json.inheritsFrom.match(mcVersionRegex);
       if (inhMatch) {
-        gameVersion = inhMatch[0];
+        gameVersion = inhMatch[1];
       } else {
         gameVersion = json.inheritsFrom.trim();
       }
     }
-    // Priority C: Match standard Minecraft version pattern 1.x.x
+    // Priority C: Exact match against json.id or folderName (supports both 1.x.x and 26.x.x)
     else {
-      const match = combined.match(/1\.\d+(\.\d+)?/);
-      if (match) {
-        gameVersion = match[0];
+      const idMatch = `${json.id || ''} ${folderName}`.match(mcVersionRegex);
+      if (idMatch) {
+        gameVersion = idMatch[1];
       } else {
-        // Priority D: Match snapshots or major subversions like 26.3, 26.2, 24w14a
-        const snapMatch = combined.match(/(\d\d\.\d+|\d\dw\d\d[a-z])/);
+        // Priority D: Match snapshot IDs like 24w14a
+        const snapMatch = versionCandidates.match(/(\d\dw\d\d[a-z])/);
         if (snapMatch) {
-          gameVersion = snapMatch[0];
+          gameVersion = snapMatch[1];
         }
       }
     }

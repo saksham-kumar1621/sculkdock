@@ -16,8 +16,10 @@ import {
   ClipboardPaste,
   Activity,
   Users,
+  Server,
 } from 'lucide-react';
 import { FriendsSquadSection } from './FriendsSquadSection';
+import { LocalServerView } from './LocalServerView';
 import {
   CoopSystemToolsStatus,
   CoopTunnelProvider,
@@ -103,7 +105,7 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
   const [pingResult, setPingResult] = useState<MinecraftServerPing | null>(null);
   const [isImportingShareCode, setIsImportingShareCode] = useState(false);
 
-  const [coopSubTab, setCoopSubTab] = useState<'tunnel' | 'squad'>('tunnel');
+  const [coopSubTab, setCoopSubTab] = useState<'tunnel' | 'server' | 'squad'>('tunnel');
   const [squadCounts, setSquadCounts] = useState<{ hosting: number; requests: number }>({
     hosting: 0,
     requests: 0,
@@ -188,11 +190,14 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
     scanLanPorts(true);
   }, [activeInstance?.rootPath]);
 
-  // Uptime timer while tunnel is online
+  // Uptime timer while tunnel is online (paused when window is hidden)
   useEffect(() => {
     if (tunnelState.status !== 'online' || !tunnelState.startedAt) return;
     setNowMs(Date.now());
-    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    const id = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      setNowMs(Date.now());
+    }, 1000);
     return () => clearInterval(id);
   }, [tunnelState.status, tunnelState.startedAt]);
 
@@ -463,6 +468,21 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
 
           <button
             type="button"
+            onClick={() => setCoopSubTab('server')}
+            data-testid="coop-tab-server"
+            className={`px-4 py-2 text-xs font-mc font-bold flex items-center gap-2 ${
+              coopSubTab === 'server' ? 'mc-btn-green' : 'mc-btn'
+            }`}
+          >
+            <Server size={14} />
+            Local Server
+            <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#121614] text-[#56f2e2] border border-black">
+              NO MODS
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setCoopSubTab('squad')}
             data-testid="coop-tab-squad"
             className={`px-4 py-2 text-xs font-mc font-bold flex items-center gap-2 ${
@@ -497,6 +517,13 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
                 : { hosting, requests }
             )
           }
+        />
+      ) : coopSubTab === 'server' ? (
+        <LocalServerView
+          activeVersion={activeVersion}
+          tunnelState={tunnelState}
+          onTunnelStateUpdate={(next) => setTunnelState(next)}
+          onToast={onToast}
         />
       ) : (
       /* Main 2-Column Co-Op Workspace */
@@ -791,6 +818,39 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
             </button>
           </div>
 
+          {/* Offline / Invalid Session Quick Fix */}
+          <div className="bg-[#1b1a14] border-2 border-black px-3.5 py-3 text-xs text-[#fde68a] space-y-2">
+            <div className="flex items-start gap-2">
+              <AlertTriangle size={14} className="shrink-0 mt-0.5 text-[#fbbf24]" />
+              <div>
+                <div className="font-bold text-[#fef3c7]">
+                  Friend seeing &ldquo;Failed to log in: Invalid session&rdquo;?
+                </div>
+                <p className="text-[11px] text-[#e7e5e4] mt-0.5 leading-relaxed">
+                  That means the tunnel worked, but Minecraft&apos;s default <strong className="text-white">Open to LAN</strong> enforces Microsoft login verification. For official accounts, restart both launchers. For offline/legacy launchers, either host a local <code className="font-mono text-[#86efac]">server.jar</code> with <code className="font-mono text-[#86efac]">online-mode=false</code>, or install a host-only LAN toggle mod and set <strong className="text-white">Online Mode: OFF</strong>.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2 pl-5">
+              <button
+                type="button"
+                onClick={() => onBrowseCoopMods('Custom LAN')}
+                className="mc-btn px-2.5 py-1 text-[11px] font-bold flex items-center gap-1"
+              >
+                <Search size={11} />
+                Custom LAN (Fabric/Quilt)
+              </button>
+              <button
+                type="button"
+                onClick={() => onBrowseCoopMods('LAN Server Properties')}
+                className="mc-btn px-2.5 py-1 text-[11px] font-bold flex items-center gap-1"
+              >
+                <Search size={11} />
+                LAN Server Properties (Forge/NeoForge)
+              </button>
+            </div>
+          </div>
+
           {/* Relay Log Console */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs font-mono mc-panel-muted">
@@ -966,6 +1026,16 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
 
             <div className="space-y-2">
               {[
+                {
+                  name: 'Custom LAN',
+                  badge: 'Offline LAN Fix (Fabric)',
+                  desc: 'Adds Online Mode OFF, custom port, and whitelist controls inside Open to LAN.',
+                },
+                {
+                  name: 'LAN Server Properties',
+                  badge: 'Offline LAN Fix (Forge)',
+                  desc: 'Lets Forge/NeoForge hosts disable Microsoft session checks on Open to LAN worlds.',
+                },
                 {
                   name: 'e4mc',
                   badge: 'Zero-Config LAN Mod',

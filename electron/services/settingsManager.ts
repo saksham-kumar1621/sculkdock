@@ -18,6 +18,7 @@ export class SettingsManager {
     firstLaunchDone: false,
     ramAllocationMB: 8192,
     keepLauncherOpen: true,
+    lowRamMode: 'auto',
   };
 
   constructor() {

@@ -17,7 +17,7 @@ export default defineConfig({
         vite: {
           build: {
             outDir: 'dist-electron',
-            minify: false,
+            minify: true,
             rollupOptions: {
               external: ['electron', 'ssh2', 'net', 'crypto', 'fs', 'fs/promises', 'path', 'os', 'https', 'http', 'stream', 'url', 'child_process', 'util'],
             },
@@ -32,7 +32,7 @@ export default defineConfig({
         vite: {
           build: {
             outDir: 'dist-electron',
-            minify: false,
+            minify: true,
             rollupOptions: {
               external: ['electron'],
             },

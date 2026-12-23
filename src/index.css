@@ -79,44 +79,69 @@
   }
 }
 
-/* Minecraft Biome Panorama Backdrop */
+/* Minecraft Biome Panorama Backdrop — Static & Low-GPU (eliminates nonstop blur repainting) */
 .mc-panorama-bg {
-  background-image: url('/panorama-bg.jpg');
-  background-size: 120% 120%;
-  background-position: 0% 50%;
-  filter: blur(5px) brightness(0.62);
-  transform: scale(1.06);
-  animation: mcPanoramaDrift 48s linear infinite alternate;
+  background-image:
+    radial-gradient(ellipse at 50% 35%, rgba(9, 11, 14, 0.25) 0%, rgba(9, 11, 14, 0.86) 100%),
+    url('/panorama-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  filter: brightness(0.56);
+  transform: none;
+  animation: none;
 }
 
 [data-mc-theme="classic"] .mc-panorama-bg {
-  filter: blur(5px) brightness(0.75);
+  filter: brightness(0.72);
 }
 
 /* Safe-GPU / software-rendering compatibility mode for older Intel HD iGPUs */
 [data-safe-gpu="true"] .mc-panorama-bg {
-  filter: brightness(0.62) !important;
+  filter: brightness(0.56) !important;
   transform: none !important;
   animation: none !important;
 }
 
 [data-safe-gpu="true"][data-mc-theme="classic"] .mc-panorama-bg {
-  filter: brightness(0.75) !important;
+  filter: brightness(0.72) !important;
 }
 
-[data-safe-gpu="true"] [class*="backdrop-blur"] {
+[data-safe-gpu="true"] [class*="backdrop-blur"],
+[data-low-ram="true"] [class*="backdrop-blur"] {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
-@keyframes mcPanoramaDrift {
-  0% {
-    background-position: 0% 45%;
-  }
+/* Ultra-Low RAM mode: strip live blurs, idle pulses, and extra GPU layers */
+[data-low-ram="true"] .mc-panorama-bg {
+  background-image: none !important;
+  background-color: #0b0e14 !important;
+  filter: none !important;
+}
 
-  100% {
-    background-position: 100% 55%;
-  }
+[data-low-ram="true"] *,
+[data-low-ram="true"] *::before,
+[data-low-ram="true"] *::after {
+  will-change: auto !important;
+}
+
+[data-low-ram="true"] .animate-pulse,
+[data-low-ram="true"] .animate-bounce,
+[data-low-ram="true"] .animate-yt-progress {
+  animation: none !important;
+}
+
+[data-low-ram="true"] .mv-shimmer,
+[data-low-ram="true"] .skeleton-shimmer,
+[data-low-ram="true"] [class*="shimmer"] {
+  animation: none !important;
+}
+
+/* Pause every CSS animation when minimized, hidden, or while Minecraft is actively running */
+[data-app-idle="true"] *,
+[data-app-idle="true"] *::before,
+[data-app-idle="true"] *::after {
+  animation-play-state: paused !important;
 }
 
 /* Authentic 3D Minecraft Panel Slab */

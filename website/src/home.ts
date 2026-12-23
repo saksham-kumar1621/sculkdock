@@ -1,4 +1,7 @@
+import './styles/home.css';
+import gsap from 'gsap';
 import { getQualityTier, onQualityChange, type QualityTier } from './core';
+import { attachSlidingIndicator, bindRovingTabs } from './controls';
 import { animateSwap, staggerChildren } from './motion';
 import type { HeroSceneController } from './heroScene';
 import type { SkinPresetKey, SkinStageController } from './skinViewer';
@@ -6,38 +9,12 @@ import type { SkinPresetKey, SkinStageController } from './skinViewer';
 let heroCtrl: HeroSceneController | null = null;
 let skinCtrl: SkinStageController | null = null;
 
-async function initHeroCoreStage(): Promise<void> {
-  const stage = document.getElementById('sdHeroStage');
+async function initHeroAtmosphere(): Promise<void> {
+  const stage = document.getElementById('sdHeroAtmosphere');
   if (!stage) return;
 
-  // Bind hero desktop showcase screen tabs inside the tilted product window
-  const quickTabs = document.getElementById('sdHeroQuickView');
-  const heroImg = document.getElementById('sdHeroScreenImg') as HTMLImageElement | null;
-  if (quickTabs && heroImg) {
-    const heroScreens: Record<string, { src: string; alt: string }> = {
-      overview: { src: './assets/screens/overview.png', alt: 'SculkDock v1.1.3 Overview workspace' },
-      crash: { src: './assets/screens/crash-doctor.png', alt: 'SculkDock Crash Doctor diagnostics screen' },
-      coop: { src: './assets/screens/coop.png', alt: 'SculkDock Co-Op Pinggy & Bore Tunnel Hub' },
-      modpacks: { src: './assets/screens/modpacks.png', alt: 'SculkDock Hardware Modpacks Advisor' },
-    };
-    quickTabs.addEventListener('click', (ev) => {
-      const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-hero-screen]');
-      if (!btn) return;
-      const key = btn.getAttribute('data-hero-screen') || 'overview';
-      const data = heroScreens[key] || heroScreens.overview;
-      heroImg.src = data.src;
-      heroImg.alt = data.alt;
-      animateSwap(heroImg, 'fade');
-      quickTabs.querySelectorAll<HTMLButtonElement>('[data-hero-screen]').forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-    });
-  }
-
   const tryMount = async (tier: QualityTier) => {
-    if (tier === 'lightweight') {
+    if (tier === 'lightweight' || window.innerWidth < 768) {
       heroCtrl?.destroy();
       heroCtrl = null;
       return;
@@ -50,129 +27,84 @@ async function initHeroCoreStage(): Promise<void> {
       const mod = await import('./heroScene');
       heroCtrl = mod.mountHeroCore(stage, tier);
     } catch {
-      // Fallback remains crisp without WebGL
+      // Atmospheric CSS fallback stays active cleanly
     }
   };
 
-  await tryMount(getQualityTier());
+  // Defer WebGL Three.js initialization slightly so LCP text/screenshot paints without main-thread stall
+  const bootHeroWebGL = () => {
+    void tryMount(getQualityTier());
+  };
+  const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
+  if (typeof win.requestIdleCallback === 'function') {
+    win.requestIdleCallback(bootHeroWebGL, { timeout: 650 });
+  } else {
+    window.setTimeout(bootHeroWebGL, 420);
+  }
   onQualityChange((next) => {
     void tryMount(next);
   });
 }
 
-function initChaosToOrderToggle(): void {
-  const wrap = document.getElementById('sdChaosSwitch');
-  if (!wrap) return;
-  const titleEl = document.getElementById('sdChaosStateTitle');
-  const badgeEl = document.getElementById('sdChaosStateBadge');
-  const listEl = document.getElementById('sdChaosStateList');
-  if (!titleEl || !badgeEl || !listEl) return;
-
-  const states: Record<string, { title: string; badge: string; badgeClass: string; items: { label: string; meta: string; status: string }[] }> = {
-    chaos: {
-      title: 'Manual mods/ folder without pre-flight verification',
-      badge: 'Fragile State · Exit Code 1 Risk',
-      badgeClass: 'mc-badge mc-badge--red',
-      items: [
-        { label: 'fabric-api-0.92.jar + fabric-api-0.104.jar', meta: 'Duplicate library dropped by hand', status: 'Conflict' },
-        { label: 'iris-1.8.0-mc1.21.4.jar on Java 8', meta: 'Incompatible classfile version 65 vs 52', status: 'Blocked' },
-        { label: 'indium (missing)', meta: 'Required bridge omitted by manual copy', status: 'Missing Dep' },
-        { label: 'config/iris.properties', meta: 'Overwritten directly with zero backup', status: 'No Rollback' },
-      ],
-    },
-    ordered: {
-      title: 'SculkDock transactional staging & dependency resolution',
-      badge: 'Verified Graph · Snapshot Armed',
-      badgeClass: 'mc-badge mc-badge--green',
-      items: [
-        { label: 'Vault Snapshot snap-pre-iris', meta: 'Content-addressed mods/ + config/ checkpoint', status: 'Armed' },
-        { label: 'Adoptium Temurin Java 21 JRE', meta: 'Portable runtime matched to MC 1.21.4', status: 'Aligned' },
-        { label: 'fabric-api + sodium + iris-shaders', meta: 'Recursive Modrinth v2 graph resolved', status: 'SHA-512 OK' },
-        { label: 'mods/ atomic swap', meta: 'World saves/ never touched during updates', status: 'Clean' },
-      ],
-    },
-  };
-
-  const render = (key: string) => {
-    const s = states[key] || states.ordered;
-    titleEl.textContent = s.title;
-    badgeEl.textContent = s.badge;
-    badgeEl.className = s.badgeClass;
-    listEl.innerHTML = s.items
-      .map(
-        (it) => `
-      <div class="mc-slot p-4 flex items-center justify-between gap-3">
-        <div>
-          <div class="sd-mono" style="font-size:0.84rem;color:var(--mc-ink);font-weight:600">${it.label}</div>
-          <div style="font-size:0.82rem;color:var(--mc-ink-body);margin-top:2px">${it.meta}</div>
-        </div>
-        <span class="${key === 'chaos' ? 'mc-badge mc-badge--red' : 'mc-badge mc-badge--green'}">${it.status}</span>
-      </div>`
-      )
-      .join('');
-    animateSwap(titleEl, 'x');
-    staggerChildren(listEl, '.mc-slot', 48);
-
-    wrap.querySelectorAll<HTMLButtonElement>('[data-chaos-mode]').forEach((btn) => {
-      const active = btn.getAttribute('data-chaos-mode') === key;
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
-      btn.classList.toggle('is-active', active);
-    });
-  };
-
-  wrap.addEventListener('click', (ev) => {
-    const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-chaos-mode]');
-    if (!btn) return;
-    render(btn.getAttribute('data-chaos-mode') || 'ordered');
-  });
-  render('ordered');
-}
-
-function initShowcaseInspector(): void {
+function initProductRevealShowcase(): void {
   const tabs = document.getElementById('sdShowcaseTabs');
+  const indicator = document.getElementById('sdShowcaseIndicator');
   const img = document.getElementById('sdShowcaseImg') as HTMLImageElement | null;
   const bar = document.getElementById('sdShowcaseBar');
-  const caption = document.getElementById('sdShowcaseCaption');
-  if (!tabs || !img || !bar || !caption) return;
+  const mobileDesc = document.getElementById('sdShowcaseMobileDesc');
+  const fsBtn = document.getElementById('sdShowcaseFullscreenBtn');
+  const fsDlg = document.getElementById('sdShowcaseFullscreenDlg') as HTMLDialogElement | null;
+  const fsClose = document.getElementById('sdShowcaseFsClose');
+  const fsImg = document.getElementById('sdShowcaseFsImg') as HTMLImageElement | null;
+  const fsTitle = document.getElementById('sdShowcaseFsTitle');
+  const fsCaption = document.getElementById('sdShowcaseFsCaption');
+  if (!tabs || !img || !bar) return;
 
-  const views: Record<string, { src: string; alt: string; bar: string; caption: string }> = {
+  const views: Record<string, { title: string; src: string; alt: string; bar: string; caption: string }> = {
     overview: {
+      title: 'Overview',
       src: './assets/screens/overview.png',
-      alt: 'SculkDock v1.1.3 Overview workspace bound to Legacy Launcher MC 26.3 Fabric',
-      bar: 'SculkDock v1.1.3 — Overview & Dependency Pipeline',
+      alt: 'SculkDock Overview workspace bound to Legacy Launcher MC 26.3 Fabric',
+      bar: 'SculkDock — Overview & Dependency Pipeline',
       caption: 'Auto-binds active launcher instances, exposes JVM heap tuning, Crash Doctor status, and the integrated bottom Play Bar.',
     },
     discover: {
+      title: 'Discover',
       src: './assets/screens/discover.png',
       alt: 'SculkDock Modrinth Discover Catalog interface',
       bar: 'SculkDock — Live Modrinth v2 Catalog',
       caption: 'Queries Modrinth v2 directly against your active loader and Minecraft version so incompatible builds stay filtered out.',
     },
     crash: {
+      title: 'Crash Doctor',
       src: './assets/screens/crash-doctor.png',
       alt: 'SculkDock Crash Doctor diagnostics screen',
       bar: 'SculkDock — Crash Doctor Diagnostics',
       caption: 'Inspects latest.log, catches missing libraries or duplicate engines, and pairs fixes with 1-click Vault Snapshot rollback.',
     },
     modpacks: {
+      title: 'Modpacks',
       src: './assets/screens/modpacks.png',
       alt: 'SculkDock Hardware-Aware Modpacks Advisor interface',
       bar: 'SculkDock — Modpacks & Hardware Fit',
       caption: 'Reads Windows RAM, CPU threads, and GPU capabilities via WMI to score modpacks before committing gigabytes to disk.',
     },
     coop: {
+      title: 'Co-Op',
       src: './assets/screens/coop.png',
       alt: 'SculkDock Co-Op TCP Tunnel Hub with Pinggy and Bore',
       bar: 'SculkDock — Co-Op & TCP Tunnel Hub',
       caption: 'Detects active Open to LAN Java ports via tasklist/netstat and opens a public Pinggy TLS:443 or Bore TCP tunnel in one click.',
     },
     friends: {
+      title: 'Friends Squad',
       src: './assets/screens/friends-squad.png',
       alt: 'SculkDock Friends Squad encrypted Ed25519 relay interface',
       bar: 'SculkDock — Friends Squad (Ed25519 Relay)',
       caption: 'Zero-account cryptographic friend cards (SD-FR1) synced over Cloudflare Workers Durable Objects for 1-click world joining.',
     },
     skins: {
+      title: 'Skins',
       src: './assets/screens/skins.png',
       alt: 'SculkDock 3D Skin Studio with Steve/Alex preview and offline Resource Pack applier',
       bar: 'SculkDock — 3D Skin Library & Studio',
@@ -182,21 +114,56 @@ function initShowcaseInspector(): void {
 
   const keys = Object.keys(views);
   const preloadedViews = new Map<string, HTMLImageElement>();
-  Object.values(views).forEach(({ src }) => {
-    const pre = new Image();
-    pre.src = src;
-    pre.decode?.().catch(() => undefined);
-    preloadedViews.set(src, pre);
-  });
+  const preloadAllShowcaseViews = () => {
+    if (preloadedViews.size > 0) return;
+    Object.values(views).forEach(({ src }) => {
+      const pre = new Image();
+      pre.src = src;
+      pre.decode?.().catch(() => undefined);
+      preloadedViews.set(src, pre);
+    });
+  };
 
-  const xpBar = document.getElementById('sdShowcasePinXp');
   const section = document.getElementById('sdShowcaseSection');
+  if (section && 'IntersectionObserver' in window) {
+    const preloadIo = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          preloadAllShowcaseViews();
+          preloadIo.disconnect();
+        }
+      },
+      { rootMargin: '420px 0px' }
+    );
+    preloadIo.observe(section);
+  }
+
   let activeIndex = 0;
   let stepProgress = 0;
   let lastTick = 0;
   let isVisible = false;
   let isPaused = false;
-  const STEP_DURATION_MS = 2800;
+  const STEP_DURATION_MS = 3800;
+  const prefersReduced = () =>
+    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const syncIndicator = (btn: HTMLElement | null, animate: boolean) => {
+    if (!indicator || !btn || window.innerWidth < 1024) return;
+    const top = btn.offsetTop + 10;
+    const height = Math.max(20, btn.offsetHeight - 20);
+    if (animate && getQualityTier() !== 'lightweight' && !prefersReduced()) {
+      gsap.killTweensOf(indicator);
+      gsap.to(indicator, {
+        y: top,
+        height,
+        opacity: 1,
+        duration: 0.34,
+        ease: 'power3.out',
+      });
+    } else {
+      gsap.set(indicator, { y: top, height, opacity: 1 });
+    }
+  };
 
   const activateView = (key: string, animate = true) => {
     const idx = Math.max(0, keys.indexOf(key));
@@ -207,42 +174,109 @@ function initShowcaseInspector(): void {
     img.src = pre?.src || data.src;
     img.alt = data.alt;
     bar.textContent = data.bar;
-    caption.textContent = data.caption;
-    if (animate) {
-      animateSwap(img, 'fade');
-      animateSwap(caption, 'y');
+    if (mobileDesc) mobileDesc.textContent = data.caption;
+
+    if (fsImg) {
+      fsImg.src = pre?.src || data.src;
+      fsImg.alt = data.alt;
     }
+    if (fsTitle) fsTitle.textContent = data.title;
+    if (fsCaption) fsCaption.textContent = data.caption;
+
+    let activeBtn: HTMLButtonElement | null = null;
     tabs.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => {
       const active = b.getAttribute('data-view') === keys[idx];
       b.setAttribute('aria-selected', active ? 'true' : 'false');
       b.classList.toggle('is-active', active);
+      if (active) activeBtn = b;
     });
-    if (xpBar) {
-      xpBar.style.transform = `scaleX(${((idx + 0.12) / keys.length).toFixed(3)})`;
+
+    if (animate && getQualityTier() !== 'lightweight' && !prefersReduced()) {
+      gsap.killTweensOf(img);
+      gsap.fromTo(
+        img,
+        { opacity: 0.25, scale: 0.985 },
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 0.4,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        }
+      );
+      if (mobileDesc && window.innerWidth < 1024) {
+        gsap.fromTo(mobileDesc, { opacity: 0.35 }, { opacity: 1, duration: 0.3, ease: 'power2.out' });
+      }
     }
+
+    // Measure after class toggle / layout so active height is accurate
+    requestAnimationFrame(() => syncIndicator(activeBtn, animate));
   };
 
   tabs.addEventListener('click', (ev) => {
     const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-view]');
     if (!btn) return;
+    isPaused = true;
     activateView(btn.getAttribute('data-view') || 'overview', true);
   });
 
+  // Keyboard navigation across the 7 workspace tabs
+  tabs.addEventListener('keydown', (ev) => {
+    const targetBtn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-view]');
+    if (!targetBtn) return;
+    const allBtns = Array.from(tabs.querySelectorAll<HTMLButtonElement>('[data-view]'));
+    const cur = allBtns.indexOf(targetBtn);
+    if (cur < 0) return;
+
+    let next = -1;
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowRight') next = (cur + 1) % allBtns.length;
+    else if (ev.key === 'ArrowUp' || ev.key === 'ArrowLeft') next = (cur - 1 + allBtns.length) % allBtns.length;
+    else if (ev.key === 'Home') next = 0;
+    else if (ev.key === 'End') next = allBtns.length - 1;
+    if (next < 0) return;
+
+    ev.preventDefault();
+    isPaused = true;
+    const nextBtn = allBtns[next];
+    nextBtn.focus();
+    activateView(nextBtn.getAttribute('data-view') || 'overview', true);
+  });
+
+  // Fullscreen Inspection Lightbox + Escape to exit
+  fsBtn?.addEventListener('click', () => {
+    isPaused = true;
+    fsDlg?.showModal();
+  });
+  fsClose?.addEventListener('click', () => fsDlg?.close());
+  fsDlg?.addEventListener('click', (ev) => {
+    if (ev.target === fsDlg) fsDlg.close();
+  });
+
+  window.addEventListener(
+    'resize',
+    () => {
+      const activeBtn = tabs.querySelector<HTMLButtonElement>('[data-view].is-active');
+      syncIndicator(activeBtn, false);
+    },
+    { passive: true }
+  );
+
+  // Sync initial indicator cleanly after web fonts settle
+  const initActive = tabs.querySelector<HTMLButtonElement>('[data-view].is-active');
+  syncIndicator(initActive, false);
+  document.fonts?.ready.then(() => {
+    syncIndicator(tabs.querySelector<HTMLButtonElement>('[data-view].is-active'), false);
+  });
+
   if (section) {
-    section.addEventListener('pointerenter', () => {
-      isPaused = true;
-    });
+    section.addEventListener('pointerenter', () => { isPaused = true; });
     section.addEventListener('pointerleave', () => {
-      isPaused = false;
-      lastTick = performance.now();
+      if (!fsDlg?.open) {
+        isPaused = false;
+        lastTick = performance.now();
+      }
     });
-    section.addEventListener('focusin', () => {
-      isPaused = true;
-    });
-    section.addEventListener('focusout', () => {
-      isPaused = false;
-      lastTick = performance.now();
-    });
+    section.addEventListener('focusin', () => { isPaused = true; });
 
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(
@@ -250,7 +284,7 @@ function initShowcaseInspector(): void {
           isVisible = Boolean(entries[0]?.isIntersecting);
           if (isVisible) lastTick = performance.now();
         },
-        { threshold: 0.18 }
+        { threshold: 0.16 }
       );
       io.observe(section);
     } else {
@@ -262,14 +296,11 @@ function initShowcaseInspector(): void {
       const dt = Math.min(100, now - lastTick);
       lastTick = now;
 
-      if (isVisible && !isPaused && getQualityTier() !== 'lightweight') {
+      if (isVisible && !isPaused && !fsDlg?.open && !prefersReduced() && getQualityTier() !== 'lightweight') {
         stepProgress += dt / STEP_DURATION_MS;
         if (stepProgress >= 1) {
           const nextIdx = (activeIndex + 1) % keys.length;
           activateView(keys[nextIdx], true);
-        } else if (xpBar) {
-          const total = (activeIndex + Math.max(0.12, stepProgress)) / keys.length;
-          xpBar.style.transform = `scaleX(${Math.min(1, total).toFixed(3)})`;
         }
       }
       requestAnimationFrame(tick);
@@ -330,146 +361,240 @@ function initDependencyGraph(): void {
     },
   };
 
-  const apply = (key: string) => {
+  const apply = (key: string, animate = true) => {
     const d = mods[key] || mods.iris;
     rootLabel.textContent = d.root;
     dep1.textContent = d.deps[0];
     dep2.textContent = d.deps[1];
     dep3.textContent = d.deps[2];
     logBox.innerHTML = d.logs.map((line) => `<div>${line}</div>`).join('');
-    staggerChildren(logBox, 'div', 45);
-    document.querySelectorAll<SVGPathElement>('.sd-graph-edge').forEach((edge) => {
-      edge.classList.remove('is-active');
-      void edge.getBoundingClientRect();
-      edge.classList.add('is-active');
-    });
+    if (animate) {
+      staggerChildren(logBox, 'div', 45);
+      document.querySelectorAll<SVGPathElement>('.sd-graph-edge').forEach((edge) => {
+        edge.classList.remove('is-active');
+        void edge.getBoundingClientRect();
+        edge.classList.add('is-active');
+      });
+    } else {
+      document.querySelectorAll<SVGPathElement>('.sd-graph-edge').forEach((edge) => edge.classList.add('is-active'));
+    }
     buttons.querySelectorAll<HTMLButtonElement>('[data-dep-mod]').forEach((b) => {
       const active = b.getAttribute('data-dep-mod') === key;
       b.setAttribute('aria-selected', active ? 'true' : 'false');
       b.classList.toggle('is-active', active);
     });
+    indicatorCtrl.sync(animate);
   };
+
+  const indicatorCtrl = attachSlidingIndicator(buttons, {
+    itemSelector: '[data-dep-mod]',
+    measureLabel: true,
+    axis: 'both',
+  });
+  bindRovingTabs(buttons, '[data-dep-mod]', (btn) => {
+    apply(btn.getAttribute('data-dep-mod') || 'iris', true);
+  });
 
   buttons.addEventListener('click', (ev) => {
     const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-dep-mod]');
     if (!btn) return;
-    apply(btn.getAttribute('data-dep-mod') || 'iris');
+    apply(btn.getAttribute('data-dep-mod') || 'iris', true);
   });
-  apply('iris');
+  apply('iris', false);
 }
 
 function initCrashDoctorSim(): void {
   const wrap = document.getElementById('sdCrashTabs');
   const traceEl = document.getElementById('sdCrashTrace');
-  const fixEl = document.getElementById('sdCrashFix');
+  const diagEl = document.getElementById('sdCrashDiag');
+  const fixTitleEl = document.getElementById('sdCrashFixTitle');
+  const fixDescEl = document.getElementById('sdCrashFixDesc');
+  const recoveryEl = document.getElementById('sdCrashRecovery');
   const statusEl = document.getElementById('sdCrashStatus');
-  if (!wrap || !traceEl || !fixEl || !statusEl) return;
+  const pipeStep1 = document.getElementById('sdHomePipeStep1');
+  const pipeStep2 = document.getElementById('sdHomePipeStep2');
+  const pipeStep3 = document.getElementById('sdHomePipeStep3');
+  if (!wrap || !traceEl || !diagEl || !fixTitleEl || !fixDescEl || !recoveryEl || !statusEl) return;
 
-  const cases: Record<string, { status: string; trace: string; fixTitle: string; fixDesc: string }> = {
+  interface HomeCrashCase {
+    status: string;
+    pipe: [string, string, string];
+    lines: { text: string; sev?: 'error' | 'warn' }[];
+    diag: string;
+    fixTitle: string;
+    fixDesc: string;
+    recovery: string;
+  }
+
+  const cases: Record<string, HomeCrashCase> = {
     missing: {
       status: 'Missing Dependency Caught',
-      trace: '[main/ERROR]: Could not find required mod: iris requires {fabric-api @ >=0.100.0}',
-      fixTitle: 'Fetch matching Fabric API + verify SHA-512',
-      fixDesc: 'Arms automatic Vault Snapshot snap-pre-fix first, pulls the matching Modrinth build for your active MC version, and verifies hash integrity.',
+      pipe: ['missing fabric-api', 'saves/ untouched', 'Stage Fabric API'],
+      lines: [
+        { text: '[18:42:09] [main/INFO]: Loading Minecraft 1.21.4 with Fabric Loader 0.16.9' },
+        { text: '[18:42:10] [main/WARN]: Dependency graph incomplete for mods/', sev: 'warn' },
+        { text: '[18:42:10] [main/ERROR]: Incompatible mods found!', sev: 'error' },
+        { text: '  -> Mod \'Iris\' (iris) 1.8.0 requires fabric-api (>=0.100.0), missing from mods/', sev: 'error' },
+      ],
+      diag: 'Iris Shaders 1.8.0 is installed without a matching Fabric API build for Minecraft 1.21.4.',
+      fixTitle: 'Install matching Fabric API + verify SHA-512',
+      fixDesc: 'Pulls the exact compatible Fabric API archive from Modrinth v2 and stages it atomically inside mods/.',
+      recovery: 'Vault Snapshot snap-pre-fix armed automatically prior to installation',
     },
     duplicate: {
       status: 'Duplicate Renderer Blocked',
-      trace: '[ModDiscoverer/FATAL]: Duplicate mod ID "sodium" found in sodium-0.5.8.jar and sodium-0.6.5.jar',
+      pipe: ['duplicate sodium', 'Vault quarantine', 'Retain 0.6.5'],
+      lines: [
+        { text: '[19:14:21] [main/INFO]: ModDiscovery scanning instance\\mods' },
+        { text: '[19:14:21] [main/FATAL]: Duplicate mod ID "sodium" detected in active directory:', sev: 'error' },
+        { text: '  - mods/sodium-fabric-0.5.8+mc1.20.4.jar (superseded)', sev: 'warn' },
+        { text: '  - mods/sodium-fabric-0.6.5+mc1.21.4.jar (active profile match)' },
+      ],
+      diag: 'Two conflicting Sodium versions coexist in mods/, blocking classloading during bootstrap.',
       fixTitle: 'Quarantine outdated duplicate JAR cleanly',
-      fixDesc: 'Retains the loader-compatible release, moves superseded JARs to recoverable snapshot quarantine, and leaves world saves untouched.',
+      fixDesc: 'Retains sodium-0.6.5 matching your active 1.21.4 profile and isolates the stale 0.5.8 archive.',
+      recovery: 'Superseded JAR moved to recoverable Vault quarantine (0 world files touched)',
     },
     java: {
       status: 'Java Version Mismatch Flagged',
-      trace: 'UnsupportedClassVersionError: net/minecraft/client/main/Main compiled by class file version 65.0 (Java 21)',
+      pipe: ['classfile v65 vs 52', 'Backup profile config', 'Bind Temurin 21'],
+      lines: [
+        { text: '[19:30:04] [main/INFO]: Spawning JVM client net.minecraft.client.main.Main' },
+        { text: 'java.lang.UnsupportedClassVersionError: class file version 65.0 (Java 21)', sev: 'error' },
+        { text: '  current Java Runtime recognizes class files only up to version 52.0 (Java 8).', sev: 'warn' },
+      ],
+      diag: 'Your launcher profile invoked system Java 8 while Minecraft 1.20.5+ requires Java 21 bytecode.',
       fixTitle: 'Provision portable Adoptium Temurin Java 21 JRE',
-      fixDesc: 'Downloads official Eclipse Temurin inside AppData without System PATH pollution or admin UAC prompts and binds the profile.',
+      fixDesc: 'Downloads official SHA-256 verified Eclipse Temurin Java 21 into AppData without admin rights or System PATH edits.',
+      recovery: 'Previous JVM path saved inside profile configuration for instant revert',
     },
   };
 
-  const render = (key: string) => {
+  const render = (key: string, animate = true) => {
     const c = cases[key] || cases.missing;
     statusEl.textContent = c.status;
-    traceEl.textContent = c.trace;
-    fixEl.innerHTML = `<strong style="color:var(--mc-emerald-bright);display:block;margin-bottom:4px">${c.fixTitle}</strong><span>${c.fixDesc}</span>`;
-    animateSwap(traceEl, 'x');
-    animateSwap(fixEl, 'y');
+    traceEl.innerHTML = c.lines
+      .map((l) => `<div class="sd-home-log-line${l.sev === 'error' ? ' is-error' : l.sev === 'warn' ? ' is-warn' : ''}">${l.text}</div>`)
+      .join('');
+    if (pipeStep1) pipeStep1.textContent = c.pipe[0];
+    if (pipeStep2) pipeStep2.textContent = c.pipe[1];
+    if (pipeStep3) pipeStep3.textContent = c.pipe[2];
+    diagEl.textContent = c.diag;
+    fixTitleEl.textContent = c.fixTitle;
+    fixDescEl.textContent = c.fixDesc;
+    recoveryEl.textContent = c.recovery;
+    if (animate) {
+      animateSwap(traceEl, 'fade');
+      animateSwap(fixTitleEl, 'y');
+    }
     wrap.querySelectorAll<HTMLButtonElement>('[data-crash-case]').forEach((b) => {
       const active = b.getAttribute('data-crash-case') === key;
       b.setAttribute('aria-selected', active ? 'true' : 'false');
       b.classList.toggle('is-active', active);
     });
+    crashIndicator.sync(animate);
   };
+
+  const crashIndicator = attachSlidingIndicator(wrap, {
+    itemSelector: '[data-crash-case]',
+    measureLabel: true,
+    axis: 'both',
+  });
+  bindRovingTabs(wrap, '[data-crash-case]', (btn) => {
+    render(btn.getAttribute('data-crash-case') || 'missing', true);
+  });
 
   wrap.addEventListener('click', (ev) => {
     const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-crash-case]');
     if (!btn) return;
-    render(btn.getAttribute('data-crash-case') || 'missing');
+    render(btn.getAttribute('data-crash-case') || 'missing', true);
   });
-  render('missing');
+  render('missing', false);
 }
 
 function initPerformanceStackExplorer(): void {
   const wrap = document.getElementById('sdPerfStacks');
   const titleEl = document.getElementById('sdPerfStackTitle');
+  const xmxEl = document.getElementById('sdPerfXmxHint');
   const mechEl = document.getElementById('sdPerfStackMech');
-  const barChunk = document.getElementById('sdPerfBarChunk');
-  const barMem = document.getElementById('sdPerfBarMem');
+  const archRender = document.getElementById('sdPerfArchRender');
+  const archMem = document.getElementById('sdPerfArchMem');
   const modsEl = document.getElementById('sdPerfModsList');
-  if (!wrap || !titleEl || !mechEl || !barChunk || !barMem || !modsEl) return;
+  if (!wrap || !titleEl || !mechEl || !modsEl) return;
 
-  const stacks: Record<string, { title: string; mech: string; chunk: number; mem: number; mods: string[] }> = {
+  const stacks: Record<
+    string,
+    { title: string; xmx: string; mech: string; renderNote: string; memNote: string; mods: string[] }
+  > = {
     vanilla: {
       title: 'Unmodified Vanilla Rendering Pipeline',
+      xmx: '2 GB – 4 GB Default',
       mech: 'Baseline immediate-mode chunk scheduling with higher memory churn and zero entity occlusion culling outside frustum.',
-      chunk: 0.34,
-      mem: 0.38,
+      renderNote: 'Standard Mojang OpenGL draw submission',
+      memNote: 'Default blockstate & GC heap churn',
       mods: ['Vanilla Client', 'Default Garbage Collection'],
     },
     fps: {
-      title: 'Pure FPS Optimization Stack (Recommended for 4-8 GB PCs)',
-      mech: 'Sodium modernizes OpenGL terrain rendering; Lithium speeds server tick physics; FerriteCore compacts blockstate structures; Entity Culling skips unseen entities.',
-      chunk: 0.92,
-      mem: 0.88,
+      title: 'Pure FPS Optimization Stack (4–8 GB PCs)',
+      xmx: '2 – 3.5 GB Safe -Xmx',
+      mech: 'Sodium modernizes OpenGL terrain rendering; Lithium streamlines tick physics; FerriteCore compacts blockstate structures; Entity Culling skips occluded entities.',
+      renderNote: 'Sodium chunk batching + Entity occlusion',
+      memNote: 'FerriteCore state deduplication + Lithium',
       mods: ['Sodium', 'Lithium', 'FerriteCore', 'Entity Culling', 'ImmediatelyFast'],
     },
     shaders: {
-      title: 'Iris + Sodium Shaders Stack (Recommended for 16 GB+ dGPU)',
-      mech: 'Preserves Sodium chunk batching efficiency while adding full OptiFine-format shaderpack loading (Complementary / BSL).',
-      chunk: 0.78,
-      mem: 0.72,
+      title: 'Iris + Sodium Shaders Stack (16 GB+ dGPU)',
+      xmx: '6 – 8 GB Safe -Xmx',
+      mech: 'Preserves Sodium chunk batching efficiency while enabling full OptiFine-format shaderpacks (Complementary / BSL).',
+      renderNote: 'Iris shader pipelines atop Sodium batching',
+      memNote: 'Dedicated shadow-pass headroom (6–8 GB)',
       mods: ['Sodium', 'Iris Shaders', 'Lithium', 'FerriteCore'],
     },
     safegpu: {
-      title: 'Safe-GPU Legacy Hardware Fallback (--safe-gpu)',
-      mech: 'Disables heavy blur drifts in the launcher UI and falls back cleanly to SwiftShader software rasterization when older Intel HD WDDM drivers crash Electron.',
-      chunk: 0.84,
-      mem: 0.9,
-      mods: ['Sodium (Legacy-Tuned)', 'FerriteCore', 'Launcher --safe-gpu Flag'],
+      title: 'Safe-GPU Legacy Hardware Mode (--safe-gpu)',
+      xmx: '2 GB Safe -Xmx',
+      mech: 'Reduces launcher compositing cost and switches gracefully to SwiftShader software rasterization when older Intel HD WDDM drivers crash Chromium.',
+      renderNote: 'Low-preset Sodium + SwiftShader UI fallback',
+      memNote: 'Minimal 2 GB heap cap leaving Windows headroom',
+      mods: ['Sodium (Low-Preset)', 'FerriteCore', 'Launcher --safe-gpu Flag'],
     },
   };
 
-  const apply = (key: string) => {
+  const apply = (key: string, animate = true) => {
     const s = stacks[key] || stacks.fps;
     titleEl.textContent = s.title;
+    if (xmxEl) xmxEl.textContent = s.xmx;
     mechEl.textContent = s.mech;
-    barChunk.style.transform = `scaleX(${s.chunk})`;
-    barMem.style.transform = `scaleX(${s.mem})`;
-    modsEl.innerHTML = s.mods.map((m) => `<span class="mc-badge">${m}</span>`).join('');
-    animateSwap(titleEl, 'x');
-    staggerChildren(modsEl, '.mc-badge', 40);
+    if (archRender) archRender.textContent = s.renderNote;
+    if (archMem) archMem.textContent = s.memNote;
+    modsEl.innerHTML = s.mods.map((m) => `<span class="sd-stack-item">${m}</span>`).join('');
+    if (animate) {
+      animateSwap(titleEl, 'y');
+      staggerChildren(modsEl, '.sd-stack-item', 35);
+    }
     wrap.querySelectorAll<HTMLButtonElement>('[data-perf-stack]').forEach((b) => {
       const active = b.getAttribute('data-perf-stack') === key;
       b.setAttribute('aria-selected', active ? 'true' : 'false');
       b.classList.toggle('is-active', active);
     });
+    perfIndicator.sync(animate);
   };
+
+  const perfIndicator = attachSlidingIndicator(wrap, {
+    itemSelector: '[data-perf-stack]',
+    indicatorSelector: '#sdPerfIndicator',
+    axis: 'vertical',
+  });
+  bindRovingTabs(wrap, '[data-perf-stack]', (btn) => {
+    apply(btn.getAttribute('data-perf-stack') || 'fps', true);
+  });
 
   wrap.addEventListener('click', (ev) => {
     const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-perf-stack]');
     if (!btn) return;
-    apply(btn.getAttribute('data-perf-stack') || 'fps');
+    apply(btn.getAttribute('data-perf-stack') || 'fps', true);
   });
-  apply('fps');
+  apply('fps', false);
 }
 
 function initLauncherNetwork(): void {
@@ -512,27 +637,38 @@ function initLauncherNetwork(): void {
     },
   };
 
-  const apply = (key: string) => {
+  const apply = (key: string, animate = true) => {
     const item = data[key] || data.tllegacy;
     nameEl.textContent = item.name;
     pathEl.textContent = item.path;
     noteEl.textContent = item.note;
-    animateSwap(nameEl, 'x');
-    animateSwap(pathEl, 'fade');
-    animateSwap(noteEl, 'y');
+    if (animate) {
+      animateSwap(nameEl, 'y');
+      animateSwap(pathEl, 'fade');
+    }
     wrap.querySelectorAll<HTMLButtonElement>('[data-launcher-key]').forEach((b) => {
       const active = b.getAttribute('data-launcher-key') === key;
       b.setAttribute('aria-selected', active ? 'true' : 'false');
       b.classList.toggle('is-active', active);
     });
+    launcherIndicator.sync(animate);
   };
+
+  const launcherIndicator = attachSlidingIndicator(wrap, {
+    itemSelector: '[data-launcher-key]',
+    measureLabel: true,
+    axis: 'both',
+  });
+  bindRovingTabs(wrap, '[data-launcher-key]', (btn) => {
+    apply(btn.getAttribute('data-launcher-key') || 'tllegacy', true);
+  });
 
   wrap.addEventListener('click', (ev) => {
     const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-launcher-key]');
     if (!btn) return;
-    apply(btn.getAttribute('data-launcher-key') || 'tllegacy');
+    apply(btn.getAttribute('data-launcher-key') || 'tllegacy', true);
   });
-  apply('tllegacy');
+  apply('tllegacy', false);
 }
 
 function initCoopSimulator(): void {
@@ -560,26 +696,38 @@ function initCoopSimulator(): void {
     },
   };
 
-  const apply = (key: string) => {
+  const apply = (key: string, animate = true) => {
     const m = modes[key] || modes.pinggy;
     endpointEl.textContent = m.endpoint;
     transportEl.textContent = m.transport;
     detailEl.textContent = m.detail;
-    animateSwap(endpointEl, 'fade');
-    animateSwap(detailEl, 'y');
+    if (animate) {
+      animateSwap(endpointEl, 'fade');
+      animateSwap(detailEl, 'y');
+    }
     wrap.querySelectorAll<HTMLButtonElement>('[data-coop-mode]').forEach((b) => {
       const active = b.getAttribute('data-coop-mode') === key;
       b.setAttribute('aria-selected', active ? 'true' : 'false');
       b.classList.toggle('is-active', active);
     });
+    coopIndicator.sync(animate);
   };
+
+  const coopIndicator = attachSlidingIndicator(wrap, {
+    itemSelector: '[data-coop-mode]',
+    measureLabel: true,
+    axis: 'both',
+  });
+  bindRovingTabs(wrap, '[data-coop-mode]', (btn) => {
+    apply(btn.getAttribute('data-coop-mode') || 'pinggy', true);
+  });
 
   wrap.addEventListener('click', (ev) => {
     const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-coop-mode]');
     if (!btn) return;
-    apply(btn.getAttribute('data-coop-mode') || 'pinggy');
+    apply(btn.getAttribute('data-coop-mode') || 'pinggy', true);
   });
-  apply('pinggy');
+  apply('pinggy', false);
 }
 
 function initHomeSkinPreview(): void {
@@ -592,9 +740,29 @@ function initHomeSkinPreview(): void {
   let currentPose: 'idle' | 'walk' | 'run' = 'walk';
   let mounted = false;
 
+  const presetWrap = document.getElementById('sdHomeSkinPresets');
+  const modelGroup = document.getElementById('sdHomeSkinModelGroup');
+  const poseGroup = document.getElementById('sdHomeSkinPoseGroup');
+
+  const presetIndicator = attachSlidingIndicator(presetWrap, {
+    itemSelector: '[data-skin-preset]',
+    measureLabel: true,
+    axis: 'both',
+  });
+  const modelSlider = attachSlidingIndicator(modelGroup, {
+    itemSelector: '[data-skin-model]',
+    indicatorSelector: '.sd-sel-thumb',
+    axis: 'both',
+  });
+  const poseSlider = attachSlidingIndicator(poseGroup, {
+    itemSelector: '[data-skin-pose]',
+    indicatorSelector: '.sd-sel-thumb',
+    axis: 'both',
+  });
+
   const renderFallback = (mod: typeof import('./skinViewer')) => {
     const dataUrl = mod.generateProceduralSkinDataUrl(currentPreset);
-    stage.innerHTML = `<div style="text-align:center;padding:24px"><img src="${dataUrl}" alt="${currentPreset} 64x64 texture preview" style="width:96px;height:96px;image-rendering:pixelated;margin:0 auto 12px;border-radius:6px;border:1px solid var(--mc-bevel-light)"><div class="sd-mono" style="font-size:0.78rem;color:var(--mc-ink-body)">Lightweight 2D Preview · ${currentPreset}</div></div>`;
+    stage.innerHTML = `<div style="text-align:center;padding:24px"><img src="${dataUrl}" alt="${currentPreset} 64x64 texture preview" style="width:96px;height:96px;image-rendering:pixelated;margin:0 auto 12px;border-radius:8px;border:1px solid var(--border-strong)"><div class="sd-mono" style="font-size:0.8125rem;color:var(--text-secondary)">Lightweight 2D Preview · ${currentPreset}</div></div>`;
   };
 
   const ensureMounted = async () => {
@@ -606,8 +774,16 @@ function initHomeSkinPreview(): void {
     if (tier === 'lightweight') {
       renderFallback(mod);
     } else {
-      skinCtrl = await mod.mountSkinStage(stage, dataUrl, currentModel, tier);
-      if (!skinCtrl) renderFallback(mod);
+      skinCtrl = await mod.mountSkinStage(stage, dataUrl, currentModel, tier, {
+        studioEnvironment: true,
+        initialPose: currentPose,
+        initialAutoRotate: true,
+      });
+      if (!skinCtrl) {
+        renderFallback(mod);
+      } else {
+        skinCtrl.setPose(currentPose);
+      }
     }
 
     onQualityChange(async (next) => {
@@ -616,14 +792,13 @@ function initHomeSkinPreview(): void {
         skinCtrl = null;
         renderFallback(mod);
       } else if (!skinCtrl) {
-        const freshUrl = mod.generateProceduralSkinDataUrl(currentPreset);
-        skinCtrl = await mod.mountSkinStage(stage, freshUrl, currentModel, next);
+        const nextUrl = mod.generateProceduralSkinDataUrl(currentPreset);
+        skinCtrl = await mod.mountSkinStage(stage, nextUrl, currentModel, next, { studioEnvironment: true });
+        skinCtrl?.setPose(currentPose);
       }
     });
 
-    controls.addEventListener('click', async (ev) => {
-      const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('button');
-      if (!btn) return;
+    const applySkinControlBtn = (btn: HTMLButtonElement) => {
       const preset = btn.getAttribute('data-skin-preset') as SkinPresetKey | null;
       const model = btn.getAttribute('data-skin-model') as 'default' | 'slim' | null;
       const pose = btn.getAttribute('data-skin-pose') as 'idle' | 'walk' | 'run' | null;
@@ -631,20 +806,44 @@ function initHomeSkinPreview(): void {
       if (preset) {
         currentPreset = preset;
         const url = mod.generateProceduralSkinDataUrl(preset);
-        if (skinCtrl) await skinCtrl.setSkinUrl(url, currentModel);
+        if (skinCtrl) void skinCtrl.setSkinUrl(url, currentModel);
         else renderFallback(mod);
-        controls.querySelectorAll('[data-skin-preset]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        controls.querySelectorAll('[data-skin-preset]').forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        presetIndicator.sync(true);
       }
       if (model) {
         currentModel = model;
         skinCtrl?.setModel(model);
-        controls.querySelectorAll('[data-skin-model]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        controls.querySelectorAll('[data-skin-model]').forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        modelSlider.sync(true);
       }
       if (pose) {
         currentPose = pose;
         skinCtrl?.setPose(pose);
-        controls.querySelectorAll('[data-skin-pose]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        controls.querySelectorAll('[data-skin-pose]').forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        poseSlider.sync(true);
       }
+    };
+
+    bindRovingTabs(presetWrap, '[data-skin-preset]', (b) => applySkinControlBtn(b as HTMLButtonElement));
+    bindRovingTabs(modelGroup, '[data-skin-model]', (b) => applySkinControlBtn(b as HTMLButtonElement));
+    bindRovingTabs(poseGroup, '[data-skin-pose]', (b) => applySkinControlBtn(b as HTMLButtonElement));
+
+    controls.addEventListener('click', (ev) => {
+      const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (btn) applySkinControlBtn(btn);
     });
   };
 
@@ -655,22 +854,31 @@ function initHomeSkinPreview(): void {
         void ensureMounted();
       }
     },
-    { rootMargin: '250px 0px' }
+    { rootMargin: '640px 0px' }
   );
   io.observe(stage);
 }
 
 function initHome(): void {
-  void initHeroCoreStage();
-  initChaosToOrderToggle();
-  initShowcaseInspector();
-  initDependencyGraph();
-  initCrashDoctorSim();
-  initPerformanceStackExplorer();
-  initLauncherNetwork();
-  initCoopSimulator();
+  void initHeroAtmosphere();
+  initProductRevealShowcase();
   initHomeSkinPreview();
-  window.dispatchEvent(new CustomEvent('sculkdock:home-ready'));
+
+  const hydrateInteractiveSections = () => {
+    initDependencyGraph();
+    initCrashDoctorSim();
+    initPerformanceStackExplorer();
+    initLauncherNetwork();
+    initCoopSimulator();
+    window.dispatchEvent(new CustomEvent('sculkdock:home-ready'));
+  };
+
+  const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
+  if (typeof win.requestIdleCallback === 'function') {
+    win.requestIdleCallback(hydrateInteractiveSections, { timeout: 280 });
+  } else {
+    window.setTimeout(hydrateInteractiveSections, 120);
+  }
 }
 
 if (document.readyState === 'loading') {

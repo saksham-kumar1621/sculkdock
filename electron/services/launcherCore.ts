@@ -295,13 +295,14 @@ export function buildLaunchCliArguments(params: {
   const ramMB = Math.max(1024, Math.min(32768, Math.round(ramAllocationMB || 4096)));
   const finalArgs: string[] = [
     `-Xmx${ramMB}M`,
-    '-Xms512M',
+    `-Xms${Math.min(256, ramMB)}M`,
     '-XX:+UnlockExperimentalVMOptions',
     '-XX:+UseG1GC',
     '-XX:G1NewSizePercent=20',
-    '-XX:G1ReservePercent=20',
+    '-XX:G1ReservePercent=15',
     '-XX:MaxGCPauseMillis=50',
-    '-XX:G1HeapRegionSize=32M',
+    `-XX:G1HeapRegionSize=${ramMB <= 4096 ? '8M' : ramMB <= 8192 ? '16M' : '32M'}`,
+    '-XX:+CompactStrings',
   ];
 
   const jvmArgs = expandArgItems(merged.resolvedJvmArgs);

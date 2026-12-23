@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Minecraft FPS Optimization Guide — Sodium, Lithium & Low-End PCs | SculkDock</title>
-  <meta name="description" content="Understand how Sodium, Lithium, FerriteCore, Entity Culling, and Safe-GPU fallback reduce lag stutters on 4GB-16GB Windows PCs without misleading benchmark hype.">
+  <meta name="description" content="Understand how Sodium, Lithium, FerriteCore, Entity Culling, and Safe-GPU fallback reduce lag stutters on 4GB-16GB Windows PCs cleanly.">
   <meta name="author" content="Saksham">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://sculkdock.vercel.app/fps-booster-minecraft">
@@ -12,74 +12,111 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SculkDock">
   <meta property="og:title" content="Minecraft FPS Optimization Guide — Sodium, Lithium & Low-End PCs | SculkDock">
-  <meta property="og:description" content="Understand how Sodium, Lithium, FerriteCore, Entity Culling, and Safe-GPU fallback reduce lag stutters on 4GB-16GB Windows PCs without misleading benchmark hype.">
+  <meta property="og:description" content="Understand how Sodium, Lithium, FerriteCore, Entity Culling, and Safe-GPU fallback reduce lag stutters on 4GB-16GB Windows PCs cleanly.">
   <meta property="og:url" content="https://sculkdock.vercel.app/fps-booster-minecraft">
   <meta property="og:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Minecraft FPS Optimization Guide — Sodium, Lithium & Low-End PCs | SculkDock">
-  <meta name="twitter:description" content="Understand how Sodium, Lithium, FerriteCore, Entity Culling, and Safe-GPU fallback reduce lag stutters on 4GB-16GB Windows PCs without misleading benchmark hype.">
+  <meta name="twitter:description" content="Understand how Sodium, Lithium, FerriteCore, Entity Culling, and Safe-GPU fallback reduce lag stutters on 4GB-16GB Windows PCs cleanly.">
   <meta name="twitter:image" content="https://sculkdock.vercel.app/assets/screens/overview.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=VT323&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=optional" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=optional"></noscript>
   <link rel="stylesheet" href="./assets/v2/sculkdock.css">
   
 </head>
 <body data-page="guides">
-  <a href="#main-content" class="sd-skip-link mc-btn-green mc-btn--sm">Skip to content</a>
-  <div class="sd-progress-rail" aria-hidden="true"><div class="sd-progress-fill" id="sdScrollFill"></div><div class="mc-xp-notches"></div></div>
+  <a href="#main-content" class="sd-skip-link sd-btn sd-btn--primary sd-btn--sm">Skip to content</a>
+  <div class="sd-progress-rail" aria-hidden="true"><div class="sd-progress-fill" id="sdScrollFill"></div></div>
   <div class="sd-ambient-field" aria-hidden="true"></div>
   <div class="sd-ambient-grid" aria-hidden="true"></div>
 
-  <header class="sd-nav-wrap">
-    <div class="sd-shell sd-nav-inner">
-      <a href="/" class="sd-brand" aria-label="SculkDock Home">
-        <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
-        <span>
-          <span class="sd-brand-name">SCULKDOCK</span>
-          <span class="sd-brand-sub">v1.1.3 · Deepslate Engine</span>
-        </span>
-      </a>
+  <header class="sd-nav-shell">
+    <div class="sd-nav-wrap">
+      <div class="sd-nav-inner">
+        <a href="/" class="sd-brand" aria-label="SculkDock Home">
+          <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
+          <span class="sd-brand-lockup">
+            <span class="sd-brand-name">SculkDock</span>
+            <span class="sd-brand-sub">v1.2.0</span>
+          </span>
+        </a>
 
-      <nav class="sd-nav-links" aria-label="Primary navigation">
-        <a href="/" class="sd-nav-link">Overview</a>
+        <nav class="sd-nav-links" id="sdNavLinks" aria-label="Primary navigation">
+          <span class="sd-nav-indicator" id="sdNavIndicator" aria-hidden="true"></span>
+          <a href="/" class="sd-nav-link">Overview</a>
         <a href="/features" class="sd-nav-link">Features</a>
         <a href="/modpacks" class="sd-nav-link">Modpacks</a>
         <a href="/minecraft-skin-library" class="sd-nav-link">Skins</a>
         <a href="/tutorial" class="sd-nav-link">Tutorial</a>
         <a href="/guides" class="sd-nav-link" aria-current="page">Guides</a>
-      </nav>
+        </nav>
 
-      <div class="sd-nav-actions">
-        <button type="button" class="sd-quality-btn" data-cycle-quality title="Cycle visual motion quality (High, Balanced, Lightweight)">
-          <span class="sd-quality-dot" aria-hidden="true"></span>
-          <span data-quality-label>Motion: High</span>
-        </button>
-        <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="mc-btn mc-btn--sm sd-hide-xs" aria-label="SculkDock on GitHub">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-          <span>GitHub</span>
-        </a>
-        <a href="/download" class="mc-btn-green mc-btn--sm">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M21 15v4H3v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Download</span>
-        </a>
-        <button type="button" id="sdMobileBtn" class="sd-hamburger" aria-expanded="false" aria-controls="sdMobileDrawer" aria-label="Toggle navigation menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-        </button>
+        <div class="sd-nav-actions">
+          <button
+            type="button"
+            class="sd-quality-btn"
+            data-cycle-quality
+            data-tooltip="Switch motion level: High, Balanced, or Light"
+            title="Cycle visual motion quality (High, Balanced, Light)"
+          >
+            <span class="sd-quality-dot" aria-hidden="true"></span>
+            <span data-quality-label>Motion: High</span>
+          </button>
+          <a
+            href="https://github.com/saksham-kumar1621/sculkdock"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="sd-btn sd-btn--quiet sd-btn--sm sd-hide-xs"
+            aria-label="SculkDock on GitHub"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>GitHub</span>
+          </a>
+          <a href="/download" class="sd-btn sd-btn--primary sd-btn--sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download</span>
+          </a>
+          <button
+            type="button"
+            id="sdMobileBtn"
+            class="sd-hamburger"
+            aria-expanded="false"
+            aria-controls="sdMobileDrawer"
+            aria-label="Toggle navigation menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
+  <div id="sdMobileBackdrop" class="sd-mobile-backdrop" hidden aria-hidden="true"></div>
   <nav id="sdMobileDrawer" class="sd-mobile-drawer" aria-label="Mobile navigation" hidden>
-    <a href="/" class="sd-nav-link">Overview</a>
-      <a href="/features" class="sd-nav-link">Features</a>
-      <a href="/modpacks" class="sd-nav-link">Modpacks</a>
-      <a href="/minecraft-skin-library" class="sd-nav-link">Skins</a>
-      <a href="/tutorial" class="sd-nav-link">Tutorial</a>
-      <a href="/guides" class="sd-nav-link" aria-current="page">Guides</a>
-      <a href="/download" class="sd-nav-link">Download v1.1.3 (.exe)</a>
-    <div class="pt-3 mt-2 flex flex-wrap gap-2" style="border-top:2px solid #08090c">
-      <button type="button" class="mc-btn mc-btn--sm w-full" data-cycle-quality>
+    <div class="sd-mobile-drawer-head">
+      <span class="sd-kicker">Navigation</span>
+      <button type="button" id="sdMobileClose" class="sd-icon-btn" aria-label="Close navigation menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sd-mobile-drawer-links">
+      <a href="/" class="sd-mobile-link">Overview</a>
+      <a href="/features" class="sd-mobile-link">Features</a>
+      <a href="/modpacks" class="sd-mobile-link">Modpacks</a>
+      <a href="/minecraft-skin-library" class="sd-mobile-link">Skins</a>
+      <a href="/tutorial" class="sd-mobile-link">Tutorial</a>
+      <a href="/guides" class="sd-mobile-link" aria-current="page">Guides</a>
+      <a href="/download" class="sd-mobile-link">Download v1.2.0 (.exe)</a>
+    </div>
+    <div class="sd-mobile-drawer-foot">
+      <a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer" class="sd-btn sd-btn--secondary sd-btn--sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button type="button" class="sd-btn sd-btn--secondary sd-btn--sm" data-cycle-quality>
+        <span class="sd-quality-dot" aria-hidden="true"></span>
         <span data-quality-label>Motion: High</span>
       </button>
     </div>
@@ -87,119 +124,218 @@
 
   <main id="main-content" class="sd-main">
     
-    <section class="sd-scene sd-scene--hero sd-spatial-bay" aria-labelledby="fps-title">
-      <div class="sd-shell" data-plane="3">
-        <span class="mc-badge mc-badge--green"><svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="11" y="2" width="3" height="3" fill="#22d3ee"/><rect x="9" y="4" width="3" height="3" fill="#06b6d4"/><rect x="7" y="6" width="3" height="3" fill="#22d3ee"/><rect x="5" y="8" width="3" height="3" fill="#0891b2"/><rect x="3" y="8" width="2" height="2" fill="#78350f"/><rect x="6" y="11" width="2" height="2" fill="#78350f"/><rect x="2" y="12" width="2" height="2" fill="#92400e"/></svg><span>Optimization Mechanics · Transparent Guide</span></span>
-        <h1 id="fps-title" class="sd-display mt-4">SMOOTH FRAME PACING.<br>NO SNAKE-OIL CLAIMS.</h1>
-        <p class="sd-lead mt-4">
-          Real FPS depends on your CPU single-thread throughput, GPU driver efficiency, render distance, and shaders. Here is what open-source Fabric optimization mods alter inside the engine—and how SculkDock wires them cleanly.
-        </p>
+    <section class="sd-scene sd-doc-header" aria-labelledby="doc-title">
+      <div class="sd-shell sd-shell--wide">
+        <nav class="sd-breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/guides">Guides</a>
+          <span aria-hidden="true">/</span>
+          <span style="color:var(--text-primary)">Performance</span>
+        </nav>
 
-        <div class="sd-grid-3 mt-8">
-          <div class="mc-panel p-6" data-plane="4">
-            <h2 class="sd-h3">Sodium (Render Pipeline)</h2>
-            <p class="sd-copy mt-3" style="font-size:0.9rem">
-              Replaces legacy immediate-mode chunk rendering with modern vertex buffering and frustum culling to sharply reduce CPU draw-call overhead.
-            </p>
-          </div>
-          <div class="mc-panel p-6" data-plane="4">
-            <h2 class="sd-h3">Lithium & FerriteCore</h2>
-            <p class="sd-copy mt-3" style="font-size:0.9rem">
-              Lithium streamlines block physics and entity AI ticks while FerriteCore compacts internal blockstate structures so 4–8 GB systems swap less.
-            </p>
-          </div>
-          <div class="mc-panel p-6" data-plane="4">
-            <h2 class="sd-h3">Safe-GPU Mode (Intel iGPUs)</h2>
-            <p class="sd-copy mt-3" style="font-size:0.9rem">
-              In SculkDock v1.1.3, older Intel HD / WDDM drivers that fail Chromium hardware acceleration drop cleanly into software-rendered <code class="sd-mono">--safe-gpu</code> mode.
-            </p>
-          </div>
+        <div class="sd-meta-strip mt-4">
+          <span class="sd-meta-inline" style="color:var(--accent-primary)"><i class="sd-status-dot sd-status-dot--accent" aria-hidden="true"></i>Performance</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>2 min read</span>
         </div>
 
-        <div class="mc-panel p-6 mt-8" data-plane="2">
-          <h2 class="sd-h3">Recommended Starting Envelope by RAM</h2>
-          <div class="sd-table-wrap mt-4">
-            <table class="sd-table">
-              <thead>
-                <tr><th>System RAM</th><th>Suggested Heap (-Xmx)</th><th>Recommended Stack</th><th>Shaders Note</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>4 GB Total</td><td class="sd-mono" style="color:#55ff55">2 GB (-Xmx2G)</td><td>Sodium + Lithium + FerriteCore + Entity Culling</td><td>Keep shaders off to avoid OS paging spikes</td></tr>
-                <tr><td>8 GB Total</td><td class="sd-mono" style="color:#55ff55">3.5 – 4 GB</td><td>Pure FPS Stack + ImmediatelyFast + Mod Menu</td><td>Lightweight packs only at lowered shadow distance</td></tr>
-                <tr><td>16 GB+ Total</td><td class="sd-mono" style="color:#56f2e2">6 – 8 GB</td><td>Iris Shaders + Sodium + Lithium + FerriteCore</td><td>Complementary / BSL supported on discrete GPU</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <h1 id="doc-title" class="sd-display mt-3" style="max-width:22ch">FPS Optimization for Low-End PCs</h1>
+        <p class="sd-lead mt-3" style="max-width:68ch">Practical, transparent documentation explaining how open-source Fabric performance mods and safe -Xmx heap sizing stabilize frame pacing on 4–16 GB Windows systems.</p>
+        
+      <div class="sd-doc-cover-wrap mt-6">
+        <img src="./assets/art/guide-fps.webp" alt="FPS Optimization for Low-End PCs editorial illustration" width="1100" height="619" class="sd-doc-cover-img">
+      </div>
+      </div>
+    </section>
 
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a href="/download" class="mc-btn-green mc-btn--lg"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M21 15v4H3v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> <span>Download v1.1.3</span></a>
-          <a href="/modpacks" class="mc-btn-sculk mc-btn--lg">Open Modpacks Advisor</a>
+    <section class="sd-scene" style="padding-top:var(--space-2);padding-bottom:var(--space-8)">
+      <div class="sd-shell sd-shell--wide sd-doc-layout">
+        <article class="sd-doc-prose" data-doc-article>
+          
+      <section id="sodium-pipeline" class="sd-doc-section">
+        <h2 class="sd-doc-h2">
+          <span>Sodium & Render Pipeline Mechanics</span>
+          <a href="#sodium-pipeline" class="sd-anchor-link" aria-label="Link to Sodium & Render Pipeline Mechanics">#</a>
+        </h2>
+        
+      <p class="sd-copy">Real frame rate depends on your CPU single-thread throughput, GPU driver efficiency, simulation distance, and shader pass cost. Open-source Fabric optimization mods change specific bottlenecks rather than promising synthetic jumps.</p>
+      <div class="sd-doc-callout">
+        <strong style="color:var(--text-primary)">Sodium (Chunk Vertex Buffering)</strong>
+        <span style="font-size:0.9rem;color:var(--text-secondary)">Replaces legacy immediate-mode chunk rendering with modern vertex buffering and frustum culling to sharply cut CPU draw-call overhead.</span>
+      </div>
+      <div class="sd-doc-callout" style="border-left-color:var(--accent-secondary)">
+        <strong style="color:var(--text-primary)">Lithium &amp; FerriteCore</strong>
+        <span style="font-size:0.9rem;color:var(--text-secondary)">Lithium streamlines block physics and entity AI ticks while FerriteCore compacts internal blockstate structures so 4–8 GB Windows machines swap less.</span>
+      </div>
+    
+      </section>
+      <section id="ram-envelope" class="sd-doc-section">
+        <h2 class="sd-doc-h2">
+          <span>Recommended Starting Envelope by RAM</span>
+          <a href="#ram-envelope" class="sd-anchor-link" aria-label="Link to Recommended Starting Envelope by RAM">#</a>
+        </h2>
+        
+      <p class="sd-copy">Never allocate every gigabyte of physical RAM to Java. Leave headroom for Windows and GPU drivers using these tested starting targets:</p>
+      <div class="sd-table-wrap">
+        <table class="sd-table">
+          <thead>
+            <tr><th>System RAM</th><th>Suggested Heap (-Xmx)</th><th>Recommended Stack</th><th>Shaders Note</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>4 GB Total</td><td class="sd-mono" style="color:var(--accent-primary)">2 GB (-Xmx2G)</td><td>Sodium + Lithium + FerriteCore + Entity Culling</td><td>Keep shaders off to avoid OS paging spikes</td></tr>
+            <tr><td>8 GB Total</td><td class="sd-mono" style="color:var(--accent-primary)">3.5 – 4 GB</td><td>Pure FPS Stack + ImmediatelyFast + Mod Menu</td><td>Lightweight packs only at lowered shadow distance</td></tr>
+            <tr><td>16 GB+ Total</td><td class="sd-mono" style="color:var(--accent-primary)">6 – 8 GB</td><td>Iris Shaders + Sodium + Lithium + FerriteCore</td><td>Complementary / BSL supported on discrete GPU</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sd-doc-codeblock">
+        <div class="sd-doc-codeblock-head">
+          <span>Safe JVM Arguments (4 GB Laptop Example)</span>
+          <button type="button" class="sd-btn sd-btn--ghost sd-btn--sm" data-copy-text="-Xmx2G -Xms1G -XX:+UseG1GC" data-copied-label="Copied" style="min-height:26px;padding:2px 8px">Copy</button>
         </div>
+        <pre>-Xmx2G -Xms1G -XX:+UseG1GC</pre>
+      </div>
+    
+      </section>
+      <section id="safe-gpu" class="sd-doc-section">
+        <h2 class="sd-doc-h2">
+          <span>Safe-GPU Legacy Intel iGPU Fallback</span>
+          <a href="#safe-gpu" class="sd-anchor-link" aria-label="Link to Safe-GPU Legacy Intel iGPU Fallback">#</a>
+        </h2>
+        
+      <p class="sd-copy">On older Intel HD WDDM 1.x / 2.x laptop graphics adapters, Electron Chromium windows can freeze or display blank frames under broken GPU acceleration drivers.</p>
+      <div class="sd-doc-codeblock">
+        <div class="sd-doc-codeblock-head">
+          <span>SculkDock Safe-GPU Recovery Flag</span>
+          <button type="button" class="sd-btn sd-btn--ghost sd-btn--sm" data-copy-text="SculkDock.exe --safe-gpu" data-copied-label="Copied" style="min-height:26px;padding:2px 8px">Copy</button>
+        </div>
+        <pre>SculkDock.exe --safe-gpu</pre>
+      </div>
+      <p class="sd-copy">SculkDock v1.2.0 detects stalled hardware acceleration automatically and switches to SwiftShader <code class="sd-mono">--safe-gpu</code> fallback rendering without deleting mods or asking you to edit JSON configs by hand.</p>
+    
+      </section>
+          
+      <details class="sd-doc-shot">
+        <summary>
+          <span>Inspect Desktop Hardware Tuning UI</span>
+          <span class="sd-meta-inline" style="color:var(--accent-primary);font-size:0.82rem">Expand Screenshot</span>
+        </summary>
+        <div class="sd-app-frame mt-3">
+          <img src="./assets/screens/modpacks.png" alt="SculkDock Modpacks & Fit hardware performance tuning interface" width="1280" height="800" decoding="async">
+        </div>
+      </details>
+          
+      <div class="sd-doc-callout" style="border-left-color:var(--accent-secondary)">
+        <span class="sd-mono" style="font-size:0.78rem;color:var(--text-muted)">Related Documentation</span>
+        <div class="flex flex-wrap gap-3 mt-1">
+          <a href="/modpacks" class="sd-mono" style="font-size:0.86rem;color:var(--accent-primary)">Open Interactive Modpacks Advisor &rarr;</a><a href="/tlauncher-mod-installer" class="sd-mono" style="font-size:0.86rem;color:var(--accent-primary)">TLauncher & TL Legacy Setup &rarr;</a>
+        </div>
+      </div>
+
+          <nav class="sd-doc-pager" aria-label="Article navigation">
+            <a href="/guides" class="sd-doc-pager-link">
+              <span class="sd-mono" style="font-size:0.78rem;color:var(--text-muted)">&larr; Previous</span>
+              <strong style="color:var(--text-primary)">Guides Hub</strong>
+            </a>
+            <a href="/tlauncher-mod-installer" class="sd-doc-pager-link" style="text-align:right">
+              <span class="sd-mono" style="font-size:0.78rem;color:var(--accent-primary)">Next &rarr;</span>
+              <strong style="color:var(--text-primary)">TLauncher & TL Legacy Mod Setup</strong>
+            </a>
+          </nav>
+        </article>
+
+        <aside class="sd-doc-toc" aria-label="On this page">
+          <span class="sd-mono" style="font-size:0.78rem;color:var(--accent-primary)">On this page</span>
+          <a href="#sodium-pipeline" data-toc-link="sodium-pipeline">Sodium & Render Pipeline Mechanics</a><a href="#ram-envelope" data-toc-link="ram-envelope">Recommended Starting Envelope by RAM</a><a href="#safe-gpu" data-toc-link="safe-gpu">Safe-GPU Legacy Intel iGPU Fallback</a>
+          <div style="padding-top:10px;border-top:1px solid var(--border);display:grid;gap:6px">
+            <a href="/download" class="sd-btn sd-btn--primary sd-btn--sm" style="border-left:none;padding:0 14px;color:#061411">Download v1.2.0</a>
+            <a href="/guides" class="sd-text-btn sd-text-btn--muted" style="border-left:none;padding:4px 0;min-height:36px">&larr; All Guides</a>
+          </div>
+        </aside>
       </div>
     </section>
   
   </main>
 
   <footer class="sd-footer">
-    <div class="sd-shell">
+    <div class="sd-shell sd-shell--wide">
       <div class="sd-footer-grid">
-        <div>
+        <div class="sd-footer-brand">
           <a href="/" class="sd-brand">
-            <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="22" height="22"></span>
-            <span class="sd-brand-name">SCULKDOCK</span>
+            <span class="sd-brand-mark"><img src="./logo.svg" alt="" width="24" height="24"></span>
+            <span class="sd-brand-lockup">
+              <span class="sd-brand-name">SculkDock</span>
+              <span class="sd-brand-sub">v1.2.0</span>
+            </span>
           </a>
-          <p class="sd-copy mt-3" style="font-size:0.9rem;max-width:34ch">
-            Open-source Windows Minecraft mod engine, Crash Doctor diagnostics, optimization launcher, and Co-Op LAN relay suite.
+          <p class="sd-copy mt-3" style="font-size:0.9375rem;max-width:36ch;color:var(--text-secondary)">
+            Open-source Windows Minecraft Java mod engine featuring dependency resolution, Crash Doctor diagnostics, hardware tuning, and Co-Op LAN relays.
           </p>
-          <div class="flex flex-wrap gap-2 mt-4">
-            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="high" aria-pressed="false">High</button>
-            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="balanced" aria-pressed="false">Balanced</button>
-            <button type="button" class="sd-tab" style="font-size:0.68rem;padding:5px 9px" data-set-quality="lightweight" aria-pressed="false">Light</button>
+
+          <div class="sd-meta-strip mt-4">
+            <span class="sd-meta-inline"><i class="sd-status-dot sd-status-dot--accent" aria-hidden="true"></i>Release v1.2.0</span>
+            <span aria-hidden="true">·</span>
+            <span>2.81 MB</span>
+            <span aria-hidden="true">·</span>
+            <span>Windows x64</span>
+          </div>
+
+          <div class="sd-footer-motion mt-4">
+            <span class="sd-kicker">Motion</span>
+            <div class="sd-sel-group" id="sdFooterMotionGroup" role="group" aria-label="Motion preferences">
+              <span class="sd-sel-thumb" aria-hidden="true"></span>
+              <button type="button" class="sd-sel-btn" data-set-quality="high" aria-pressed="false">High</button>
+              <button type="button" class="sd-sel-btn" data-set-quality="balanced" aria-pressed="false">Balanced</button>
+              <button type="button" class="sd-sel-btn" data-set-quality="lightweight" aria-pressed="false">Light</button>
+            </div>
           </div>
         </div>
 
         <div>
-          <h3 class="sd-footer-title">Platform</h3>
+          <h3 class="sd-footer-title">Product</h3>
           <ul class="sd-footer-list">
             <li><a href="/">Overview</a></li>
             <li><a href="/features">Features Lab</a></li>
             <li><a href="/modpacks">Modpacks Advisor</a></li>
             <li><a href="/minecraft-skin-library">3D Skin Studio</a></li>
-            <li><a href="/download">Download v1.1.3</a></li>
+            <li><a href="/download">Download v1.2.0 (.exe)</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="sd-footer-title">Guides</h3>
+          <h3 class="sd-footer-title">Documentation</h3>
           <ul class="sd-footer-list">
             <li><a href="/tutorial">Interactive 7-Step Tutorial</a></li>
-            <li><a href="/guides">Documentation & Guides Hub</a></li>
+            <li><a href="/guides">Guides Hub</a></li>
             <li><a href="/fps-booster-minecraft">FPS Optimization Guide</a></li>
-            <li><a href="/tlauncher-mod-installer">TLauncher & TL Legacy Setup</a></li>
+            <li><a href="/tlauncher-mod-installer">TLauncher & TL Legacy Guide</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="sd-footer-title">Open Source</h3>
+          <h3 class="sd-footer-title">Open Source & Legal</h3>
           <ul class="sd-footer-list">
             <li><a href="https://github.com/saksham-kumar1621/sculkdock" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
-            <li><a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.1.3" target="_blank" rel="noopener noreferrer">Release v1.1.3</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">Release v1.2.0 Notes</a></li>
+            <li><a href="https://github.com/saksham-kumar1621/sculkdock/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></li>
             <li><a href="https://github.com/saksham-kumar1621/sculkdock/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security Policy</a></li>
             <li><a href="https://github.com/saksham-kumar1621/sculkdock/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a></li>
           </ul>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-4 mt-8 pt-6 sd-mono" style="border-top:2px solid #08090c;font-size:0.8rem;color:var(--mc-ink-muted)">
-        <span>SculkDock v1.1.3 · Built by ~One Saksham · MIT License</span>
-        <span>Not affiliated with Mojang Studios or Microsoft.</span>
+      <div class="sd-footer-bottom">
+        <span>SculkDock v1.2.0 · Built by ~One Saksham · Open-Source MIT License</span>
+        <span>Not an official Minecraft product. Not approved by or associated with Mojang Studios or Microsoft.</span>
       </div>
     </div>
   </footer>
 
+  <div id="sdToastRegion" class="sd-toast-region" aria-live="polite" aria-atomic="true"></div>
+
   <script type="module" src="./assets/v2/core.js"></script>
   
-  
+  <script type="module" src="./assets/v2/pages.js"></script>
 </body>
 </html>
