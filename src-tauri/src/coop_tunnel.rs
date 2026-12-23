@@ -76,7 +76,7 @@ impl CoopManager {
     }
 }
 
-fn extract_tcp_address(line: &str) -> Option<String> {
+pub(crate) fn extract_tcp_address(line: &str) -> Option<String> {
     if let Some(idx) = line.find("tcp://") {
         let rest = &line[idx + 6..];
         let token: String = rest

@@ -5,11 +5,14 @@ mod app_update;
 mod content_manager;
 mod coop_tunnel;
 mod crash_doctor;
+mod dialogs;
 mod friends;
+mod game_launcher;
 mod hardware;
 mod instances;
 mod local_server;
 mod mod_installer;
+mod modpacks;
 mod mods;
 mod runtime;
 mod settings;
@@ -18,6 +21,7 @@ mod system;
 mod vault_profiles;
 
 use coop_tunnel::CoopManager;
+use game_launcher::GameLauncherManager;
 use local_server::ServerManager;
 use tauri::{Manager, RunEvent, Window};
 
@@ -84,6 +88,7 @@ fn main() {
     let app = tauri::Builder::default()
         .manage(ServerManager::new())
         .manage(CoopManager::new())
+        .manage(GameLauncherManager::new())
         .invoke_handler(tauri::generate_handler![
             // Window Controls
             window_minimize,
@@ -100,14 +105,26 @@ fn main() {
             instances::external_launcher_detect,
             instances::external_launcher_launch,
             instances::launcher_get_versions,
+            // Native Rust Minecraft Game Launcher
+            game_launcher::launcher_get_progress,
+            game_launcher::launcher_get_logs,
+            game_launcher::launcher_clear_logs,
+            game_launcher::launcher_launch,
+            game_launcher::launcher_stop,
             // Installed Mods
             mods::mods_get_installed,
             mods::mods_toggle,
             mods::mods_uninstall,
             mods::mods_open_folder,
-            // Modrinth Installer & Content Packs
+            // Modrinth Installer, Modpacks (.mrpack / SD1:) & Content Packs
             mod_installer::installer_install_mod,
             mod_installer::content_install_pack,
+            modpacks::modpacks_export_share_code,
+            modpacks::modpacks_export_mrpack_dialog,
+            modpacks::modpacks_inspect_share_code,
+            modpacks::modpacks_inspect_mrpack_path,
+            modpacks::modpacks_pick_and_inspect_mrpack,
+            modpacks::modpacks_install_from_source,
             content_manager::content_get_shader_status,
             content_manager::content_get_installed_packs,
             content_manager::content_toggle_pack,
@@ -116,17 +133,30 @@ fn main() {
             content_manager::content_delete_pack,
             // Vault Profiles & SHA-256 Snapshots
             vault_profiles::profiles_get_state,
+            vault_profiles::profiles_create,
+            vault_profiles::profiles_switch,
+            vault_profiles::profiles_delete,
             vault_profiles::profiles_create_snapshot,
             vault_profiles::profiles_restore_snapshot,
             vault_profiles::profiles_delete_snapshot,
             vault_profiles::profiles_prune_snapshots,
-            // Java Runtime Detector & Binder
+            // Java Runtime Detector, Binder & Loader Auto-Installer
             runtime::runtime_get_environment_status,
             runtime::runtime_bind_java,
-            // Skins Texture Proxy & Pack Status
+            runtime::runtime_get_loader_versions,
+            runtime::runtime_install_loader,
+            // Native Windows File/Folder Pickers
+            dialogs::instances_select_folder,
+            dialogs::external_launcher_pick_exe,
+            dialogs::local_server_pick_datapacks,
+            dialogs::skins_import_local,
+            dialogs::skins_save_png,
+            // Skins Texture Proxy, Mojang Lookup & Resource Pack Applier
             skins::skins_get_applied_status,
             skins::skins_remove_applied_pack,
             skins::skins_fetch_texture,
+            skins::skins_lookup_username,
+            skins::skins_apply_resource_pack,
             // Crash Doctor
             crash_doctor::doctor_scan_health,
             crash_doctor::doctor_apply_fix,
@@ -138,6 +168,10 @@ fn main() {
             friends::friends_update_profile,
             friends::friends_configure_relay,
             friends::friends_remove_friend,
+            friends::friends_export_my_card,
+            friends::friends_ping_friend,
+            friends::friends_add_from_input,
+            friends::friends_sync_relay,
             // Offline Accounts
             accounts::accounts_get_state,
             accounts::accounts_add_offline,
@@ -149,6 +183,7 @@ fn main() {
             system::system_open_external,
             system::system_get_memory_stats,
             system::system_trim_memory,
+            system::system_open_landing_page,
             // Co-Op TCP Tunnel & SLP Pinger
             coop_tunnel::coop_get_tools_status,
             coop_tunnel::coop_detect_lan_ports,
@@ -189,4 +224,98 @@ fn main() {
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use base64::{engine::general_purpose::STANDARD, Engine as _};
+    use serde_json::json;
+
+    #[test]
+    fn extracts_modern_and_classic_mc_versions() {
+        assert_eq!(instances::extract_mc_version("fabric-loader-0.20.1-26.3"), Some("26.3".into()));
+        assert_eq!(instances::extract_mc_version("26.4.1"), Some("26.4.1".into()));
+        assert_eq!(instances::extract_mc_version("fabric-loader-0.16.9-1.21.4"), Some("1.21.4".into()));
+        assert_eq!(instances::extract_mc_version("1.12.2-forge-14.23.5"), Some("1.12.2".into()));
+        assert_eq!(instances::extract_mc_version("lz4-java-99.10.1"), None);
+    }
+
+    #[test]
+    fn converts_maven_coords_to_paths() {
+        assert_eq!(
+            game_launcher::maven_to_rel_path("net.fabricmc:fabric-loader:0.20.1"),
+            Some("net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar".into())
+        );
+        assert_eq!(
+            game_launcher::maven_to_rel_path("org.lwjgl:lwjgl:3.3.3:natives-windows"),
+            Some("org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-windows.jar".into())
+        );
+    }
+
+    #[test]
+    fn evaluates_mojang_windows_rules() {
+        let mac_only = vec![json!({ "action": "allow", "os": { "name": "osx" } })];
+        let win_allow = vec![json!({ "action": "allow", "os": { "name": "windows" } })];
+        let allow_except_linux = vec![
+            json!({ "action": "allow" }),
+            json!({ "action": "disallow", "os": { "name": "linux" } }),
+        ];
+        assert!(!game_launcher::is_mojang_rule_allowed(Some(&mac_only)));
+        assert!(game_launcher::is_mojang_rule_allowed(Some(&win_allow)));
+        assert!(game_launcher::is_mojang_rule_allowed(Some(&allow_except_linux)));
+    }
+
+    #[test]
+    fn parses_pinggy_and_bore_addresses() {
+        assert_eq!(
+            coop_tunnel::extract_tcp_address("tcp://rnabc-123.a.free.pinggy.link:41892"),
+            Some("rnabc-123.a.free.pinggy.link:41892".into())
+        );
+        assert_eq!(
+            coop_tunnel::extract_tcp_address("listening at bore.pub:35120"),
+            Some("bore.pub:35120".into())
+        );
+        assert_eq!(coop_tunnel::extract_tcp_address("random ssh log line"), None);
+    }
+
+    #[test]
+    fn generates_deterministic_offline_uuids() {
+        let u1 = accounts::offline_uuid("Saksham");
+        let u2 = accounts::offline_uuid("Saksham");
+        let u3 = accounts::offline_uuid("saksham");
+        assert_eq!(u1, u2);
+        assert_ne!(u1, u3); // Minecraft offline UUIDs are case-sensitive
+        assert_eq!(u1.len(), 36);
+    }
+
+    #[test]
+    fn roundtrips_sd1_share_code() {
+        let manifest = json!({
+            "formatVersion": 1,
+            "game": "minecraft",
+            "versionId": "1.0.0",
+            "name": "TestPack",
+            "dependencies": { "minecraft": "26.3", "fabric-loader": "0.20.1" },
+            "files": []
+        });
+        let code = format!("SD1:{}", STANDARD.encode(serde_json::to_vec(&manifest).unwrap()));
+        let preview = modpacks::modpacks_inspect_share_code(code).unwrap();
+        assert_eq!(preview["gameVersion"], "26.3");
+        assert_eq!(preview["loader"], "fabric");
+        assert_eq!(preview["sourceType"], "share-code");
+    }
+
+    #[test]
+    fn detects_real_local_instances_and_hardware() {
+        let hw = hardware::hardware_get_profile();
+        assert!(hw["totalRamGB"].as_f64().unwrap() >= 1.0);
+        assert!(hw["warnings"].is_array());
+        assert!(hw["highlights"].is_array());
+        let insts = instances::instances_scan();
+        for inst in insts {
+            assert!(inst["availableVersions"].is_array());
+            assert!(inst["detectedLoader"].is_string());
+        }
+    }
 }

@@ -169,3 +169,121 @@ pub fn runtime_bind_java(root_path: String, java_exe_path: String) -> Result<Vec
         .map_err(|e| e.to_string())?;
     Ok(updated)
 }
+
+#[tauri::command]
+pub async fn runtime_get_loader_versions(loader: String, game_version: String) -> Result<Vec<Value>, String> {
+    let client = reqwest::Client::builder()
+        .user_agent("SculkDock-Rust/1.2.2")
+        .build()
+        .map_err(|e| e.to_string())?;
+    let url = match loader.to_lowercase().as_str() {
+        "fabric" => format!("https://meta.fabricmc.net/v2/versions/loader/{}", game_version),
+        "quilt" => format!("https://meta.quiltmc.org/v3/versions/loader/{}", game_version),
+        _ => return Ok(Vec::new()),
+    };
+    let resp = client.get(&url).send().await.map_err(|e| e.to_string())?;
+    if !resp.status().is_success() {
+        return Ok(Vec::new());
+    }
+    let list: Vec<Value> = resp.json().await.map_err(|e| e.to_string())?;
+    let out = list
+        .iter()
+        .take(25)
+        .filter_map(|item| {
+            let ver = item.pointer("/loader/version").and_then(|v| v.as_str())?;
+            let stable = item
+                .pointer("/loader/stable")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(true);
+            Some(json!({
+                "loader": loader.to_lowercase(),
+                "version": ver,
+                "stable": stable
+            }))
+        })
+        .collect();
+    Ok(out)
+}
+
+#[tauri::command]
+pub async fn runtime_install_loader(options: Value) -> Result<Value, String> {
+    let root_path = options
+        .get("rootPath")
+        .and_then(|v| v.as_str())
+        .ok_or("Missing rootPath")?;
+    let loader = options
+        .get("loader")
+        .and_then(|v| v.as_str())
+        .unwrap_or("fabric")
+        .to_lowercase();
+    let game_version = options
+        .get("gameVersion")
+        .and_then(|v| v.as_str())
+        .ok_or("Missing gameVersion")?;
+    let requested_ver = options.get("loaderVersion").and_then(|v| v.as_str());
+
+    if loader != "fabric" && loader != "quilt" {
+        return Err(format!(
+            "Auto-install for {} is not yet supported in Rust mode (use Fabric or Quilt, or install via external launcher).",
+            loader
+        ));
+    }
+
+    let client = reqwest::Client::builder()
+        .user_agent("SculkDock-Rust/1.2.2")
+        .build()
+        .map_err(|e| e.to_string())?;
+
+    let chosen_ver = if let Some(v) = requested_ver.filter(|s| !s.is_empty()) {
+        v.to_string()
+    } else {
+        let versions = runtime_get_loader_versions(loader.clone(), game_version.to_string()).await?;
+        versions
+            .iter()
+            .find(|i| i.get("stable").and_then(|v| v.as_bool()) == Some(true))
+            .or_else(|| versions.first())
+            .and_then(|i| i.get("version").and_then(|v| v.as_str()))
+            .ok_or_else(|| format!("No {} loader builds found for Minecraft {}.", loader, game_version))?
+            .to_string()
+    };
+
+    let profile_url = if loader == "quilt" {
+        format!(
+            "https://meta.quiltmc.org/v3/versions/loader/{}/{}/profile/json",
+            game_version, chosen_ver
+        )
+    } else {
+        format!(
+            "https://meta.fabricmc.net/v2/versions/loader/{}/{}/profile/json",
+            game_version, chosen_ver
+        )
+    };
+    let resp = client.get(&profile_url).send().await.map_err(|e| e.to_string())?;
+    if !resp.status().is_success() {
+        return Err(format!("Failed downloading {} profile (HTTP {}).", loader, resp.status()));
+    }
+    let profile_json: Value = resp.json().await.map_err(|e| e.to_string())?;
+    let profile_id = profile_json
+        .get("id")
+        .and_then(|v| v.as_str())
+        .map(String::from)
+        .unwrap_or_else(|| format!("{}-loader-{}-{}", loader, chosen_ver, game_version));
+
+    let dest = PathBuf::from(root_path)
+        .join("versions")
+        .join(&profile_id)
+        .join(format!("{}.json", profile_id));
+    if let Some(parent) = dest.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    fs::write(&dest, serde_json::to_string_pretty(&profile_json).unwrap_or_default())
+        .map_err(|e| e.to_string())?;
+
+    Ok(json!({
+        "success": true,
+        "profileId": profile_id,
+        "loader": loader,
+        "gameVersion": game_version,
+        "message": format!("Installed {} {} for Minecraft {}.", loader, chosen_ver, game_version)
+    }))
+}

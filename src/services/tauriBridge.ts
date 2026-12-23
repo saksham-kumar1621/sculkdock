@@ -10,6 +10,8 @@ import type {
   DetectedExternalLauncher,
   DownloadItem,
   HealthScanReport,
+  LaunchGameRequest,
+  LauncherProgressState,
   LocalServerStartResult,
   LocalServerState,
   LocalServerWorldConfig,
@@ -43,6 +45,7 @@ export function initializeTauriBridge(): boolean {
       ...baseApi.instances,
       getAll: (): Promise<MinecraftInstance[]> => invoke('instances_get_all'),
       scan: (): Promise<MinecraftInstance[]> => invoke('instances_scan'),
+      selectFolder: (): Promise<string | null> => invoke('instances_select_folder'),
       analyzeFolder: (folderPath: string): Promise<MinecraftInstance | null> =>
         invoke('instances_analyze_folder', { folderPath }),
     },
@@ -130,6 +133,28 @@ export function initializeTauriBridge(): boolean {
           loader: loader || null,
           gameVersion: gameVersion || null,
         }),
+      create: (
+        rootPath: string,
+        name: string,
+        loader: ModLoader,
+        gameVersion: string,
+        cloneActiveMods: boolean
+      ) =>
+        invoke('profiles_create', {
+          rootPath,
+          name,
+          loader,
+          gameVersion,
+          cloneActiveMods,
+        }),
+      switchProfile: (rootPath: string, profileId: string, maxSnapshots?: number) =>
+        invoke('profiles_switch', {
+          rootPath,
+          profileId,
+          maxSnapshots: maxSnapshots || null,
+        }),
+      deleteProfile: (rootPath: string, profileId: string) =>
+        invoke('profiles_delete', { rootPath, profileId }),
       createSnapshot: (
         rootPath: string,
         label: string,
@@ -155,6 +180,9 @@ export function initializeTauriBridge(): boolean {
         invoke('runtime_get_environment_status', { rootPath, activeGameVersion }),
       bindJava: (rootPath: string, javaExePath: string) =>
         invoke('runtime_bind_java', { rootPath, javaExePath }),
+      getLoaderVersions: (loader: string, gameVersion: string) =>
+        invoke('runtime_get_loader_versions', { loader, gameVersion }),
+      installLoader: (options: any) => invoke('runtime_install_loader', { options }),
     },
     skins: {
       ...baseApi.skins,
@@ -162,6 +190,22 @@ export function initializeTauriBridge(): boolean {
       removeAppliedPack: (rootPath: string) => invoke('skins_remove_applied_pack', { rootPath }),
       fetchTexture: (textureUrl: string): Promise<string> =>
         invoke('skins_fetch_texture', { textureUrl }),
+      lookupUsername: (username: string) => invoke('skins_lookup_username', { username }),
+      importLocal: () => invoke('skins_import_local'),
+      savePng: (dataUrl: string, suggestedName: string) =>
+        invoke('skins_save_png', { dataUrl, suggestedName }),
+      applyResourcePack: (
+        rootPath: string,
+        dataUrl: string,
+        skinName: string,
+        variant: string
+      ) =>
+        invoke('skins_apply_resource_pack', {
+          rootPath,
+          dataUrl,
+          skinName,
+          variant,
+        }),
     },
     doctor: {
       ...baseApi.doctor,
@@ -190,6 +234,41 @@ export function initializeTauriBridge(): boolean {
       configureRelay: (relayUrl: string) => invoke('friends_configure_relay', { relayUrl }),
       removeFriend: (friendCode: string, alsoBlock = false) =>
         invoke('friends_remove_friend', { friendCode, alsoBlock }),
+      exportMyCard: (liveBundle?: any) =>
+        invoke('friends_export_my_card', { liveBundle: liveBundle || null }),
+      pingFriend: (friendCode: string) => invoke('friends_ping_friend', { friendCode }),
+      addFromInput: (rawInput: string) => invoke('friends_add_from_input', { rawInput }),
+      syncRelay: () => invoke('friends_sync_relay'),
+    },
+    modpacks: {
+      ...baseApi.modpacks,
+      exportShareCode: (
+        rootPath: string,
+        options: any,
+        loader: string,
+        gameVersion: string
+      ) => invoke('modpacks_export_share_code', { rootPath, options, loader, gameVersion }),
+      exportMrpackDialog: (
+        rootPath: string,
+        options: any,
+        loader: string,
+        gameVersion: string
+      ) => invoke('modpacks_export_mrpack_dialog', { rootPath, options, loader, gameVersion }),
+      inspectShareCode: (shareCode: string) =>
+        invoke('modpacks_inspect_share_code', { shareCode }),
+      inspectMrpackPath: (filePath: string) =>
+        invoke('modpacks_inspect_mrpack_path', { filePath }),
+      pickAndInspectMrpack: () => invoke('modpacks_pick_and_inspect_mrpack'),
+      installFromSource: (
+        sourceKeyOrPath: string,
+        rootPath: string,
+        installOptions: any
+      ) =>
+        invoke('modpacks_install_from_source', {
+          sourceKeyOrPath,
+          rootPath,
+          installOptions,
+        }),
     },
     accounts: {
       ...baseApi.accounts,
@@ -210,17 +289,59 @@ export function initializeTauriBridge(): boolean {
     externalLauncher: {
       ...baseApi.externalLauncher,
       detect: (): Promise<DetectedExternalLauncher[]> => invoke('external_launcher_detect'),
+      pickExe: async (): Promise<DetectedExternalLauncher | null> => {
+        const picked = await invoke<DetectedExternalLauncher | null>('external_launcher_pick_exe');
+        if (picked) {
+          await invoke('settings_save', { patch: { customLauncherExePath: picked.exePath } }).catch(() => {});
+        }
+        return picked;
+      },
       launch: (exePath: string) => invoke('external_launcher_launch', { exePath }),
     },
     launcher: {
       ...baseApi.launcher,
       getVersions: (rootPath: string) => invoke('launcher_get_versions', { rootPath }),
+      getProgress: (): Promise<LauncherProgressState> => invoke('launcher_get_progress'),
+      getLogs: (): Promise<string[]> => invoke('launcher_get_logs'),
+      clearLogs: (): Promise<void> => invoke('launcher_clear_logs'),
+      launch: (request: LaunchGameRequest): Promise<LauncherProgressState> =>
+        invoke('launcher_launch', { request }),
+      stop: (): Promise<LauncherProgressState> => invoke('launcher_stop'),
+      onProgressChange: (callback: (state: LauncherProgressState) => void) => {
+        let active = true;
+        let unlistenFn: (() => void) | null = null;
+        listen<LauncherProgressState>('launcher:progress', (event) => {
+          if (active) callback(event.payload);
+        }).then((fn) => {
+          if (active) unlistenFn = fn;
+          else fn();
+        });
+        return () => {
+          active = false;
+          if (unlistenFn) unlistenFn();
+        };
+      },
+      onConsoleLog: (callback: (line: string) => void) => {
+        let active = true;
+        let unlistenFn: (() => void) | null = null;
+        listen<string>('launcher:log', (event) => {
+          if (active) callback(event.payload);
+        }).then((fn) => {
+          if (active) unlistenFn = fn;
+          else fn();
+        });
+        return () => {
+          active = false;
+          if (unlistenFn) unlistenFn();
+        };
+      },
     },
     system: {
       ...baseApi.system,
       openExternal: (url: string): Promise<void> => invoke('system_open_external', { url }),
       getMemoryStats: (): Promise<AppMemoryStats> => invoke('system_get_memory_stats'),
       trimMemory: (): Promise<AppMemoryStats> => invoke('system_trim_memory'),
+      openLandingPage: (): Promise<string> => invoke('system_open_landing_page'),
     },
     coop: {
       ...baseApi.coop,
@@ -262,7 +383,7 @@ export function initializeTauriBridge(): boolean {
         invoke('local_server_save_world', { config }),
       deleteWorld: (worldId: string): Promise<boolean> =>
         invoke('local_server_delete_world', { worldId }),
-      pickDatapacks: async (): Promise<string[]> => [],
+      pickDatapacks: (): Promise<string[]> => invoke('local_server_pick_datapacks'),
       openWorldFolder: (worldId: string): Promise<boolean> =>
         invoke('local_server_open_world_folder', { worldId }),
       getState: (): Promise<LocalServerState> => invoke('local_server_get_state'),

@@ -28,7 +28,7 @@ fn hash_id(path: &Path) -> String {
 }
 
 /// Extract MC version matching both 1.x(.x) and 26.x(.x) — never inspects libraries!
-fn extract_mc_version(s: &str) -> Option<String> {
+pub(crate) fn extract_mc_version(s: &str) -> Option<String> {
     let bytes = s.as_bytes();
     let mut i = 0;
     while i < bytes.len() {

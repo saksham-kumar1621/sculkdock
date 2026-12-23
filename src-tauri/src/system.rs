@@ -54,3 +54,10 @@ pub fn system_trim_memory() -> Value {
     // Rust backend holds zero bloated Node/V8 heap — return fresh live stats immediately
     system_get_memory_stats()
 }
+
+#[tauri::command]
+pub fn system_open_landing_page() -> Result<String, String> {
+    let url = "https://sculkdock.vercel.app/";
+    open::that(url).map_err(|e| e.to_string())?;
+    Ok(url.into())
+}

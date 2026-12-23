@@ -11,7 +11,7 @@ fn accounts_path() -> PathBuf {
     PathBuf::from(app_data).join("SculkDock").join("sculkdock-accounts.json")
 }
 
-fn offline_uuid(username: &str) -> String {
+pub(crate) fn offline_uuid(username: &str) -> String {
     let mut h = Sha1::new();
     h.update(format!("OfflinePlayer:{}", username).as_bytes());
     let b = h.finalize();

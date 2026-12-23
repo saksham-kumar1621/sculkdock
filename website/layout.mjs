@@ -1,13 +1,13 @@
 import { MC_ICONS } from './mcIcons.mjs';
 
 export const RELEASE = {
-  version: '1.2.1',
-  sizeMB: '2.81 MB',
-  sizeBytes: '2,951,006 bytes',
-  sha256: '9C165F07A2C23AFCEB941254B3BF689CB93ABCE9CE06353210A233C3DC4D8D16',
-  exeName: 'SculkDock-Setup-1.2.1.exe',
-  downloadUrl: 'https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.2.1/SculkDock-Setup-1.2.1.exe',
-  releaseUrl: 'https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.2.1',
+  version: '1.2.2',
+  sizeMB: '2.96 MB',
+  sizeBytes: '3,104,161 bytes',
+  sha256: '9727A04EFC0F7834D8233CEAF53688E8E96B0A17A016CB5A35DF1E3838AE995F',
+  exeName: 'SculkDock-Setup-1.2.2.exe',
+  downloadUrl: 'https://github.com/saksham-kumar1621/sculkdock/releases/download/v1.2.2/SculkDock-Setup-1.2.2.exe',
+  releaseUrl: 'https://github.com/saksham-kumar1621/sculkdock/releases/tag/v1.2.2',
   repoUrl: 'https://github.com/saksham-kumar1621/sculkdock',
   scanRepoUrl: 'https://www.scanrepo.dev/scan/github/saksham-kumar1621/sculkdock',
   siteUrl: 'https://sculkdock.vercel.app',

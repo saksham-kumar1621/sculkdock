@@ -1,6 +1,6 @@
 [package]
 name = "sculkdock"
-version = "1.2.1"
+version = "1.2.2"
 description = "SculkDock — Ultra-Low-RAM Rust Minecraft Mod Manager, Launcher & Offline Co-Op Server"
 authors = ["Saksham"]
 edition = "2021"
@@ -22,6 +22,7 @@ sysinfo = "0.33"
 futures-util = "0.3"
 open = "5"
 walkdir = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [profile.release]
 opt-level = "z"
