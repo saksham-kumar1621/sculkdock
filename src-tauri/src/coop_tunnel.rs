@@ -76,9 +76,30 @@ impl CoopManager {
     }
 }
 
+pub(crate) fn strip_ansi_sequences(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut chars = s.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '\x1b' {
+            if chars.peek() == Some(&'[') {
+                chars.next();
+                for nc in chars.by_ref() {
+                    if nc.is_ascii_alphabetic() {
+                        break;
+                    }
+                }
+            }
+            continue;
+        }
+        out.push(c);
+    }
+    out
+}
+
 pub(crate) fn extract_tcp_address(line: &str) -> Option<String> {
-    if let Some(idx) = line.find("tcp://") {
-        let rest = &line[idx + 6..];
+    let clean = strip_ansi_sequences(line);
+    if let Some(idx) = clean.find("tcp://") {
+        let rest = &clean[idx + 6..];
         let token: String = rest
             .chars()
             .take_while(|c| c.is_ascii_alphanumeric() || *c == '.' || *c == '-' || *c == ':')
@@ -87,8 +108,8 @@ pub(crate) fn extract_tcp_address(line: &str) -> Option<String> {
             return Some(token);
         }
     }
-    if let Some(idx) = line.find("bore.pub:") {
-        let rest = &line[idx..];
+    if let Some(idx) = clean.find("bore.pub:") {
+        let rest = &clean[idx..];
         let token: String = rest
             .chars()
             .take_while(|c| c.is_ascii_alphanumeric() || *c == '.' || *c == ':')
@@ -98,6 +119,28 @@ pub(crate) fn extract_tcp_address(line: &str) -> Option<String> {
         }
     }
     None
+}
+
+fn ensure_empty_askpass_script() -> Result<PathBuf, String> {
+    let dir = std::env::temp_dir().join("sculkdock-ssh");
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    #[cfg(windows)]
+    let script = {
+        let p = dir.join("askpass-empty.cmd");
+        fs::write(&p, "@echo off\r\necho.\r\n").map_err(|e| e.to_string())?;
+        p
+    };
+    #[cfg(not(windows))]
+    let script = {
+        use std::os::unix::fs::PermissionsExt;
+        let p = dir.join("askpass-empty.sh");
+        fs::write(&p, "#!/bin/sh\necho \"\"\n").map_err(|e| e.to_string())?;
+        let mut perms = fs::metadata(&p).map_err(|e| e.to_string())?.permissions();
+        perms.set_mode(0o700);
+        fs::set_permissions(&p, perms).map_err(|e| e.to_string())?;
+        p
+    };
+    Ok(script)
 }
 
 fn write_varint(buf: &mut Vec<u8>, mut val: u32) {
@@ -329,22 +372,46 @@ pub async fn coop_start_tunnel(
             .arg("bore.pub");
         c
     } else {
+        let askpass_path = ensure_empty_askpass_script()?;
         let mut c = Command::new("ssh");
-        let target = if let Some(tok) = pinggy_token.filter(|t| !t.trim().is_empty()) {
-            format!("{}@a.pinggy.io", tok.trim())
+        let clean_tok = pinggy_token.filter(|t| !t.trim().is_empty());
+        let (target, expires) = if let Some(ref tok) = clean_tok {
+            (format!("{}+tcp@a.pinggy.io", tok.trim()), None)
         } else {
-            "qr+tcp@free.pinggy.io".to_string()
+            ("qr+tcp@free.pinggy.io".to_string(), Some(60))
         };
-        c.arg("-p")
+        {
+            let mut st = mgr.state.lock().await;
+            st.expires_in_minutes = expires;
+        }
+        c.arg("-T")
+            .arg("-p")
             .arg("443")
             .arg("-o")
             .arg("PubkeyAuthentication=no")
             .arg("-o")
+            .arg("PreferredAuthentications=keyboard-interactive,password")
+            .arg("-o")
             .arg("StrictHostKeyChecking=no")
             .arg("-o")
-            .arg("ServerAliveInterval=30")
-            .arg("-R0:127.0.0.1:".to_owned() + &local_port.to_string())
-            .arg(target);
+            .arg(if cfg!(windows) {
+                "UserKnownHostsFile=NUL"
+            } else {
+                "UserKnownHostsFile=/dev/null"
+            })
+            .arg("-o")
+            .arg("ServerAliveInterval=15")
+            .arg("-o")
+            .arg("ServerAliveCountMax=3")
+            .arg("-o")
+            .arg("ExitOnForwardFailure=yes")
+            .arg("-o")
+            .arg("ConnectTimeout=10")
+            .arg(format!("-R0:127.0.0.1:{}", local_port))
+            .arg(target)
+            .env("SSH_ASKPASS", &askpass_path)
+            .env("SSH_ASKPASS_REQUIRE", "force")
+            .env("DISPLAY", "none:0");
         c
     };
 
@@ -412,11 +479,37 @@ pub async fn coop_start_tunnel(
     spawn_reader(stdout, None, mgr.state.clone(), app.clone());
     spawn_reader(None, stderr, mgr.state.clone(), app.clone());
 
-    // Wait up to 8s for public tcp:// address to appear
-    for _ in 0..16 {
+    // Wait up to 14s for public tcp:// address to appear
+    let mut found_online = false;
+    for _ in 0..28 {
         tokio::time::sleep(std::time::Duration::from_millis(500)).await;
         if mgr.state.lock().await.public_address.is_some() {
+            found_online = true;
             break;
+        }
+        // Check if ssh/bore exited early
+        let exited = {
+            let mut guard = mgr.child.lock().await;
+            match guard.as_mut() {
+                Some(ch) => matches!(ch.try_wait(), Ok(Some(_))),
+                None => true,
+            }
+        };
+        if exited {
+            break;
+        }
+    }
+
+    if !found_online {
+        let mut st = mgr.state.lock().await;
+        if st.public_address.is_none() && st.status == "connecting" {
+            st.status = "error".into();
+            st.error = Some(
+                "Timed out waiting for Pinggy public TCP link. Click Retry Tunnel or check your internet connection.".into()
+            );
+            let snap = st.clone();
+            drop(st);
+            let _ = app.emit("coop:state", snap);
         }
     }
 

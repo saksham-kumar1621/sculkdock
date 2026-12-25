@@ -1284,10 +1284,21 @@ export const LocalServerView: React.FC<LocalServerViewProps> = ({
                     FRIENDS (Public Tunnel IP)
                   </div>
                   <div className="font-mono text-sm font-bold text-white truncate mt-0.5">
-                    {friendPublicAddr || 'Start with Auto-Tunnel enabled'}
+                    {friendPublicAddr
+                      ? friendPublicAddr
+                      : tunnelState.status === 'connecting'
+                        ? 'Starting public TCP tunnel...'
+                        : tunnelState.status === 'error'
+                          ? 'Tunnel failed — click Retry'
+                          : 'Start with Auto-Tunnel enabled'}
                   </div>
+                  {!friendPublicAddr && tunnelState.error && (
+                    <div className="text-[10px] font-mono text-[#fca5a5] mt-1">
+                      {tunnelState.error}
+                    </div>
+                  )}
                 </div>
-                {friendPublicAddr && (
+                {friendPublicAddr ? (
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
@@ -1315,6 +1326,32 @@ export const LocalServerView: React.FC<LocalServerViewProps> = ({
                       Invite
                     </button>
                   </div>
+                ) : (
+                  isOnline && (
+                    <button
+                      type="button"
+                      disabled={tunnelState.status === 'connecting'}
+                      onClick={async () => {
+                        try {
+                          const next = await window.api.coop.startTunnel(
+                            draft.tunnelProvider || 'pinggy',
+                            serverState.port || draft.port
+                          );
+                          onTunnelStateUpdate(next);
+                          if (next.publicAddress) {
+                            onToast('success', 'Public TCP Link Ready!', next.publicAddress);
+                          } else if (next.error) {
+                            onToast('error', 'Tunnel Failed', next.error);
+                          }
+                        } catch (err: any) {
+                          onToast('error', 'Tunnel Error', err?.message || 'Could not start tunnel.');
+                        }
+                      }}
+                      className="mc-btn-green px-2.5 py-1.5 text-[11px] font-bold shrink-0 disabled:opacity-50"
+                    >
+                      {tunnelState.status === 'connecting' ? 'Connecting...' : 'Retry Tunnel'}
+                    </button>
+                  )
                 )}
               </div>
             </div>

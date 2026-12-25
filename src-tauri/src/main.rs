@@ -359,6 +359,10 @@ mod tests {
             Some("rnabc-123.a.free.pinggy.link:41892".into())
         );
         assert_eq!(
+            coop_tunnel::extract_tcp_address("\x1b[32mtcp://gftms-106-222-250-144.run.pinggy-free.link:43453\x1b[0m"),
+            Some("gftms-106-222-250-144.run.pinggy-free.link:43453".into())
+        );
+        assert_eq!(
             coop_tunnel::extract_tcp_address("listening at bore.pub:35120"),
             Some("bore.pub:35120".into())
         );
