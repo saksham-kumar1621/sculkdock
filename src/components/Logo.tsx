@@ -113,7 +113,7 @@ export const Logo: React.FC<LogoProps> = ({
               SculkDock
             </span>
             <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 leading-none">
-              v1.0
+              v1.2.3
             </span>
           </div>
           <span className="text-[11px] text-slate-400 leading-none mt-1.5">

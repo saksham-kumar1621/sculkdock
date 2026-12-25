@@ -74,6 +74,26 @@ export const ModpackModal: React.FC<ModpackModalProps> = ({
   const [selectedProfileId, setSelectedProfileId] = useState<string>('');
   const [generatedCode, setGeneratedCode] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [cfApiKey, setCfApiKey] = useState('');
+  const [cfPreview, setCfPreview] = useState<{
+    name: string;
+    version: string;
+    author: string;
+    gameVersion: string;
+    loader: string;
+    filesCount: number;
+    overrideFilesCount: number;
+    unsafeEntriesBlocked: number;
+    filePath: string;
+  } | null>(null);
+  const [cfResult, setCfResult] = useState<{
+    overridesExtracted: number;
+    modsTotal: number;
+    modsDownloaded: number;
+    usedApiKey: boolean;
+    restrictedLinks: Array<{ projectID: number; fileName?: string; url: string }>;
+  } | null>(null);
+  const [cfBusy, setCfBusy] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -266,10 +286,10 @@ export const ModpackModal: React.FC<ModpackModalProps> = ({
                 </div>
                 <div>
                   <h2 id="modpack-modal-title" className="text-sm font-bold mc-panel-text">
-                    Shareable Modpacks (.mrpack &amp; SD1 Code)
+                    Modpacks &amp; Invite Codes
                   </h2>
                   <p className="text-xs font-mono mc-panel-muted">
-                    Official Modrinth v1 archive import/export with Crash Doctor pre-flight checks
+                    Install or share complete Minecraft setups with built-in compatibility checks
                   </p>
                 </div>
               </div>
@@ -285,14 +305,14 @@ export const ModpackModal: React.FC<ModpackModalProps> = ({
                 onClick={() => setTab('import')}
                 className={`px-4 py-1.5 text-xs ${tab === 'import' ? 'mc-btn-green' : 'mc-btn'}`}
               >
-                Import .mrpack / Code
+                Import Modpack or Invite Code
               </button>
               <button
                 type="button"
                 onClick={() => setTab('export')}
                 className={`px-4 py-1.5 text-xs ${tab === 'export' ? 'mc-btn-green' : 'mc-btn'}`}
               >
-                Export &amp; Share Profile
+                Share My Setup
               </button>
             </div>
 
@@ -300,6 +320,94 @@ export const ModpackModal: React.FC<ModpackModalProps> = ({
             <div className="flex-1 overflow-y-auto p-4 m-4 mc-well space-y-4">
               {tab === 'import' ? (
                 <>
+                  {/* CurseForge .zip Modpack Importer */}
+                  <div className="mc-slot p-3 space-y-2.5 border-l-4 border-l-[#f97316]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-bold text-white">CurseForge Modpack (.zip)</p>
+                        <p className="text-[11px] font-mono text-slate-400">
+                          Inspect manifest.json &amp; extract overrides safely. Add optional API key to auto-download jars.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={cfBusy}
+                        onClick={async () => {
+                          setCfBusy(true);
+                          setCfResult(null);
+                          try {
+                            const info = await window.api.curseforge.pickAndInspectZip();
+                            if (info) setCfPreview(info);
+                          } catch (err: any) {
+                            onToast('error', 'CurseForge Import Failed', err?.message || 'Could not read .zip.');
+                          } finally {
+                            setCfBusy(false);
+                          }
+                        }}
+                        className="mc-btn px-3 py-1.5 text-xs shrink-0 disabled:opacity-50"
+                      >
+                        {cfBusy ? 'Reading...' : 'Pick CurseForge .zip'}
+                      </button>
+                    </div>
+
+                    {cfPreview && (
+                      <div className="bg-black/50 border border-obsidian-750 p-2.5 space-y-2 text-xs font-mono">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-white font-bold">
+                            {cfPreview.name} v{cfPreview.version}
+                          </span>
+                          <span className="text-[#fde68a]">
+                            {cfPreview.loader.toUpperCase()} {cfPreview.gameVersion} · {cfPreview.filesCount} mods · {cfPreview.overrideFilesCount} overrides
+                          </span>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <input
+                            type="password"
+                            value={cfApiKey}
+                            onChange={(e) => setCfApiKey(e.target.value)}
+                            placeholder="Optional CurseForge API key (blank = overrides only)"
+                            className="flex-1 bg-black/70 border border-obsidian-750 px-2.5 py-1 text-[11px] text-white outline-none"
+                          />
+                          <button
+                            type="button"
+                            disabled={cfBusy}
+                            onClick={async () => {
+                              setCfBusy(true);
+                              try {
+                                const res = await window.api.curseforge.installZip(
+                                  cfPreview.filePath,
+                                  instanceRoot,
+                                  cfApiKey.trim() || undefined
+                                );
+                                setCfResult(res);
+                                onToast(
+                                  'success',
+                                  'CurseForge Pack Processed',
+                                  `Extracted ${res.overridesExtracted} overrides · downloaded ${res.modsDownloaded}/${res.modsTotal} mods.`
+                                );
+                                await onCompleteInstall();
+                              } catch (err: any) {
+                                onToast('error', 'Install Failed', err?.message || 'Could not install pack.');
+                              } finally {
+                                setCfBusy(false);
+                              }
+                            }}
+                            className="mc-btn-green px-3 py-1 text-[11px] font-bold shrink-0 disabled:opacity-50"
+                          >
+                            Extract &amp; Install
+                          </button>
+                        </div>
+                        {cfResult && cfResult.restrictedLinks.length > 0 && (
+                          <div className="text-[10px] text-[#fde68a] space-y-1">
+                            <div>
+                              {cfResult.restrictedLinks.length} mod(s) need manual download (API key missing or author-restricted).
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
                   {/* Dropzone + Share Code Input */}
                   <div
                     onDragOver={(e) => {
@@ -318,7 +426,7 @@ export const ModpackModal: React.FC<ModpackModalProps> = ({
                         Drop a .mrpack Modrinth Modpack Archive Here
                       </p>
                       <p className="text-xs font-mono text-slate-400">
-                        Path traversal checks, SHA-512 verification &amp; pre-import snapshot included
+                        File integrity verification, path safety checks &amp; automatic backup before import
                       </p>
                     </div>
                     <button
@@ -334,8 +442,11 @@ export const ModpackModal: React.FC<ModpackModalProps> = ({
 
                   <div className="mc-slot p-3.5 space-y-2">
                     <label htmlFor="sd1-share-code-input" className="text-xs font-bold text-white block">
-                      Or Paste SculkDock Share Code (SD1:... or legacy MV1:...)
+                      Or Paste a Modpack Invite Code
                     </label>
+                    <p className="text-[11px] font-mono text-slate-400">
+                      Supports SculkDock invite codes (SD1: or legacy MV1:)
+                    </p>
                     <div className="flex gap-2">
                       <input
                         id="sd1-share-code-input"
@@ -454,7 +565,7 @@ export const ModpackModal: React.FC<ModpackModalProps> = ({
                             onChange={() => setInstallMode('new_profile')}
                             className="accent-[#55ff55]"
                           />
-                          <span>Create Isolated Vault Profile (Recommended)</span>
+                          <span>Create a separate Minecraft Setup (Recommended)</span>
                         </label>
                         {installMode === 'new_profile' && (
                           <input
@@ -481,7 +592,7 @@ export const ModpackModal: React.FC<ModpackModalProps> = ({
                             onChange={(e) => setCreateSnapshotFirst(e.target.checked)}
                             className="accent-[#55ff55]"
                           />
-                          <span>Capture automatic pre-import Snapshot for rollback</span>
+                          <span>Save a backup copy first so you can undo this</span>
                         </label>
                       </div>
 
@@ -536,7 +647,7 @@ export const ModpackModal: React.FC<ModpackModalProps> = ({
 
                   {profileState && profileState.profiles.length > 0 && (
                     <div className="text-xs font-mono">
-                      <label className="text-slate-300 block mb-1">Source Vault Profile</label>
+                      <label className="text-slate-300 block mb-1">Setup to Share</label>
                       <select
                         value={selectedProfileId}
                         onChange={(e) => setSelectedProfileId(e.target.value)}
@@ -589,14 +700,14 @@ export const ModpackModal: React.FC<ModpackModalProps> = ({
                       className="mc-btn flex-1 py-2 text-xs flex items-center justify-center gap-2"
                     >
                       <McCheckIcon className="w-4 h-4" />
-                      <span>Generate Share Code</span>
+                      <span>Create Invite Code</span>
                     </button>
                   </div>
 
                   {generatedCode && (
                     <div className="p-3 bg-black border border-[#3d7a31] space-y-2">
                       <div className="flex items-center justify-between text-xs font-mono text-[#55ff55]">
-                        <span>Generated Share Code (No server required):</span>
+                        <span>Your Modpack Invite Code (share with friends):</span>
                         <button
                           type="button"
                           onClick={async () => {

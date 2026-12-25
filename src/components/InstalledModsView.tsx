@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sliders, List, Grid, X, Copy } from 'lucide-react';
 import {
@@ -216,6 +216,66 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
     }
   };
 
+  // Detect duplicate active mods & wrong Minecraft version JARs (e.g. Iris 1.7.6+mc1.20.1 alongside Iris 1.12.3+mc26.3!)
+  const targetMcVersion = activeInstance?.detectedVersion
+    ? sanitizeMcVersion(activeInstance.detectedVersion)
+    : '';
+
+  const getModKey = (mod: InstalledMod): string => {
+    if (mod.modId && mod.modId.trim()) return mod.modId.trim().toLowerCase();
+    const skip = new Set(['fabric', 'forge', 'neoforge', 'quilt', 'mc', 'client', 'universal', 'release']);
+    const stem = mod.fileName.toLowerCase().replace(/\.disabled$/, '').replace(/\.jar$/, '');
+    const parts: string[] = [];
+    for (const seg of stem.split(/[-_+]/)) {
+      if (!seg) continue;
+      if (/^\d/.test(seg) || /^v\d/.test(seg) || /^mc\d/.test(seg)) break;
+      if (skip.has(seg)) continue;
+      parts.push(seg);
+    }
+    return parts.join('-') || stem;
+  };
+
+  const getEmbeddedMcVersion = (mod: InstalledMod): string | null => {
+    if (mod.mcVersion) return mod.mcVersion;
+    const m = mod.fileName.toLowerCase().match(/(?:^|[+_-])mc(\d+\.\d+(?:\.\d+)?)/);
+    return m ? m[1] : null;
+  };
+
+  const { duplicatePaths, wrongMcPaths, autoDisableCandidates } = useMemo(() => {
+    const groups = new Map<string, InstalledMod[]>();
+    const wrong = new Set<string>();
+    for (const m of installedMods) {
+      if (m.enabled === false) continue;
+      const emb = getEmbeddedMcVersion(m);
+      if (targetMcVersion && targetMcVersion !== 'all' && emb && emb !== targetMcVersion) {
+        wrong.add(m.filePath);
+      }
+      const key = getModKey(m);
+      if (key.length >= 2) {
+        const list = groups.get(key) || [];
+        list.push(m);
+        groups.set(key, list);
+      }
+    }
+    const dups = new Set<string>();
+    const toDisable: InstalledMod[] = [];
+    for (const list of groups.values()) {
+      if (list.length > 1) {
+        for (const m of list) dups.add(m.filePath);
+        // Prefer keeping the mod matching targetMcVersion (or the largest/newest filename); disable the rest
+        const sorted = [...list].sort((a, b) => {
+          const aMatch = getEmbeddedMcVersion(a) === targetMcVersion ? 1 : 0;
+          const bMatch = getEmbeddedMcVersion(b) === targetMcVersion ? 1 : 0;
+          if (aMatch !== bMatch) return bMatch - aMatch;
+          return b.fileName.localeCompare(a.fileName, undefined, { numeric: true });
+        });
+        toDisable.push(...sorted.slice(1));
+      }
+    }
+    // Also include standalone wrong-MC mods in 1-click Auto-Fix? Keep duplicate cleanup focused & clear!
+    return { duplicatePaths: dups, wrongMcPaths: wrong, autoDisableCandidates: toDisable };
+  }, [installedMods, targetMcVersion]);
+
   const handleCopyModlist = async () => {
     const summary = installedMods
       .map(
@@ -322,7 +382,7 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31]">
               <McChestIcon className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Installed Library</span>
+              <span>My Mods &amp; Backups</span>
             </span>
             <span className="px-2 py-0.5 bg-black/55 text-[#ffffa0] border border-black">
               MC {sanitizeMcVersion(activeInstance?.detectedVersion)} ·{' '}
@@ -341,7 +401,7 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
                 className="mc-btn inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
               >
                 <Sliders className="w-3 h-3" aria-hidden="true" />
-                <span>Switch</span>
+                <span>Change Setup</span>
               </button>
             )}
             <button
@@ -395,7 +455,7 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
               { id: 'mods', label: `Mods (${totalInstalled})` },
               { id: 'shaders', label: `Shaders (${installedShaders.length})` },
               { id: 'resourcepacks', label: `Resource Packs (${installedResourcePacks.length})` },
-              { id: 'profiles', label: `Profiles & Snapshots (${profileState?.profiles.length || 1})` },
+              { id: 'profiles', label: `Setups & Backups (${profileState?.profiles.length || 1})` },
             ] as { id: LibrarySubSection; label: string }[]
           ).map((sec) => (
             <button
@@ -424,10 +484,12 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
                 <McSwordIcon className="w-3.5 h-3.5" />
                 <span>
                   {isScanningHealth
-                    ? 'Scanning...'
+                    ? 'Checking...'
                     : totalIssues > 0
-                    ? `Crash Doctor (${totalIssues})`
-                    : 'Crash Doctor: OK'}
+                    ? `Fix Problems (${totalIssues})`
+                    : healthReport
+                    ? 'Health: OK'
+                    : 'Check Health'}
                 </span>
               </button>
             );
@@ -440,7 +502,7 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
               className="mc-btn px-3 py-1.5 text-xs flex items-center gap-1.5"
             >
               <McChestIcon className="w-3.5 h-3.5" />
-              <span>Modpacks (.mrpack)</span>
+              <span>Modpacks</span>
             </button>
           )}
         </div>
@@ -484,6 +546,7 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
         <div className="mc-panel p-4 sm:p-5">
           <VaultProfilesPanel
             profileState={profileState}
+            instanceRoot={activeInstance?.rootPath}
             activeLoader={activeInstance?.detectedLoader || 'fabric'}
             activeVersion={sanitizeMcVersion(activeInstance?.detectedVersion)}
             isBusy={isProfileBusy}
@@ -499,6 +562,44 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
       ) : (
       /* Main Chest Panel Wrapping Toolbar & Mod Well */
       <div className="mc-panel p-4 sm:p-5 space-y-4">
+        {/* Duplicate / Wrong MC Version Alert Banner */}
+        {(autoDisableCandidates.length > 0 || wrongMcPaths.size > 0) && (
+          <div className="mc-slot border-2 border-[#ef4444]/80 bg-[#2d1212] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 text-xs font-mono text-[#fecaca]">
+              <strong className="text-[#fca5a5]">Heads Up — Possible Crash Risk:</strong>{' '}
+              {autoDisableCandidates.length > 0 && (
+                <span>
+                  {autoDisableCandidates.length === 1
+                    ? 'Two copies of the same mod are turned on. Keep one to prevent problems'
+                    : `${autoDisableCandidates.length} duplicate mods are turned on. Keep one copy of each to prevent problems`}
+                </span>
+              )}
+              {autoDisableCandidates.length > 0 && wrongMcPaths.size > 0 && ' · '}
+              {wrongMcPaths.size > 0 && (
+                <span>
+                  {wrongMcPaths.size} mod{wrongMcPaths.size === 1 ? ' was' : 's were'} made for a different Minecraft version (you&apos;re using {targetMcVersion})
+                </span>
+              )}
+              .
+            </div>
+            {autoDisableCandidates.length > 0 && (
+              <button
+                type="button"
+                onClick={async () => {
+                  if (onBatchToggle) {
+                    await onBatchToggle(autoDisableCandidates, false);
+                  } else {
+                    for (const d of autoDisableCandidates) onToggleMod(d);
+                  }
+                }}
+                className="mc-btn-green px-3 py-1.5 text-[11px] font-bold shrink-0"
+              >
+                Auto-Fix Duplicates ({autoDisableCandidates.length})
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Unified Filter & Action Toolbar */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b-2 border-black/35 pb-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -687,10 +788,10 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
             {totalInstalled === 0 ? (
               <>
                 <p className="font-bold text-white text-base">
-                  No mods installed in this instance yet.
+                  No mods installed yet.
                 </p>
                 <p className="text-slate-300 font-mono text-sm max-w-md mx-auto leading-relaxed">
-                  Browse Modrinth optimizations and content packs to populate your bound mods folder.
+                  Add your first mod to customize Minecraft. Required mods are installed automatically.
                 </p>
                 {onNavigateToExplore && (
                   <div className="pt-2">
@@ -700,7 +801,7 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
                       className="mc-btn-green inline-flex items-center space-x-1.5 px-4 py-2 text-xs"
                     >
                       <McPlusIcon className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Browse Modrinth Catalog</span>
+                      <span>Browse Mods</span>
                     </button>
                   </div>
                 )}
@@ -758,6 +859,10 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
                     : (activeInstance?.detectedLoader || 'JAR').toUpperCase();
                   const latestVer = updatesByPath[mod.filePath];
                   const isUpdatingThis = updatingPath === mod.filePath;
+                  const isDuplicate = isEnabled && duplicatePaths.has(mod.filePath);
+                  const isAutoFixTarget = isEnabled && autoDisableCandidates.some((c) => c.filePath === mod.filePath);
+                  const embMc = getEmbeddedMcVersion(mod);
+                  const isWrongMc = isEnabled && wrongMcPaths.has(mod.filePath);
 
                   return (
                     <div
@@ -809,6 +914,16 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
                             <span className="px-1.5 py-0.5 bg-black/70 text-[10px] font-mono text-[#55ff55] border border-obsidian-800 shrink-0">
                               {loaderBadge}
                             </span>
+                            {isDuplicate && (
+                              <span className="px-1.5 py-0.5 bg-[#451313] text-[10px] font-mono text-[#ff7b7b] border border-[#8b2828] shrink-0">
+                                DUPLICATE
+                              </span>
+                            )}
+                            {isWrongMc && embMc && (
+                              <span className="px-1.5 py-0.5 bg-[#3b2910] text-[10px] font-mono text-[#fde68a] border border-[#a16207] shrink-0">
+                                MC {embMc} ≠ {targetMcVersion}
+                              </span>
+                            )}
                           </div>
                           <p className="text-xs text-slate-400 font-mono truncate">
                             {mod.fileName}
@@ -818,7 +933,16 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
 
                       <div className="col-span-2 font-mono text-xs text-slate-200 min-w-0">
                         <span className="truncate block">{mod.version || 'Local'}</span>
-                        {latestVer ? (
+                        {isAutoFixTarget ? (
+                          <button
+                            type="button"
+                            onClick={() => onToggleMod(mod)}
+                            className="mc-btn-danger px-1.5 py-0.5 text-[10px] mt-0.5 inline-flex items-center gap-1"
+                            title="A matching newer version is already active in mods/"
+                          >
+                            <span>Disable Duplicate</span>
+                          </button>
+                        ) : latestVer && !isWrongMc ? (
                           <button
                             type="button"
                             disabled={isUpdatingThis}
@@ -832,10 +956,14 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
                         ) : (
                           <span
                             className={`block text-[11px] ${
-                              isEnabled ? 'text-[#55ff55]' : 'text-slate-400'
+                              isWrongMc
+                                ? 'text-[#fde68a]'
+                                : isEnabled
+                                ? 'text-[#55ff55]'
+                                : 'text-slate-400'
                             }`}
                           >
-                            {isEnabled ? 'Active' : 'Disabled'}
+                            {isWrongMc ? 'Wrong MC Version' : isEnabled ? 'Active' : 'Disabled'}
                           </span>
                         )}
                       </div>
@@ -920,7 +1048,15 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
                     </button>
                   </div>
 
-                  {latestVer && (
+                  {isEnabled && autoDisableCandidates.some((c) => c.filePath === mod.filePath) ? (
+                    <button
+                      type="button"
+                      onClick={() => onToggleMod(mod)}
+                      className="mc-btn-danger w-full py-1 text-[10px] font-mono"
+                    >
+                      Disable Duplicate
+                    </button>
+                  ) : latestVer && !(isEnabled && wrongMcPaths.has(mod.filePath)) ? (
                     <button
                       type="button"
                       disabled={isUpdatingThis}
@@ -929,7 +1065,7 @@ export const InstalledModsView: React.FC<InstalledModsViewProps> = ({
                     >
                       {isUpdatingThis ? 'Updating...' : `Update to ${latestVer.version_number}`}
                     </button>
-                  )}
+                  ) : null}
 
                   <div className="flex items-center justify-between text-xs font-mono text-slate-300 pt-2 border-t border-obsidian-800 tabular-nums">
                     <span>{formatBytes(mod.fileSize)}</span>

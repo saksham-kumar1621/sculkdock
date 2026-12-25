@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X, UserPlus, ShieldCheck, Trash2, Check, LogIn, User } from 'lucide-react';
 import { AccountsState } from '../types';
 import { useDialogA11y } from '../hooks/useDialogA11y';
+import { McAdvancedSection } from './ui/McAdvancedSection';
 
 interface AccountModalProps {
   isOpen: boolean;
@@ -12,6 +13,7 @@ interface AccountModalProps {
   onSignInMicrosoft: () => Promise<void>;
   onSelectAccount: (accountId: string) => Promise<void>;
   onRemoveAccount: (accountId: string) => Promise<void>;
+  onAccountsUpdated?: (next: AccountsState) => void;
 }
 
 export const AccountModal: React.FC<AccountModalProps> = ({
@@ -22,12 +24,39 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   onSignInMicrosoft,
   onSelectAccount,
   onRemoveAccount,
+  onAccountsUpdated,
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogA11y(isOpen, onClose, dialogRef);
 
   const [offlineUsername, setOfflineUsername] = useState('');
   const [isBusy, setIsBusy] = useState(false);
+  const [authStatus, setAuthStatus] = useState<any>(null);
+  const [demoInfo, setDemoInfo] = useState<any>(null);
+  const [clientIdInput, setClientIdInput] = useState('');
+  const [deviceChallenge, setDeviceChallenge] = useState<any>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const pollTimerRef = React.useRef<number | null>(null);
+
+  const clearPollTimer = React.useCallback(() => {
+    if (pollTimerRef.current !== null) {
+      window.clearInterval(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (!isOpen) {
+      clearPollTimer();
+      return;
+    }
+    const accApi: any = window.api?.accounts;
+    accApi?.getAuthStatus?.().then((s: any) => setAuthStatus(s)).catch(() => {});
+    accApi?.getDemoInfo?.().then((d: any) => setDemoInfo(d)).catch(() => {});
+    return () => {
+      clearPollTimer();
+    };
+  }, [isOpen, clearPollTimer]);
 
   const handleCreateOffline = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,9 +72,39 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   };
 
   const handleMicrosoftLogin = async () => {
+    clearPollTimer();
     setIsBusy(true);
+    setAuthError(null);
+    setDeviceChallenge(null);
     try {
+      const accApi: any = window.api?.accounts;
+      if (accApi?.startMsDeviceCode && accApi?.pollMsDeviceCode) {
+        const challenge = await accApi.startMsDeviceCode();
+        setDeviceChallenge(challenge);
+        pollTimerRef.current = window.setInterval(async () => {
+          try {
+            const res = await accApi.pollMsDeviceCode(challenge.deviceCode);
+            if (res?.status === 'complete') {
+              clearPollTimer();
+              setDeviceChallenge(null);
+              if (res?.state && onAccountsUpdated) {
+                onAccountsUpdated(res.state);
+              } else if (window.api?.accounts?.getState && onAccountsUpdated) {
+                const fresh = await window.api.accounts.getState();
+                onAccountsUpdated(fresh);
+              }
+            }
+          } catch (e: any) {
+            clearPollTimer();
+            setDeviceChallenge(null);
+            setAuthError(e?.message || 'Microsoft sign-in failed.');
+          }
+        }, Math.max(4000, (challenge.interval || 5) * 1000));
+        return;
+      }
       await onSignInMicrosoft();
+    } catch (err: any) {
+      setAuthError(err?.message || 'Microsoft sign-in requires Azure App Client ID configuration.');
     } finally {
       setIsBusy(false);
     }
@@ -122,6 +181,111 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 <LogIn size={14} />
                 Sign in with Microsoft
               </button>
+
+              {deviceChallenge && (
+                <div className="bg-[#0d2229] border border-[#55ffff]/60 p-3 text-xs font-mono space-y-2">
+                  <p className="text-white font-bold">Enter code at {deviceChallenge.verificationUri}:</p>
+                  <p className="text-lg text-[#55ffff] tracking-widest font-bold select-all">
+                    {deviceChallenge.userCode}
+                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[10px] text-slate-300">Waiting for browser confirmation...</p>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        clearPollTimer();
+                        setDeviceChallenge(null);
+                        try {
+                          await (window.api?.accounts as any)?.cancelMsDeviceCode?.();
+                        } catch {
+                          // ignore cancel error
+                        }
+                      }}
+                      className="mc-btn px-2 py-1 text-[10px]"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {authError && (
+                <p className="text-[11px] font-mono text-[#fca5a5]">{authError}</p>
+              )}
+
+              {authStatus && !authStatus.microsoftAuthConfigured && (
+                <div className="bg-[#1b2228] border border-black p-2 text-[11px] font-mono text-slate-300">
+                  <p>
+                    Microsoft sign-in is not configured in this build yet. You can play Free Games (Luanti) right away or use Local/Demo mode below.
+                  </p>
+                </div>
+              )}
+
+              <McAdvancedSection title="Advanced Developer Settings">
+                <div className="space-y-2 text-[11px] font-mono text-[#fde68a]">
+                  <p className="text-slate-300">
+                    Optional for developers: provide your own registered Microsoft Entra ID App Client ID (`consumers`, `XboxLive.signin offline_access`). SculkDock never embeds another launcher&apos;s credentials.
+                  </p>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={clientIdInput}
+                      onChange={(e) => setClientIdInput(e.target.value)}
+                      placeholder="Azure App Client ID (UUID)"
+                      className="flex-1 bg-black/70 border border-obsidian-750 px-2 py-1 text-[11px] text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const accApi: any = window.api?.accounts;
+                          const next = await accApi?.configureMsClientId?.(clientIdInput);
+                          if (next) setAuthStatus(next);
+                          setClientIdInput('');
+                          setAuthError(null);
+                        } catch (e: any) {
+                          setAuthError(e?.message || 'Invalid Client ID.');
+                        }
+                      }}
+                      className="mc-btn-green px-2.5 py-1 text-[10px]"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </div>
+              </McAdvancedSection>
+
+              {/* Official Minecraft Demo & Purchase Handoff */}
+              <div className="pt-2 border-t border-black/40 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.api?.system?.openExternal?.(
+                      demoInfo?.officialDemoUrl || 'https://www.minecraft.net/en-us/free-trial'
+                    )
+                  }
+                  className="mc-btn flex-1 px-3 py-1.5 text-[11px]"
+                >
+                  Try Minecraft Demo
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.api?.system?.openExternal?.(
+                      demoInfo?.officialBuyUrl ||
+                        'https://www.minecraft.net/en-us/store/minecraft-deluxe-collection-pc'
+                    )
+                  }
+                  className="mc-btn flex-1 px-3 py-1.5 text-[11px]"
+                >
+                  Buy Minecraft
+                </button>
+              </div>
+              {demoInfo?.trialDurationNote && (
+                <p className="text-[10px] font-mono text-slate-400">
+                  {demoInfo.trialDurationNote}
+                </p>
+              )}
             </div>
 
             {/* Offline / Local Username Profile */}

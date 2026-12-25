@@ -29,6 +29,7 @@ import {
   ServerWorldType,
 } from '../types';
 import { formatCoopInviteMessage } from '../utils/coopHelpers';
+import { McAdvancedSection } from './ui/McAdvancedSection';
 
 interface LocalServerViewProps {
   activeVersion: string;
@@ -73,6 +74,8 @@ function createDefaultWorld(mcVersion: string, hostUsername = ''): LocalServerWo
     id: '',
     name: 'SculkDock Co-Op World',
     mcVersion: mcVersion || '1.21.4',
+    serverType: 'vanilla',
+    sourceModsDir: '',
     gameMode: 'survival',
     hardcore: false,
     difficulty: 'normal',
@@ -130,6 +133,7 @@ export const LocalServerView: React.FC<LocalServerViewProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [commandInput, setCommandInput] = useState('');
+  const [modPlayerName, setModPlayerName] = useState('');
   const [copiedKey, setCopiedKey] = useState<'local' | 'public' | 'invite' | null>(null);
   const [defaultHostUser, setDefaultHostUser] = useState('');
 
@@ -387,17 +391,14 @@ export const LocalServerView: React.FC<LocalServerViewProps> = ({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-mc text-sm sm:text-base font-bold text-[#e2e8f0]">
-                  Built-In Local Server Host (Zero-Mod Offline Fix)
+                  Host a World From This PC
                 </h3>
                 <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-[#193b14] text-[#86efac] border border-black">
-                  OFFICIAL SERVER.JAR
+                  FREE
                 </span>
               </div>
               <p className="text-xs text-[#9ec4bb] mt-0.5 max-w-3xl">
-                Create &amp; host a real Vanilla Minecraft world with{' '}
-                <code className="text-[#56f2e2] font-mono">online-mode=false</code> directly from
-                SculkDock. Friends on offline/legacy launchers join with zero mods and zero{' '}
-                <strong className="text-white">Invalid Session</strong> errors.
+                Step 1: Choose your world · Step 2: Choose who can join · Step 3: Start &amp; send the invite. Works for vanilla, Fabric, and Paper worlds without paid hosting.
               </p>
             </div>
           </div>
@@ -625,6 +626,53 @@ export const LocalServerView: React.FC<LocalServerViewProps> = ({
                   />
                 </label>
               </div>
+
+              <div>
+                <label className="block text-[11px] font-mono uppercase text-[#9ec4bb] mb-1">
+                  Server Engine
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      ['vanilla', 'Vanilla', 'Zero mods'],
+                      ['fabric', 'Fabric', 'Syncs mods/'],
+                      ['paper', 'Paper', 'Low-RAM plugins'],
+                    ] as const
+                  ).map(([val, title, desc]) => {
+                    const active = (draft.serverType || 'vanilla') === val;
+                    return (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => updateDraft('serverType', val)}
+                        className={`p-2 border-2 text-left transition-colors ${
+                          active
+                            ? 'bg-[#193b14] border-[#55ff55] text-white'
+                            : 'bg-[#141917] border-black text-slate-300 hover:border-white/30'
+                        }`}
+                      >
+                        <div className="text-xs font-bold">{title}</div>
+                        <div className="text-[10px] font-mono text-[#9ec4bb]">{desc}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {(draft.serverType || 'vanilla') === 'fabric' && (
+                <div>
+                  <label className="block text-[11px] font-mono uppercase text-[#9ec4bb] mb-1">
+                    Source Client mods/ Folder (auto-skips Sodium/Iris/client-only jars)
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.sourceModsDir || ''}
+                    onChange={(e) => updateDraft('sourceModsDir', e.target.value)}
+                    className="w-full mc-well px-3 py-2 text-xs text-white font-mono outline-none"
+                    placeholder="Optional: C:\Users\...\mods (copies server-compatible mods)"
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="block text-[11px] font-mono uppercase text-[#9ec4bb] mb-1">
@@ -975,9 +1023,9 @@ export const LocalServerView: React.FC<LocalServerViewProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="flex items-center justify-between gap-3 bg-[#141917] border-2 border-black px-3 py-2.5 cursor-pointer">
                   <div>
-                    <div className="text-xs font-bold text-white">Offline Mode (No Auth)</div>
+                    <div className="text-xs font-bold text-white">Allow Offline Players</div>
                     <div className="text-[10px] text-[#9ec4bb]">
-                      Fixes Invalid Session for Legacy/TLauncher
+                      Lets friends without Microsoft sign-in join
                     </div>
                   </div>
                   <input
@@ -1002,19 +1050,37 @@ export const LocalServerView: React.FC<LocalServerViewProps> = ({
                 </label>
               </div>
 
-              {draft.offlineMode && (
+              {draft.offlineMode && !draft.whitelistEnabled && draft.autoStartTunnel ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-[#331414] border-2 border-[#ef4444]/70 p-2.5 text-[11px] text-[#fecaca]">
+                  <div className="flex items-start gap-2 flex-1 min-w-0">
+                    <ShieldAlert size={15} className="shrink-0 mt-0.5 text-[#f87171]" />
+                    <span>
+                      <strong>Identity Warning:</strong> Allowing offline players on a shared public link without a Whitelist lets anyone join using another player&apos;s name.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => updateDraft('whitelistEnabled', true)}
+                    className="mc-btn-green px-2.5 py-1 text-[10px] font-bold shrink-0"
+                  >
+                    Turn On Whitelist
+                  </button>
+                </div>
+              ) : draft.offlineMode ? (
                 <div className="flex items-start gap-2 bg-[#2b200a] border-2 border-[#f59e0b]/60 p-2.5 text-[11px] text-[#fde68a]">
                   <ShieldAlert size={15} className="shrink-0 mt-0.5" />
                   <span>
-                    Offline mode disables Mojang account checks. Only share the public tunnel IP
-                    with friends you trust (or enable <strong>Whitelist</strong> below).
+                    Offline players are not verified by Microsoft accounts. Keep <strong>Whitelist</strong> turned on when sharing your link. Remote admin access stays disabled.
                   </span>
                 </div>
-              )}
+              ) : null}
 
               <div className="bg-[#141917] border-2 border-black p-3 space-y-2">
                 <label className="flex items-center justify-between gap-3 cursor-pointer">
-                  <span className="text-xs font-bold text-white">Enable Whitelist</span>
+                  <div>
+                    <span className="text-xs font-bold text-white block">Only Invited Friends Can Join (Whitelist)</span>
+                    <span className="text-[10px] text-[#9ec4bb]">Recommended when sharing your world online</span>
+                  </div>
                   <input
                     type="checkbox"
                     checked={draft.whitelistEnabled}
@@ -1032,6 +1098,24 @@ export const LocalServerView: React.FC<LocalServerViewProps> = ({
                   />
                 )}
               </div>
+
+              <McAdvancedSection
+                title="Advanced Options"
+                description="Custom port, memory, view distance & server message"
+                badge={`Port ${draft.port}`}
+              >
+                <p className="text-[11px] font-mono text-slate-400">
+                  Tip: Friends can build near spawn automatically (<code>spawn-protection=0</code>).
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                  <div className="text-slate-300">
+                    Connection target: <strong className="text-[#55ffff]">This Computer (127.0.0.1:{draft.port})</strong>
+                  </div>
+                  <div className="text-slate-300">
+                    Remote admin (RCON/Query): <strong className="text-[#55ff55]">Disabled for safety</strong>
+                  </div>
+                </div>
+              </McAdvancedSection>
 
               <div className="bg-[#141917] border-2 border-black p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
                 <label className="flex items-center justify-between gap-2 cursor-pointer">
@@ -1156,11 +1240,11 @@ export const LocalServerView: React.FC<LocalServerViewProps> = ({
               <Play size={15} />
               {draft.autoStartTunnel
                 ? draft.id
-                  ? 'Start Server + Tunnel'
-                  : 'Create & Start Server + Tunnel'
+                  ? 'Start & Share World'
+                  : 'Create & Share World'
                 : draft.id
-                  ? 'Start Local Server'
-                  : 'Create & Start Local Server'}
+                  ? 'Start Local World'
+                  : 'Create & Start World'}
             </button>
           )}
 
@@ -1176,7 +1260,7 @@ export const LocalServerView: React.FC<LocalServerViewProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <div className="text-[10px] font-mono uppercase text-[#86efac]">
-                    YOU (Host — same PC)
+                    YOU (On This Computer)
                   </div>
                   <div className="font-mono text-sm font-bold text-white mt-0.5">
                     {localJoinAddr}
@@ -1322,6 +1406,52 @@ export const LocalServerView: React.FC<LocalServerViewProps> = ({
                 Send
               </button>
             </form>
+
+            {isOnline && (
+              <div className="bg-[#141917] border-2 border-black p-2.5 space-y-2">
+                <div className="text-[10px] font-mono uppercase text-[#9ec4bb] flex items-center gap-1.5">
+                  <ShieldAlert size={12} className="text-[#55ff55]" />
+                  Quick Player Security Controls
+                </div>
+                <div className="flex flex-wrap gap-1.5 items-center">
+                  <input
+                    type="text"
+                    value={modPlayerName}
+                    maxLength={16}
+                    onChange={(e) => setModPlayerName(e.target.value)}
+                    placeholder="Player name..."
+                    className="flex-1 min-w-[130px] mc-well px-2.5 py-1 text-xs text-white font-mono outline-none"
+                  />
+                  {(
+                    [
+                      ['whitelist-add', 'Whitelist +', 'text-[#86efac]'],
+                      ['kick', 'Kick', 'text-[#fde68a]'],
+                      ['ban', 'Ban', 'text-[#fca5a5]'],
+                      ['op', 'OP', 'text-[#67e8f9]'],
+                      ['deop', 'De-OP', 'text-[#cbd5e1]'],
+                    ] as const
+                  ).map(([action, label, colorCls]) => (
+                    <button
+                      key={action}
+                      type="button"
+                      disabled={!modPlayerName.trim()}
+                      onClick={async () => {
+                        try {
+                          await window.api.localServer.managePlayer(action, modPlayerName.trim());
+                          onToast('success', label, `${label} sent for ${modPlayerName.trim()}`);
+                          setModPlayerName('');
+                        } catch (err: any) {
+                          onToast('error', 'Player Action Failed', err?.message || 'Invalid username.');
+                        }
+                      }}
+                      className={`px-2 py-1 text-[10px] font-mono bg-black/60 border border-black hover:border-white/30 disabled:opacity-40 ${colorCls}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </section>
       </div>

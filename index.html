@@ -13,7 +13,17 @@
     rel="stylesheet">
 </head>
 
-<body class="bg-[#070a0e] text-[#f1f5f9] font-sans overflow-hidden select-none antialiased">
+<body class="bg-[#070a0e] text-[#f1f5f9] font-sans overflow-hidden select-none antialiased" style="background:#070a0e;">
+  <!-- Instant pre-React obsidian boot shield: eliminates white flash before JS mounts -->
+  <div id="sd-boot-shield" aria-hidden="true" style="position:fixed;inset:0;z-index:9998;background:radial-gradient(circle at 50% 48%, rgba(6,182,212,0.08) 0%, rgba(7,10,14,0) 48%), #070a0e;pointer-events:none;transition:opacity 220ms ease;"></div>
+  <script>
+    try {
+      if (localStorage.getItem('sculkdock-startup-animation') === 'false') {
+        var s = document.getElementById('sd-boot-shield');
+        if (s) s.remove();
+      }
+    } catch (e) {}
+  </script>
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

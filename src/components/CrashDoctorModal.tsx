@@ -36,6 +36,44 @@ export const CrashDoctorModal: React.FC<CrashDoctorModalProps> = ({
   const dialogRef = useRef<HTMLDivElement>(null);
   const [applyingFixId, setApplyingFixId] = useState<string | null>(null);
   const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
+  const [bisectState, setBisectState] = useState<{
+    active: boolean;
+    done: boolean;
+    step: number;
+    totalMods: number;
+    remainingCount: number;
+    testingCount: number;
+    estimatedStepsLeft: number;
+    culprit: string | null;
+  } | null>(null);
+  const [bisectBusy, setBisectBusy] = useState(false);
+  const [copiedReport, setCopiedReport] = useState(false);
+
+  React.useEffect(() => {
+    if (!isOpen || !report?.instanceRoot || !window.api.doctor.bisectGetState) return;
+    window.api.doctor
+      .bisectGetState(report.instanceRoot)
+      .then((s: any) => setBisectState(s || null))
+      .catch(() => {});
+  }, [isOpen, report?.instanceRoot]);
+
+  const handleCopyRedacted = async () => {
+    if (!report) return;
+    const lines = [
+      `SculkDock Diagnostic Report`,
+      `MC: ${report.detectedVersion} | Loader: ${report.detectedLoader} | Mods: ${report.scannedModsCount}`,
+      `Status: ${report.status}`,
+      ...report.issues.map((i) => `[${i.severity.toUpperCase()}] ${i.title}: ${i.description}`),
+      ...report.crashFindings.map((f) => `[CRASH] ${f.sourceFile} — ${f.title}: ${f.summary}`),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopiedReport(true);
+      setTimeout(() => setCopiedReport(false), 1800);
+    } catch {
+      // ignore clipboard restriction
+    }
+  };
 
   useDialogA11y(isOpen, onClose, dialogRef);
 
@@ -83,17 +121,26 @@ export const CrashDoctorModal: React.FC<CrashDoctorModalProps> = ({
                 </div>
                 <div>
                   <h2 id="crash-doctor-title" className="text-sm font-bold mc-panel-text">
-                    Crash Doctor &amp; Pre-Flight Diagnostics
+                    Crash Doctor
                   </h2>
                   <p className="text-xs font-mono mc-panel-muted">
                     {report
-                      ? `MC ${report.detectedVersion} · ${report.detectedLoader.toUpperCase()} · ${report.scannedModsCount} archives inspected`
-                      : 'Deep JAR & log inspector'}
+                      ? `Minecraft ${report.detectedVersion} · ${report.detectedLoader.toUpperCase()} · ${report.scannedModsCount} mods checked`
+                      : 'Check what happened, why, and how to fix it'}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
+                {report && (
+                  <button
+                    type="button"
+                    onClick={handleCopyRedacted}
+                    className="mc-btn px-2.5 py-1.5 text-[11px] font-mono"
+                  >
+                    {copiedReport ? 'Copied!' : 'Copy Report'}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onRescan}
@@ -136,15 +183,19 @@ export const CrashDoctorModal: React.FC<CrashDoctorModalProps> = ({
                   <div>
                     <p className="text-xs font-bold text-white">
                       {isScanning
-                        ? 'Inspecting JAR manifests & logs...'
+                        ? 'Checking your mods and crash logs...'
+                        : !report
+                        ? 'Not Checked Yet — Click "Run Scan" to Inspect'
                         : totalAlerts === 0
-                        ? 'All Systems Healthy — Zero Conflicts Detected'
-                        : `${totalAlerts} Diagnostic Finding${totalAlerts === 1 ? '' : 's'} Detected`}
+                        ? 'No Problems Found in Last Scan'
+                        : `${totalAlerts} Problem${totalAlerts === 1 ? '' : 's'} Found`}
                     </p>
                     <p className="text-xs font-mono text-slate-300">
-                      {totalAlerts === 0
-                        ? 'Loaders, versions, dependencies, and logs verified cleanly.'
-                        : 'An automatic restore snapshot is created before any repair executes.'}
+                      {!report
+                        ? 'This checks for missing required mods, duplicate copies, and recent crash logs.'
+                        : totalAlerts === 0
+                        ? 'No missing mods, loader mixups, duplicates, or recent crashes were detected.'
+                        : 'A backup copy of your mods is saved automatically before any fix runs.'}
                     </p>
                   </div>
                 </div>
@@ -158,12 +209,101 @@ export const CrashDoctorModal: React.FC<CrashDoctorModalProps> = ({
 
             {/* Body */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-5 m-4 mc-well space-y-5">
+              {/* Automatic Mod Bisector (Binary Search Culprit Finder) */}
+              {report?.instanceRoot && (
+                <section className="mc-slot p-3.5 space-y-2.5 border-l-4 border-l-[#a78bfa]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-xs font-bold text-white">
+                        Find Crashing Mods (Step-by-Step)
+                      </h3>
+                      <p className="text-[11px] font-mono text-slate-300">
+                        {bisectState?.done && bisectState.culprit
+                          ? `Likely culprit turned off: ${bisectState.culprit}`
+                          : bisectState?.active
+                          ? `Step ${bisectState.step}: ${bisectState.testingCount} mods enabled (${bisectState.remainingCount} left, about ${bisectState.estimatedStepsLeft} steps). Start Minecraft and tell us if it worked:`
+                          : 'Temporarily turns off half your mods at a time to narrow down which mod causes crashes. You can cancel and restore everything anytime.'}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                      {!bisectState?.active ? (
+                        <button
+                          type="button"
+                          disabled={bisectBusy}
+                          onClick={async () => {
+                            setBisectBusy(true);
+                            try {
+                              const next = await window.api.doctor.bisectStart(report.instanceRoot);
+                              setBisectState(next);
+                            } finally {
+                              setBisectBusy(false);
+                            }
+                          }}
+                          className="mc-btn-green px-3 py-1.5 text-xs disabled:opacity-50"
+                        >
+                          Find Crashing Mod
+                        </button>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            disabled={bisectBusy}
+                            onClick={async () => {
+                              setBisectBusy(true);
+                              try {
+                                setBisectState(await window.api.doctor.bisectAnswer(report.instanceRoot, true));
+                              } finally {
+                                setBisectBusy(false);
+                              }
+                            }}
+                            className="mc-btn-danger px-2.5 py-1 text-xs disabled:opacity-50"
+                          >
+                            It Crashed
+                          </button>
+                          <button
+                            type="button"
+                            disabled={bisectBusy}
+                            onClick={async () => {
+                              setBisectBusy(true);
+                              try {
+                                setBisectState(await window.api.doctor.bisectAnswer(report.instanceRoot, false));
+                              } finally {
+                                setBisectBusy(false);
+                              }
+                            }}
+                            className="mc-btn-green px-2.5 py-1 text-xs disabled:opacity-50"
+                          >
+                            Worked Fine
+                          </button>
+                          <button
+                            type="button"
+                            disabled={bisectBusy}
+                            onClick={async () => {
+                              setBisectBusy(true);
+                              try {
+                                await window.api.doctor.bisectCancel(report.instanceRoot);
+                                setBisectState(null);
+                              } finally {
+                                setBisectBusy(false);
+                              }
+                            }}
+                            className="mc-btn px-2.5 py-1 text-xs disabled:opacity-50"
+                          >
+                            Cancel &amp; Restore
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </section>
+              )}
+
               {issues.length === 0 && crashFindings.length === 0 && !isScanning && (
                 <div className="text-center py-12 space-y-2">
                   <McCheckIcon className="w-8 h-8 mx-auto" />
                   <p className="text-sm font-bold text-white">Ready to Launch Safely</p>
                   <p className="text-xs font-mono text-slate-300 max-w-md mx-auto">
-                    No Forge/Fabric mixups, broken dependencies, duplicate mod IDs, or recent crash logs were found.
+                    No loader mixups, missing required mods, duplicate copies, or recent crash logs were found.
                   </p>
                 </div>
               )}
@@ -172,7 +312,7 @@ export const CrashDoctorModal: React.FC<CrashDoctorModalProps> = ({
               {issues.length > 0 && (
                 <section className="space-y-2.5">
                   <h3 className="text-xs font-bold text-[#ffffa0] uppercase tracking-wider font-mono">
-                    Pre-Flight Mod &amp; Dependency Checks ({issues.length})
+                    What Needs Fixing ({issues.length})
                   </h3>
                   {issues.map((issue) => (
                     <div
@@ -232,7 +372,7 @@ export const CrashDoctorModal: React.FC<CrashDoctorModalProps> = ({
               {crashFindings.length > 0 && (
                 <section className="space-y-2.5">
                   <h3 className="text-xs font-bold text-[#55ffff] uppercase tracking-wider font-mono">
-                    Latest Log &amp; Crash-Report Findings ({crashFindings.length})
+                    Recent Crash Causes ({crashFindings.length})
                   </h3>
                   {crashFindings.map((finding) => {
                     const isExpanded = expandedLogId === finding.id;
@@ -263,7 +403,7 @@ export const CrashDoctorModal: React.FC<CrashDoctorModalProps> = ({
                               }
                               className="mc-btn px-2.5 py-1 text-[10px] font-mono"
                             >
-                              {isExpanded ? 'Hide Excerpt' : 'Log Excerpt'}
+                              {isExpanded ? 'Hide Technical Details' : 'Show Technical Details'}
                             </button>
                             {finding.fixAction && (
                               <button

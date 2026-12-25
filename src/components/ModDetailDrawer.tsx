@@ -505,20 +505,22 @@ export const ModDetailDrawer: React.FC<ModDetailDrawerProps> = ({
                         </div>
                         <div className="mc-slot p-3.5 space-y-1">
                           <McSwordIcon className="w-4 h-4" aria-hidden="true" />
-                          <h4 className="text-xs font-bold text-white">Hash Integrity</h4>
+                          <h4 className="text-xs font-bold text-white">File Integrity</h4>
                           <p className="text-xs font-mono text-slate-300">
-                            Modrinth SHA-512 verified.
+                            Checked against official hashes on download.
                           </p>
                         </div>
                         <div className="mc-slot p-3.5 space-y-1">
                           <McAnvilIcon className="w-4 h-4" aria-hidden="true" />
-                          <h4 className="text-xs font-bold text-white">Dependencies</h4>
+                          <h4 className="text-xs font-bold text-white">Required Mods</h4>
                           <p className="text-xs text-slate-300 font-mono">
                             {isLoadingVersions
-                              ? 'Resolving tree...'
+                              ? 'Checking...'
                               : requiredDepsCount !== undefined
-                              ? `${requiredDepsCount} required librar${requiredDepsCount === 1 ? 'y' : 'ies'}`
-                              : 'Auto-resolved on install'}
+                              ? requiredDepsCount === 0
+                                ? 'No extra mods needed'
+                                : `Needs ${requiredDepsCount} other mod${requiredDepsCount === 1 ? '' : 's'} (auto-installed)`
+                              : 'Installed automatically if needed'}
                           </p>
                         </div>
                       </div>

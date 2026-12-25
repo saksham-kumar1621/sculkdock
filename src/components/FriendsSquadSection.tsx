@@ -21,6 +21,7 @@ interface FriendsSquadSectionProps {
   activeTunnelAddress: string | null;
   activeLoader: ModLoader;
   activeVersion: string;
+  instanceRoot?: string;
   onImportShareCode: (shareCode: string) => Promise<void>;
   onLaunchJoinServer?: (host: string, port: number) => Promise<void>;
   onToast: (type: 'success' | 'error' | 'info', title: string, desc?: string) => void;
@@ -31,6 +32,7 @@ export const FriendsSquadSection: React.FC<FriendsSquadSectionProps> = ({
   activeTunnelAddress,
   activeLoader,
   activeVersion,
+  instanceRoot,
   onImportShareCode,
   onLaunchJoinServer,
   onToast,
@@ -43,6 +45,17 @@ export const FriendsSquadSection: React.FC<FriendsSquadSectionProps> = ({
   const [isBusy, setIsBusy] = useState(false);
   const [copiedCard, setCopiedCard] = useState(false);
   const [pingingCode, setPingingCode] = useState<string | null>(null);
+  const [diffCodeInput, setDiffCodeInput] = useState('');
+  const [diffResult, setDiffResult] = useState<{
+    packName: string;
+    mcVersion: string;
+    matchingCount: number;
+    missing: Array<{ fileName: string }>;
+    extra: string[];
+    inSync: boolean;
+  } | null>(null);
+  const [disableExtrasOnSync, setDisableExtrasOnSync] = useState(false);
+  const [diffBusy, setDiffBusy] = useState(false);
   const onSquadCountChangeRef = useRef(onSquadCountChange);
   useEffect(() => {
     onSquadCountChangeRef.current = onSquadCountChange;
@@ -255,13 +268,13 @@ export const FriendsSquadSection: React.FC<FriendsSquadSectionProps> = ({
                   {friendsState.identity.friendCode}
                 </span>
                 <span className="text-[10px] font-mono px-2 py-0.5 bg-[#193b14] text-[#86efac] border border-black flex items-center gap-1">
-                  <ShieldCheck size={11} /> ED25519 VERIFIED
+                  <ShieldCheck size={11} /> VERIFIED ID
                 </span>
               </div>
               <p className="text-xs mc-panel-muted mt-0.5">
                 {friendsState.identity.relayUrl
-                  ? `Live Relay: ${friendsState.identity.relayUrl}`
-                  : 'Zero-Server Card Mode: Exchange signed SD-FR1 Friend Cards with zero account setup.'}
+                  ? 'Live friend status enabled.'
+                  : 'No account needed: exchange Friend Cards with friends to play together.'}
               </p>
             </div>
           </div>
@@ -456,9 +469,9 @@ export const FriendsSquadSection: React.FC<FriendsSquadSectionProps> = ({
 
           {friendsState.friends.length === 0 ? (
             <div className="mc-well p-6 text-center text-xs font-mono text-[#9ec4bb] space-y-2">
-              <p>Your Squad list is empty.</p>
-              <p className="text-[#64748b]">
-                Click &quot;Copy My Friend Card&quot; and swap cards with friends to start playing together in 1 click!
+              <p className="text-white font-bold">No friends added yet.</p>
+              <p className="text-[#94a3b8]">
+                Click &quot;Copy My Friend Card&quot; and swap cards with a friend to start playing together.
               </p>
             </div>
           ) : (
@@ -559,6 +572,111 @@ export const FriendsSquadSection: React.FC<FriendsSquadSectionProps> = ({
                   </div>
                 );
               })}
+            </div>
+          )}
+        </section>
+
+        {/* Friends Mod Sync Diff Checker */}
+        <section className="lg:col-span-12 mc-panel p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black/20 pb-3">
+            <div>
+              <h3 className="font-mc text-sm font-bold mc-panel-text flex items-center gap-1.5">
+                <ShieldCheck size={15} className="text-[#55ff55]" />
+                Compare Mods With a Friend
+              </h3>
+              <p className="text-xs font-mono mc-panel-muted">
+                Paste a friend&apos;s Modpack Invite Code (SD1:) to find missing or extra mods and match in 1 click.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              value={diffCodeInput}
+              onChange={(e) => setDiffCodeInput(e.target.value)}
+              placeholder="Paste friend's Modpack Invite Code (SD1:...)"
+              className="flex-1 bg-black/60 border border-obsidian-750 px-3 py-1.5 text-xs font-mono text-white outline-none"
+            />
+            <button
+              type="button"
+              disabled={diffBusy || !diffCodeInput.trim()}
+              onClick={async () => {
+                if (!instanceRoot) {
+                  await onImportShareCode(diffCodeInput.trim());
+                  return;
+                }
+                setDiffBusy(true);
+                try {
+                  const res = await window.api.friends.diffModpack(instanceRoot, diffCodeInput.trim());
+                  setDiffResult(res);
+                } catch (err: any) {
+                  onToast('error', 'Diff Failed', err?.message || 'Invalid SD1: code.');
+                } finally {
+                  setDiffBusy(false);
+                }
+              }}
+              className="mc-btn px-3 py-1.5 text-xs font-bold shrink-0 disabled:opacity-50"
+            >
+              {diffBusy ? 'Comparing...' : 'Compare Mods'}
+            </button>
+          </div>
+
+          {diffResult && (
+            <div className="mc-slot p-3 space-y-2.5 text-xs font-mono">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-white font-bold">
+                  {diffResult.packName} {diffResult.mcVersion ? `(MC ${diffResult.mcVersion})` : ''}
+                </span>
+                <span className={diffResult.inSync ? 'text-[#55ff55]' : 'text-[#fde68a]'}>
+                  {diffResult.inSync
+                    ? '100% IN SYNC'
+                    : `${diffResult.matchingCount} match · ${diffResult.missing.length} missing · ${diffResult.extra.length} extra`}
+                </span>
+              </div>
+
+              {!diffResult.inSync && instanceRoot && (
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-obsidian-800">
+                  <label className="inline-flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={disableExtrasOnSync}
+                      onChange={(e) => setDisableExtrasOnSync(e.target.checked)}
+                      className="accent-[#55ff55]"
+                    />
+                    <span>Also disable {diffResult.extra.length} extra local mod(s)</span>
+                  </label>
+                  <button
+                    type="button"
+                    disabled={diffBusy}
+                    onClick={async () => {
+                      setDiffBusy(true);
+                      try {
+                        const synced = await window.api.friends.syncModsFromCode(
+                          instanceRoot,
+                          diffCodeInput.trim(),
+                          disableExtrasOnSync
+                        );
+                        onToast(
+                          'success',
+                          'Mods Synced!',
+                          `Installed ${synced.installedCount} missing, disabled ${synced.disabledCount} extra.`
+                        );
+                        setDiffResult(
+                          await window.api.friends.diffModpack(instanceRoot, diffCodeInput.trim())
+                        );
+                      } catch (err: any) {
+                        onToast('error', 'Sync Failed', err?.message || 'Could not sync mods.');
+                      } finally {
+                        setDiffBusy(false);
+                      }
+                    }}
+                    className="mc-btn-green px-3 py-1.5 text-xs font-bold disabled:opacity-50"
+                  >
+                    Sync Missing Mods
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </section>

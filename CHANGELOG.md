@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.3] - 2026-12-24
+
+### Rust Backend Feature Parity & Portable WebView2 Packaging Fix
+
+#### Fixed
+- **Pre-Install Compatibility Gate in Rust (`src-tauri/src/crash_doctor.rs`)**: Added `doctor_check_compatibility` verifying loader/MC version compatibility, known incompatible mod pairs (`optifine↔sodium`, `optifine↔iris`, `sodium↔rubidium`, `sodium↔embeddium`), and suggesting compatible Modrinth `alternativeVersion` builds.
+- **Recursive Auto-Dependencies (`src-tauri/src/mod_installer.rs`)**: Replaced 1-level dependency resolution with BFS multi-level resolution (`MAX_DEP_DEPTH = 4`, `MAX_TOTAL_DEPS = 20`, cycle guard, pinned `version_id` lookup + fallback), HTTPS allowlist, and SHA-512 verification (SHA-1 fallback).
+- **Real Download Cancellation (`src-tauri/src/mod_installer.rs`)**: Added `DownloadCancelManager` + `installer_cancel_download` to abort active streams immediately, remove `.tmp` files, and emit `status: "cancelled"`.
+- **Forge & NeoForge Loader Support (`src-tauri/src/runtime.rs`)**: Added Maven XML (NeoForge) and `promotions_slim.json` (Forge) listing plus real `--installClient` CLI execution via detected Java, profile upsert for Fabric/Quilt, and `installedLoaderProfiles` discovery.
+- **Live Friends Squad Cloudflare Relay (`src-tauri/src/friends.rs`)**: Implemented Ed25519 keypair identity (`ed25519-dalek` + `rand_core`), SPKI SHA-256 Friend Code binding, `X-Sculk-Signature` signing, live `/api/presence/sync`, `friends_send_relay_request`, and `friends_accept_relay_request`.
+- **Portable `WebView2Loader.dll` Fix**: Switched portable distribution from a bare `.exe` to `SculkDock-Portable-1.2.3.zip` bundling both `SculkDock.exe` and `WebView2Loader.dll` so it launches out-of-the-box without DLL errors.
+
+#### Binary Metadata
+- **Installer**: `SculkDock-Setup-1.2.3.exe`
+  - **Size**: 3,186,933 bytes (3.04 MB)
+  - **SHA-256**: `D287C83BE0CC0DCD767C8ACE3F9DD1099B8B7C5AA9813C07D28584E694992170`
+- **Portable Archive**: `SculkDock-Portable-1.2.3.zip` (`SculkDock.exe` + `WebView2Loader.dll`)
+  - **Size**: 3,611,881 bytes (3.44 MB)
+  - **SHA-256**: `5DC33A975EB63F02AFE272E59E68B48BD052BFD09C24F5BDB8E73C23A26BD28F`
+- **Target OS**: Windows 10 & Windows 11 (64-bit / x64)
+
+---
+
 ## [1.1.3] - 2026-12-11
 
 ### Zero-Freeze Async Asset Verifier & Play Bar Progress Layout Fix

@@ -142,9 +142,9 @@ export const RuntimeSetupPanel: React.FC<RuntimeSetupPanelProps> = ({
             <div className="flex items-center gap-2 min-w-0">
               <McAnvilIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
               <div className="min-w-0">
-                <h4 className="text-xs font-bold text-white">Mod Loader Profile Installer</h4>
+                <h4 className="text-xs font-bold text-white">Install a Mod Loader</h4>
                 <p className="text-xs font-mono text-slate-400">
-                  Mounts clean Fabric, Quilt, NeoForge, or Forge profiles into versions/
+                  A mod loader lets Minecraft run mods (Fabric, Quilt, NeoForge, or Forge).
                 </p>
               </div>
             </div>
@@ -252,9 +252,9 @@ export const RuntimeSetupPanel: React.FC<RuntimeSetupPanelProps> = ({
           <div className="flex items-center gap-2 min-w-0">
             <McSwordIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-              <h4 className="text-xs font-bold text-white">Java Runtime (JRE) &amp; Launcher Binding</h4>
+              <h4 className="text-xs font-bold text-white">Java Setup</h4>
               <p className="text-xs font-mono text-slate-400">
-                Recommended for MC {targetVersion}:{' '}
+                Recommended for Minecraft {targetVersion}:{' '}
                 <strong className="text-[#55ff55]">Java {recommendedJava}</strong>
               </p>
             </div>
@@ -346,7 +346,7 @@ export const RuntimeSetupPanel: React.FC<RuntimeSetupPanelProps> = ({
                       onClick={() => onRequestBindJava(rt.path)}
                       className="mc-btn px-2.5 py-1 text-[11px] shrink-0 disabled:opacity-50"
                     >
-                      Bind Runtime
+                      Use This Java
                     </button>
                   )}
                 </div>
@@ -358,7 +358,7 @@ export const RuntimeSetupPanel: React.FC<RuntimeSetupPanelProps> = ({
         {/* Portable Adoptium Temurin 1-Click Installers */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-obsidian-800">
           <span className="text-[11px] font-mono text-slate-300">
-            Portable Temurin JRE (Userland · No Admin):
+            Install Portable Java (no admin needed):
           </span>
           <div className="flex flex-wrap gap-1.5">
             {([21, 17, 8] as const).map((maj) => {

@@ -71,12 +71,37 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
   const [maxDownloads, setMaxDownloads] = useState<number>(settings.maxConcurrentDownloads || 3);
   const [maxSnapshots, setMaxSnapshots] = useState<number>(settings.maxSnapshots || 12);
   const [lowRamMode, setLowRamMode] = useState<'auto' | 'on' | 'off'>(settings.lowRamMode || 'auto');
+  const [startupAnimation, setStartupAnimation] = useState<boolean>(settings.startupAnimation !== false);
   const [memStats, setMemStats] = useState<AppMemoryStats | null>(null);
   const [isTrimmingMem, setIsTrimmingMem] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState<boolean>(false);
   const [copiedFlags, setCopiedFlags] = useState<boolean>(false);
   const [apiPingMs, setApiPingMs] = useState<number | null>(null);
   const [isPinging, setIsPinging] = useState<boolean>(false);
+  const [fpsStatus, setFpsStatus] = useState<{
+    hasOptionsTxt: boolean;
+    hasBackup: boolean;
+    currentSettings: Record<string, string>;
+    jvmRecommendation: {
+      totalRamGB: number;
+      cpuCores: number;
+      recommendedMinMB: number;
+      recommendedMaxMB: number;
+      gcProfile: string;
+      jvmArgs: string;
+      explanation: string;
+    } | null;
+  } | null>(null);
+  const [fpsBusy, setFpsBusy] = useState(false);
+  const [fpsNotice, setFpsNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!activeInstance?.rootPath || !window.api.fpsOptimizer) return;
+    window.api.fpsOptimizer
+      .getStatus(activeInstance.rootPath)
+      .then((st: any) => setFpsStatus(st || null))
+      .catch(() => {});
+  }, [activeInstance?.rootPath]);
 
   useEffect(() => {
     setRamAllocation(settings.ramAllocationMB || 8192);
@@ -86,6 +111,7 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
     setMaxDownloads(settings.maxConcurrentDownloads || 3);
     setMaxSnapshots(settings.maxSnapshots || 12);
     setLowRamMode(settings.lowRamMode || 'auto');
+    setStartupAnimation(settings.startupAnimation !== false);
   }, [settings]);
 
   useEffect(() => {
@@ -144,6 +170,7 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
       keepLauncherOpen: keepOpen,
       maxSnapshots,
       lowRamMode,
+      startupAnimation,
     });
     setSavedFeedback(true);
     setTimeout(() => setSavedFeedback(false), 2000);
@@ -174,10 +201,10 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
     badge?: string;
   }[] = [
     { id: 'general', label: 'General', icon: McRedstoneIcon },
-    { id: 'jvm', label: 'Launcher & JVM', icon: McAnvilIcon, badge: `${ramGB} GB` },
+    { id: 'jvm', label: 'Game & RAM', icon: McAnvilIcon, badge: `${ramGB.replace(/\.0$/, '')} GB` },
     { id: 'network', label: 'Downloads', icon: McChestIcon },
-    { id: 'storage', label: 'Storage Paths', icon: McFolderIcon },
-    { id: 'privacy', label: 'Security', icon: McSwordIcon },
+    { id: 'storage', label: 'Folders', icon: McFolderIcon },
+    { id: 'privacy', label: 'Safety', icon: McSwordIcon },
   ];
 
   const activeTabMeta = subTabs.find((t) => t.id === activeSubTab) || subTabs[0];
@@ -202,7 +229,7 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
           </div>
           <h2 className="text-xl font-bold mc-panel-text tracking-[-0.02em]">Settings</h2>
           <p className="text-xs font-mono mc-panel-muted leading-snug">
-            Runtime flags, JVM allocation, and target directories.
+            Game memory, performance presets, folders, and updates. Click Save Settings to keep changes.
           </p>
         </div>
 
@@ -219,12 +246,12 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
                   isSelected ? 'mc-btn-green' : 'mc-btn'
                 }`}
               >
-                <div className="flex items-center space-x-2.5">
+                <div className="flex items-center space-x-2.5 min-w-0">
                   <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{tab.label}</span>
+                  <span className="truncate whitespace-nowrap">{tab.label}</span>
                 </div>
                 {tab.badge && (
-                  <span className="text-[11px] font-mono tabular-nums text-[#ffffa0]">
+                  <span className="text-[11px] font-mono tabular-nums text-[#ffffa0] whitespace-nowrap shrink-0 ml-2">
                     {tab.badge}
                   </span>
                 )}
@@ -336,6 +363,35 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
                 </select>
               </div>
 
+              <div className="mc-slot p-3.5 flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs font-bold text-white">Startup Animation</p>
+                  <p className="text-xs font-mono text-slate-400">
+                    Plays the SculkDock logo assembly splash once on fresh launch (lightweight in Potato Mode).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-testid="toggle-startup-animation"
+                  onClick={() => {
+                    const next = !startupAnimation;
+                    setStartupAnimation(next);
+                    try {
+                      window.localStorage.setItem('sculkdock-startup-animation', String(next));
+                    } catch {
+                      // ignore storage restriction
+                    }
+                    onSaveSettings({ startupAnimation: next });
+                  }}
+                  aria-label="Toggle startup splash animation"
+                  className={`px-3 py-1 text-xs font-mono shrink-0 ${
+                    startupAnimation ? 'mc-btn-green' : 'mc-btn'
+                  }`}
+                >
+                  {startupAnimation ? 'ON' : 'OFF'}
+                </button>
+              </div>
+
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-black/30">
                 <div className="text-xs font-mono text-slate-300 tabular-nums">
                   {memStats && memStats.totalWorkingMB > 0 ? (
@@ -439,18 +495,18 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
           {showAllOr('jvm') && (
             <section className="space-y-4 border-b border-obsidian-800 pb-5">
               <div>
-                <h4 className="text-sm font-bold text-white">Orchestration &amp; JVM Heap</h4>
+                <h4 className="text-sm font-bold text-white">Mods &amp; Game Memory</h4>
                 <p className="text-xs font-mono text-slate-400">
-                  Dependency automation and target Java memory ceiling preferences.
+                  Automatic required-mod downloads and how much RAM Minecraft can use.
                 </p>
               </div>
 
               <div className="space-y-3">
                 <div className="mc-slot p-3.5 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-bold text-white">Auto-Resolve Dependencies</p>
+                    <p className="text-xs font-bold text-white">Install Required Mods Automatically</p>
                     <p className="text-xs font-mono text-slate-400">
-                      Automatically stages required APIs (Fabric API, Cloth Config, Indium) alongside mods.
+                      Automatically downloads helper mods (like Fabric API or Cloth Config) when a mod needs them.
                     </p>
                   </div>
                   <button
@@ -490,10 +546,10 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <label htmlFor="jvm-ram-range" className="text-xs font-bold text-white block">
-                      Target JVM Heap (-Xmx)
+                      Game Memory
                     </label>
                     <p className="text-xs font-mono text-slate-400">
-                      Recommended for shaders &amp; 60+ Fabric mods: 6 GB - 10 GB
+                      Recommended for most setups: 4 GB - 8 GB (more for heavy modpacks).
                     </p>
                   </div>
                   <div className="text-right tabular-nums">
@@ -536,7 +592,7 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
                 />
 
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 font-mono pt-2 border-t border-obsidian-800">
-                  <span>Exportable JVM Flags:</span>
+                  <span className="text-xs font-mono text-slate-400">Memory Management (Advanced):</span>
                   <div className="flex items-center gap-2">
                     <code className="text-[#55ff55]">{jvmFlags}</code>
                     <button
@@ -678,6 +734,102 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
                   </div>
                 </div>
               )}
+
+              {/* FPS Optimizer & Hardware-Aware JVM GC Tuner */}
+              {activeInstance?.rootPath && (
+                <div className="mc-slot p-3.5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-bold text-white">FPS Optimizer (Safe options.txt Presets)</p>
+                      <p className="text-[11px] font-mono text-slate-400">
+                        Preserves all keybinds &amp; unknown lines. Original options.txt is backed up automatically.
+                      </p>
+                    </div>
+                    {fpsStatus?.hasBackup && (
+                      <button
+                        type="button"
+                        disabled={fpsBusy}
+                        onClick={async () => {
+                          setFpsBusy(true);
+                          setFpsNotice(null);
+                          try {
+                            const res = await window.api.fpsOptimizer.restoreOptions(activeInstance.rootPath);
+                            setFpsStatus(res.status);
+                            setFpsNotice('Restored original options.txt backup.');
+                          } catch (err: any) {
+                            setFpsNotice(err?.message || 'Restore failed.');
+                          } finally {
+                            setFpsBusy(false);
+                          }
+                        }}
+                        className="mc-btn px-2.5 py-1 text-[10px] font-mono"
+                      >
+                        Restore Backup
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {(
+                      [
+                        ['potato', 'Potato', 'RD 6 · Fast'],
+                        ['balanced', 'Balanced', 'RD 10 · Smooth'],
+                        ['pvp', 'PvP', 'RD 8 · Max FPS'],
+                        ['quality', 'Quality', 'RD 16 · Fancy'],
+                      ] as const
+                    ).map(([id, label, hint]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        disabled={fpsBusy}
+                        onClick={async () => {
+                          setFpsBusy(true);
+                          setFpsNotice(null);
+                          try {
+                            const res = await window.api.fpsOptimizer.applyPreset(activeInstance.rootPath, id);
+                            setFpsStatus(res.status);
+                            setFpsNotice(`Applied ${label} preset (${res.settingsCount} settings updated).`);
+                          } catch (err: any) {
+                            setFpsNotice(err?.message || 'Preset failed.');
+                          } finally {
+                            setFpsBusy(false);
+                          }
+                        }}
+                        className="mc-btn px-2.5 py-2 text-left disabled:opacity-50"
+                      >
+                        <div className="text-xs font-bold text-white">{label}</div>
+                        <div className="text-[10px] font-mono text-slate-400">{hint}</div>
+                      </button>
+                    ))}
+                  </div>
+
+                  {fpsNotice && (
+                    <p className="text-[11px] font-mono text-[#86efac]">{fpsNotice}</p>
+                  )}
+
+                  {fpsStatus?.jvmRecommendation && (
+                    <div className="bg-black/50 border border-obsidian-750 p-2.5 space-y-1 text-[11px] font-mono">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[#55ffff] font-bold">
+                          Recommended: {fpsStatus.jvmRecommendation.gcProfile} ({fpsStatus.jvmRecommendation.recommendedMaxMB} MB)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await navigator.clipboard.writeText(fpsStatus.jvmRecommendation!.jvmArgs).catch(() => {});
+                            setFpsNotice('Copied recommended JVM GC flags to clipboard.');
+                          }}
+                          className="mc-btn px-2 py-0.5 text-[10px]"
+                        >
+                          Copy Flags
+                        </button>
+                      </div>
+                      <p className="text-slate-400 text-[10px]">{fpsStatus.jvmRecommendation.explanation}</p>
+                      <code className="block text-[10px] text-slate-200 break-all">{fpsStatus.jvmRecommendation.jvmArgs}</code>
+                    </div>
+                  )}
+                </div>
+              )}
             </section>
           )}
 
@@ -686,24 +838,24 @@ export const LauncherSettings: React.FC<LauncherSettingsProps> = ({
             <section className="space-y-4">
               <div>
                 <h4 className="text-sm font-bold text-white">
-                  Sandbox &amp; Cryptographic Enforcement
+                  Safety &amp; File Integrity Checks
                 </h4>
                 <p className="text-xs font-mono text-slate-400">
-                  Security boundaries enforced across every Electron IPC and download call.
+                  How SculkDock verifies downloads and limits network access.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div className="mc-slot p-4 space-y-1.5">
-                  <p className="font-bold text-[#55ff55]">SHA-512 Verification</p>
+                  <p className="font-bold text-[#55ff55]">File Integrity Verified</p>
                   <p className="text-xs font-mono text-slate-300 leading-snug">
-                    Downloaded archives are verified atomically before entering your mods folder.
+                    Downloaded mod files are checked against official SHA-512/SHA-1 hashes to detect corruption or tampering.
                   </p>
                 </div>
                 <div className="mc-slot p-4 space-y-1.5">
-                  <p className="font-bold text-[#ffffa0]">Zero Telemetry</p>
+                  <p className="font-bold text-[#ffffa0]">No Tracking</p>
                   <p className="text-xs font-mono text-slate-300 leading-snug">
-                    Outbound connections are restricted to official Modrinth API/CDN endpoints.
+                    No analytics or ad trackers. Downloads come from official Modrinth, Mojang, PaperMC, and Eclipse Temurin sources.
                   </p>
                 </div>
               </div>

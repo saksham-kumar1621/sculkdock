@@ -80,13 +80,17 @@ export function parseCoopInviteText(rawText: string): CoopInviteParsed | null {
     text.match(/([a-zA-Z0-9.-]+\.(?:pinggy(?:-free)?\.link|pinggy\.io|joinmc\.link|bore\.pub|e4mc\.link)(?::\d{2,5})?)/i) ||
     text.match(/([a-zA-Z0-9.-]+:\d{2,5})/);
 
-  const rawAddress = ipLineMatch?.[1]?.trim() || text.split(/\s+/)[0];
+  const rawAddress = ipLineMatch?.[1]?.trim();
+  if (!rawAddress) return null;
   let parsed: { host: string; port: number };
   try {
     parsed = parseHostPort(rawAddress);
   } catch {
     return null;
   }
+  const looksLikeHost =
+    parsed.host.toLowerCase() === 'localhost' || parsed.host.includes('.');
+  if (!looksLikeHost) return null;
 
   const syncMatch = text.match(/((?:SD1|MV1):[A-Za-z0-9+/=_-]+)/);
   const mcMatch = text.match(/MC\s+([0-9.]+)/i);

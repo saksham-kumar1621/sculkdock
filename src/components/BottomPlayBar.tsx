@@ -116,7 +116,7 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
       className="mc-panel border-t-2 px-2.5 sm:px-4 py-2 flex flex-col gap-2 shrink-0 z-40"
     >
       {/* Row 1 (Mobile) / Left+Center+Right flex layout */}
-      <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-stretch sm:items-center justify-between gap-2 w-full min-w-0">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap xl:flex-nowrap items-stretch sm:items-center justify-between gap-2 w-full min-w-0">
         {/* Player Identity + Actions Row on <sm, Left Group on sm+ */}
         <div className="flex items-center justify-between gap-2 min-w-0 shrink-0">
           <div className="bg-[#121614] border-2 border-black px-2 py-1 flex items-center gap-1.5 min-w-0 flex-1 sm:flex-initial">
@@ -149,7 +149,7 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
                 type="text"
                 maxLength={16}
                 disabled={isBusy}
-                aria-label="Minecraft Offline Player Name"
+                aria-label="Minecraft Player Name"
                 data-testid="playbar-username-input"
                 value={inlineUsername}
                 onChange={(e) => setInlineUsername(e.target.value)}
@@ -168,7 +168,7 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
               type="button"
               onClick={onOpenAccountModal}
               data-testid="playbar-account-btn"
-              title="Switch Profiles / Optional Microsoft Sign-In"
+              title="Player Profiles & Optional Microsoft Sign-In"
               className="p-1 text-[#9ec4bb] hover:text-[#56f2e2] transition-colors shrink-0"
             >
               <Settings2 size={13} />
@@ -209,10 +209,10 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
           </div>
         </div>
 
-        {/* Version + Game Stack Dropdowns (50/50 split on <sm, inline selectors on sm+) */}
-        <div className="grid grid-cols-2 sm:flex sm:flex-1 lg:flex-initial items-center gap-1.5 min-w-0">
+        {/* Version + Game Stack Dropdowns (50/50 split on <sm, flexible inline on sm+) */}
+        <div className="grid grid-cols-2 sm:flex sm:flex-1 items-center gap-1.5 min-w-0">
           {/* 1. Target Version Selector (clean Releases by default, toggle Snap/Old for all 936 chronologically) */}
-          <div className="relative flex-1 sm:flex-none sm:w-52 lg:w-60 min-w-0 flex items-center gap-1">
+          <div className="relative flex-1 sm:max-w-[220px] min-w-[120px] flex items-center gap-1">
             <div className="relative flex-1 min-w-0">
               <select
                 aria-label="Select Minecraft Version"
@@ -277,8 +277,8 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
               onClick={() => setShowAllVersionTypes((prev) => !prev)}
               title={
                 showAllVersionTypes
-                  ? 'Showing ALL 936 versions (Releases + Snapshots + Beta + Alpha). Click for Releases only.'
-                  : 'Show Snapshots, Pre-Releases, Beta & Alpha (all 936 versions)'
+                  ? 'Showing all Minecraft versions (including Snapshots, Beta & Alpha). Click for stable Releases only.'
+                  : 'Click to show Snapshots, Pre-Releases, Beta & Alpha versions'
               }
               className={`shrink-0 px-2 py-1.5 sm:py-2 text-[10px] font-mono font-bold border-2 border-black ${
                 showAllVersionTypes ? 'bg-[#fde047] text-black' : 'bg-[#1a1f26] text-[#9ec4bb] hover:text-white'
@@ -290,7 +290,7 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
 
           {/* 2. Ready-to-Play Optimization / Shader Stack */}
           <div
-            className="relative min-w-0 sm:w-44 lg:w-48"
+            className="relative flex-1 sm:max-w-[180px] min-w-[100px]"
             title={`${activeFlavorPreset.description} (Iris+Sodium & Oculus+Embeddium run OptiFine shaderpacks with better FPS!)`}
           >
             <select
@@ -321,8 +321,8 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
           </div>
         </div>
 
-        {/* Center Telemetry / Live XP Progress Bar (shown cleanly on xl desktop + mobile preparing bar) */}
-        <div className="hidden xl:flex flex-1 flex-col justify-center min-w-[130px] max-w-sm px-2">
+        {/* Center Telemetry / Live XP Progress Bar (shown only on 2xl+ or while preparing so dropdowns never collide) */}
+        <div className={`${isPreparing || progressState.error ? 'flex' : 'hidden 2xl:flex'} flex-1 flex-col justify-center min-w-[120px] max-w-xs px-2`}>
           {isPreparing ? (
             <div className="space-y-1">
               <div className="flex items-center justify-between text-[10px] font-mono mc-panel-text font-bold">
@@ -344,8 +344,8 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
             </div>
           ) : (
             <div className="flex items-center justify-center gap-2 text-[11px] font-mono mc-panel-muted tabular-nums truncate">
-              <span className="px-2 py-0.5 bg-[#121614] text-[#56f2e2] border border-black font-bold">
-                {Math.round(ramAllocationMB / 1024)} GB
+              <span className="px-2 py-0.5 bg-[#121614] text-[#56f2e2] border border-black font-bold" title="Game Memory">
+                {Math.round(ramAllocationMB / 1024)} GB RAM
               </span>
               <span className="truncate">
                 {isRunning
@@ -374,11 +374,11 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
             type="button"
             onClick={onOpenConsoleModal}
             data-testid="playbar-console-btn"
-            className="mc-btn px-2.5 py-2 text-xs font-bold flex items-center gap-1.5"
+            className="mc-btn px-2.5 py-2 text-xs font-bold flex items-center gap-1.5 shrink-0"
             title="Open Game Console Logs"
           >
             <Terminal size={14} />
-            <span className="hidden md:inline">Console</span>
+            <span className="hidden lg:inline">Console</span>
           </button>
 
           {primaryExternalLauncher && onLaunchExternalLauncher && (
@@ -386,7 +386,7 @@ export const BottomPlayBar: React.FC<BottomPlayBarProps> = ({
               type="button"
               onClick={() => onLaunchExternalLauncher(primaryExternalLauncher.exePath)}
               data-testid="playbar-external-btn"
-              className="hidden md:flex mc-btn-sculk px-2.5 py-2 text-xs font-bold items-center gap-1.5"
+              className="hidden lg:flex mc-btn-sculk px-2.5 py-2 text-xs font-bold items-center gap-1.5 shrink-0"
               title={`Open ${primaryExternalLauncher.name} (${primaryExternalLauncher.exePath})`}
             >
               <ExternalLink size={13} />

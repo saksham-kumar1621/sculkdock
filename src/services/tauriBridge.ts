@@ -82,6 +82,8 @@ export function initializeTauriBridge(): boolean {
           targetGameVersion,
           autoDependencies,
         }),
+      cancelDownload: (downloadId: string): Promise<boolean> =>
+        invoke('installer_cancel_download', { downloadId }),
       onDownloadProgress: (callback: (item: DownloadItem) => void) => {
         let active = true;
         let unlistenFn: (() => void) | null = null;
@@ -174,12 +176,54 @@ export function initializeTauriBridge(): boolean {
       pruneSnapshots: (rootPath: string, keepCount?: number) =>
         invoke('profiles_prune_snapshots', { rootPath, keepCount: keepCount || null }),
     },
+    worlds: {
+      list: (rootPath: string) => invoke('worlds_list', { rootPath }),
+      listBackups: (rootPath: string) => invoke('worlds_list_backups', { rootPath }),
+      backup: (
+        rootPath: string,
+        worldId: string,
+        source: 'instance' | 'local-server',
+        label?: string,
+        reason?: string,
+        maxBackups?: number
+      ) =>
+        invoke('worlds_backup', {
+          rootPath,
+          worldId,
+          source,
+          label: label || null,
+          reason: reason || null,
+          maxBackups: maxBackups || null,
+        }),
+      restore: (rootPath: string, backupId: string) =>
+        invoke('worlds_restore', { rootPath, backupId }),
+      deleteBackup: (rootPath: string, backupId: string) =>
+        invoke('worlds_delete_backup', { rootPath, backupId }),
+    },
+    fpsOptimizer: {
+      getStatus: (rootPath: string) => invoke('fps_get_status', { rootPath }),
+      applyPreset: (rootPath: string, preset: 'potato' | 'balanced' | 'pvp' | 'quality') =>
+        invoke('fps_apply_preset', { rootPath, preset }),
+      restoreOptions: (rootPath: string) => invoke('fps_restore_options', { rootPath }),
+    },
+    curseforge: {
+      inspectZip: (filePath: string) => invoke('curseforge_inspect_zip', { filePath }),
+      pickAndInspectZip: () => invoke('curseforge_pick_and_inspect_zip'),
+      installZip: (filePath: string, rootPath: string, apiKey?: string) =>
+        invoke('curseforge_install_zip', {
+          filePath,
+          rootPath,
+          apiKey: apiKey || null,
+        }),
+    },
     runtime: {
       ...baseApi.runtime,
       getEnvironmentStatus: (rootPath: string, activeGameVersion: string) =>
         invoke('runtime_get_environment_status', { rootPath, activeGameVersion }),
       bindJava: (rootPath: string, javaExePath: string) =>
         invoke('runtime_bind_java', { rootPath, javaExePath }),
+      installPortableJava: (rootPath: string, majorVersion: 8 | 17 | 21, bindToInstance = true) =>
+        invoke('runtime_install_portable_java', { rootPath, majorVersion, bindToInstance }),
       getLoaderVersions: (loader: string, gameVersion: string) =>
         invoke('runtime_get_loader_versions', { loader, gameVersion }),
       installLoader: (options: any) => invoke('runtime_install_loader', { options }),
@@ -217,11 +261,60 @@ export function initializeTauriBridge(): boolean {
         invoke('doctor_scan_health', { rootPath, loader, gameVersion }),
       applyFix: (rootPath: string, action: any, loader: ModLoader, gameVersion: string) =>
         invoke('doctor_apply_fix', { rootPath, action, loader, gameVersion }),
+      checkCompatibility: (
+        version: ModVersion,
+        modId: string,
+        modTitle: string,
+        targetModsDir: string,
+        targetLoader: string,
+        targetGameVersion: string
+      ) =>
+        invoke('doctor_check_compatibility', {
+          version,
+          modId,
+          modTitle,
+          targetModsDir,
+          targetLoader,
+          targetGameVersion,
+        }),
+      bisectGetState: (rootPath: string) => invoke('doctor_bisect_get_state', { rootPath }),
+      bisectStart: (rootPath: string) => invoke('doctor_bisect_start', { rootPath }),
+      bisectAnswer: (rootPath: string, crashed: boolean) =>
+        invoke('doctor_bisect_answer', { rootPath, crashed }),
+      bisectCancel: (rootPath: string) => invoke('doctor_bisect_cancel', { rootPath }),
     },
     appUpdate: {
       ...baseApi.appUpdate,
       getCurrentVersion: (): Promise<string> => invoke('app_update_get_current_version'),
       check: () => invoke('app_update_check'),
+      installUpdate: (downloadUrl: string, expectedSha256?: string, assetName?: string) =>
+        invoke('app_update_install_update', {
+          downloadUrl,
+          expectedSha256: expectedSha256 || null,
+          assetName: assetName || null,
+        }),
+      onInstallProgress: (
+        callback: (progress: {
+          status: 'downloading' | 'verifying' | 'launching' | 'error';
+          downloadedBytes: number;
+          totalBytes: number;
+          progressPercentage: number;
+          error?: string;
+        }) => void
+      ) => {
+        let active = true;
+        let unlistenFn: (() => void) | null = null;
+        listen<any>('app-update:progress', (event) => {
+          if (active) callback(event.payload);
+        }).then((fn) => {
+          if (active) unlistenFn = fn;
+          else fn();
+        });
+        return () => {
+          active = false;
+          if (unlistenFn) unlistenFn();
+        };
+      },
     },
     friends: {
       ...baseApi.friends,
@@ -238,7 +331,16 @@ export function initializeTauriBridge(): boolean {
         invoke('friends_export_my_card', { liveBundle: liveBundle || null }),
       pingFriend: (friendCode: string) => invoke('friends_ping_friend', { friendCode }),
       addFromInput: (rawInput: string) => invoke('friends_add_from_input', { rawInput }),
-      syncRelay: () => invoke('friends_sync_relay'),
+      syncRelay: (heartbeat?: any) =>
+        invoke('friends_sync_relay', { heartbeat: heartbeat || null }),
+      sendRelayRequest: (targetFriendCode: string) =>
+        invoke('friends_send_relay_request', { targetFriendCode }),
+      acceptRelayRequest: (fromFriendCode: string) =>
+        invoke('friends_accept_relay_request', { fromFriendCode }),
+      diffModpack: (rootPath: string, shareCode: string) =>
+        invoke('friends_diff_modpack', { rootPath, shareCode }),
+      syncModsFromCode: (rootPath: string, shareCode: string, disableExtras = false) =>
+        invoke('friends_sync_mods_from_code', { rootPath, shareCode, disableExtras }),
     },
     modpacks: {
       ...baseApi.modpacks,
@@ -258,6 +360,18 @@ export function initializeTauriBridge(): boolean {
         invoke('modpacks_inspect_share_code', { shareCode }),
       inspectMrpackPath: (filePath: string) =>
         invoke('modpacks_inspect_mrpack_path', { filePath }),
+      inspectModrinthVersion: (
+        version: ModVersion,
+        rootPath: string,
+        loader: ModLoader,
+        gameVersion: string
+      ) =>
+        invoke('modpacks_inspect_modrinth_version', {
+          version,
+          rootPath,
+          loader,
+          gameVersion,
+        }),
       pickAndInspectMrpack: () => invoke('modpacks_pick_and_inspect_mrpack'),
       installFromSource: (
         sourceKeyOrPath: string,
@@ -273,6 +387,25 @@ export function initializeTauriBridge(): boolean {
     accounts: {
       ...baseApi.accounts,
       getState: (): Promise<AccountsState> => invoke('accounts_get_state'),
+      getAuthStatus: () => invoke('accounts_get_auth_status'),
+      configureMsClientId: (clientId: string) =>
+        invoke('accounts_configure_ms_client_id', { clientId }),
+      startMsDeviceCode: () => invoke('accounts_ms_start_device_code'),
+      pollMsDeviceCode: (deviceCode: string) =>
+        invoke('accounts_ms_poll_device_code', { deviceCode }),
+      cancelMsDeviceCode: () => invoke('accounts_ms_cancel_device_code'),
+      signInMicrosoft: async (): Promise<AccountsState> => {
+        const challenge = await invoke<{
+          deviceCode: string;
+          userCode: string;
+          verificationUri: string;
+          message: string;
+        }>('accounts_ms_start_device_code');
+        throw new Error(
+          `DEVICE_CODE:${challenge.userCode}|${challenge.verificationUri}|${challenge.deviceCode}`
+        );
+      },
+      getDemoInfo: () => invoke('accounts_get_demo_info'),
       addOffline: (username: string): Promise<AccountsState> =>
         invoke('accounts_add_offline', { username }),
       setQuickOffline: (username: string): Promise<AccountsState> =>
@@ -281,6 +414,123 @@ export function initializeTauriBridge(): boolean {
         invoke('accounts_select', { accountId }),
       remove: (accountId: string): Promise<AccountsState> =>
         invoke('accounts_remove', { accountId }),
+    },
+    luanti: {
+      getStatus: () => invoke('luanti_get_status'),
+      checkEngineIntegrity: () => invoke('luanti_check_engine_integrity'),
+      checkLatestRelease: () => invoke('luanti_check_latest_release'),
+      installEngine: (forceRepair = false) =>
+        invoke('luanti_install_engine', { forceRepair }),
+      uninstallEngine: () => invoke('luanti_uninstall_engine'),
+      searchContent: (packageType: 'game' | 'mod' | 'txp', query?: string, limit = 24) =>
+        invoke('luanti_search_content', { packageType, query: query || null, limit }),
+      listInstalledGames: () => invoke('luanti_list_installed_games'),
+      installPackage: (
+        packageType: 'game' | 'mod' | 'txp',
+        author: string,
+        name: string,
+        title: string,
+        releaseId: number
+      ) =>
+        invoke('luanti_install_package', {
+          packageType,
+          author,
+          name,
+          title,
+          releaseId,
+        }),
+      installAndPlay: (author: string, name: string, title: string, releaseId: number) =>
+        invoke('luanti_install_and_play', { author, name, title, releaseId }),
+      uninstallPackage: (packageType: 'game' | 'mod' | 'txp', name: string) =>
+        invoke('luanti_uninstall_package', { packageType, name }),
+      inspectPackageDeps: (author: string, name: string) =>
+        invoke('luanti_inspect_package_deps', { author, name }),
+      checkGameUpdates: () => invoke('luanti_check_game_updates'),
+      listWorlds: () => invoke('luanti_list_worlds'),
+      savePreset: (preset: 'potato' | 'low' | 'balanced' | 'high' | 'ultra') =>
+        invoke('luanti_save_preset', { preset }),
+      launchGame: (params: {
+        gameId?: string;
+        worldName?: string;
+        serverAddress?: string;
+        serverPort?: number;
+        playerName?: string;
+      }) =>
+        invoke('luanti_launch_game', {
+          gameId: params.gameId || null,
+          worldName: params.worldName || null,
+          serverAddress: params.serverAddress || null,
+          serverPort: params.serverPort || null,
+          playerName: params.playerName || null,
+        }),
+      listServers: (query?: string) => invoke('luanti_list_servers', { query: query || null }),
+      listFavorites: () => invoke('luanti_list_favorites'),
+      addFavorite: (name: string, address: string, port: number, gameId?: string) =>
+        invoke('luanti_add_favorite', { name, address, port, gameId: gameId || null }),
+      removeFavorite: (address: string, port: number) =>
+        invoke('luanti_remove_favorite', { address, port }),
+      pingServer: (address: string, port: number) =>
+        invoke('luanti_ping_server', { address, port }),
+      startServer: (gameId: string, worldName: string, port = 30000) =>
+        invoke('luanti_start_server', { gameId, worldName, port }),
+      stopServer: () => invoke('luanti_stop_server'),
+      getServerState: () => invoke('luanti_get_server_state'),
+      getCrashDiagnosis: () => invoke('luanti_get_crash_diagnosis'),
+      onServerStateChange: (callback: (state: any) => void) => {
+        let active = true;
+        let unlistenFn: (() => void) | null = null;
+        listen<any>('luanti:server_state', (event) => {
+          if (active) callback(event.payload);
+        }).then((fn) => {
+          if (active) unlistenFn = fn;
+          else fn();
+        });
+        return () => {
+          active = false;
+          if (unlistenFn) unlistenFn();
+        };
+      },
+    },
+    downloadQueue: {
+      getState: () => invoke('queue_get_state'),
+      enqueue: (params: {
+        label: string;
+        gameName: string;
+        url: string;
+        destPath: string;
+        expectedSha256?: string;
+        priority?: 'low' | 'normal' | 'high';
+      }) =>
+        invoke('queue_enqueue', {
+          label: params.label,
+          gameName: params.gameName,
+          url: params.url,
+          destPath: params.destPath,
+          expectedSha256: params.expectedSha256 || null,
+          priority: params.priority || 'normal',
+        }),
+      pause: (id: string) => invoke('queue_pause', { id }),
+      resume: (id: string) => invoke('queue_resume', { id }),
+      cancel: (id: string) => invoke('queue_cancel', { id }),
+      setPriority: (id: string, priority: 'low' | 'normal' | 'high') =>
+        invoke('queue_set_priority', { id, priority }),
+      setBandwidthLimit: (limitKbps: number) =>
+        invoke('queue_set_bandwidth_limit', { limitKbps }),
+      clearCompleted: () => invoke('queue_clear_completed'),
+      onQueueUpdated: (callback: (queue: any) => void) => {
+        let active = true;
+        let unlistenFn: (() => void) | null = null;
+        listen<any>('queue:updated', (event) => {
+          if (active) callback(event.payload);
+        }).then((fn) => {
+          if (active) unlistenFn = fn;
+          else fn();
+        });
+        return () => {
+          active = false;
+          if (unlistenFn) unlistenFn();
+        };
+      },
     },
     hardware: {
       ...baseApi.hardware,
@@ -408,6 +658,10 @@ export function initializeTauriBridge(): boolean {
         return invoke('local_server_stop');
       },
       sendCommand: (cmd: string): Promise<boolean> => invoke('local_server_send_command', { cmd }),
+      managePlayer: (
+        action: 'whitelist-add' | 'whitelist-remove' | 'kick' | 'ban' | 'pardon' | 'op' | 'deop',
+        username: string
+      ): Promise<boolean> => invoke('local_server_manage_player', { action, username }),
       onStateChange: (callback: (state: LocalServerState) => void) => {
         let active = true;
         let unlistenFn: (() => void) | null = null;

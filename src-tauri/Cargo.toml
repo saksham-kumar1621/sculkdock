@@ -1,6 +1,6 @@
 [package]
 name = "sculkdock"
-version = "1.2.2"
+version = "1.2.3"
 description = "SculkDock — Ultra-Low-RAM Rust Minecraft Mod Manager, Launcher & Offline Co-Op Server"
 authors = ["Saksham"]
 edition = "2021"
@@ -16,8 +16,12 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "rus
 tokio = { version = "1", features = ["fs", "io-util", "process", "sync", "time", "net"] }
 sha1 = "0.10"
 sha2 = "0.10"
+md-5 = "0.10"
+keyring = { version = "3", features = ["windows-native"] }
 base64 = "0.22"
 hex = "0.4"
+ed25519-dalek = { version = "2", features = ["pkcs8", "rand_core"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
 sysinfo = "0.33"
 futures-util = "0.3"
 open = "5"

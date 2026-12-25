@@ -98,6 +98,7 @@ export interface InstalledMod {
   name: string;
   version?: string;
   loader?: string;
+  mcVersion?: string;
   enabled: boolean;
   dateModified: string;
   sha1: string;
@@ -154,6 +155,7 @@ export interface AppSettings {
   maxSnapshots?: number;
   customLauncherExePath?: string;
   lowRamMode?: 'auto' | 'on' | 'off';
+  startupAnimation?: boolean;
 }
 
 export type ContentType = 'mod' | 'shader' | 'resourcepack' | 'modpack';
@@ -894,6 +896,8 @@ export interface LocalServerWorldConfig {
   id: string;
   name: string;
   mcVersion: string;
+  serverType?: 'vanilla' | 'fabric' | 'paper';
+  sourceModsDir?: string;
   // Game tab
   gameMode: ServerGameMode;
   hardcore: boolean;

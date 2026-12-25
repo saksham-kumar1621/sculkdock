@@ -8,6 +8,7 @@ import {
   McRedstoneIcon,
   McSkinIcon,
   McLanIcon,
+  McEmeraldIcon,
 } from './components/McIcons';
 import { Sidebar, NavTab } from './components/Sidebar';
 import { WindowTitleBar } from './components/WindowTitleBar';
@@ -25,6 +26,10 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { BottomPlayBar } from './components/BottomPlayBar';
 import { AccountModal } from './components/AccountModal';
 import { GameConsoleModal } from './components/GameConsoleModal';
+import { StartupSplash } from './components/StartupSplash';
+
+// Module-level fresh-launch guard: never replays on navigation, window restore, or profile switch
+let hasPlayedStartupSplash = false;
 
 const loadModDetailDrawer = () =>
   import('./components/ModDetailDrawer').then((m) => ({ default: m.ModDetailDrawer }));
@@ -46,6 +51,8 @@ const loadSkinLibraryView = () =>
   import('./components/SkinLibraryView').then((m) => ({ default: m.SkinLibraryView }));
 const loadCoopHostView = () =>
   import('./components/CoopHostView').then((m) => ({ default: m.CoopHostView }));
+const loadFreeGamesView = () =>
+  import('./components/FreeGamesView').then((m) => ({ default: m.FreeGamesView }));
 
 const ModDetailDrawer = lazy(loadModDetailDrawer);
 const QuickPresets = lazy(loadQuickPresets);
@@ -57,6 +64,7 @@ const UpdatesMigratorModal = lazy(loadUpdatesMigratorModal);
 const TutorialModal = lazy(loadTutorialModal);
 const SkinLibraryView = lazy(loadSkinLibraryView);
 const CoopHostView = lazy(loadCoopHostView);
+const FreeGamesView = lazy(loadFreeGamesView);
 import { sanitizeMcVersion } from './utils/format';
 import {
   MinecraftInstance,
@@ -88,6 +96,16 @@ import {
 } from './types';
 
 export const App: React.FC = () => {
+  const [isAppReady, setIsAppReady] = useState(false);
+  const [bootStatus, setBootStatus] = useState<string>('Starting engine...');
+  const [showSplash, setShowSplash] = useState<boolean>(() => {
+    if (hasPlayedStartupSplash) return false;
+    try {
+      return window.localStorage.getItem('sculkdock-startup-animation') !== 'false';
+    } catch {
+      return true;
+    }
+  });
   const [currentTab, setCurrentTab] = useState<NavTab>('dashboard');
   const [mcTheme, setMcTheme] = useState<'dark' | 'classic'>(() => {
     try {
@@ -196,11 +214,19 @@ export const App: React.FC = () => {
   const [hardwareProfile, setHardwareProfile] = useState<SystemHardwareProfile | null>(null);
 
   // Priority 9: App Self-Update Notifier (GitHub Releases)
-  const [appCurrentVersion, setAppCurrentVersion] = useState<string>('1.2.2');
+  const [appCurrentVersion, setAppCurrentVersion] = useState<string>('1.2.3');
   const [appUpdateInfo, setAppUpdateInfo] = useState<AppUpdateInfo | null>(null);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isCheckingAppUpdate, setIsCheckingAppUpdate] = useState(false);
   const [appUpdateError, setAppUpdateError] = useState<string | null>(null);
+  const [isInstallingAppUpdate, setIsInstallingAppUpdate] = useState(false);
+  const [appUpdateProgress, setAppUpdateProgress] = useState<{
+    status: 'downloading' | 'verifying' | 'launching' | 'error';
+    downloadedBytes: number;
+    totalBytes: number;
+    progressPercentage: number;
+    error?: string;
+  } | null>(null);
   const [accountsState, setAccountsState] = useState<AccountsState>({
     activeAccountId: null,
     accounts: [],
@@ -361,6 +387,52 @@ export const App: React.FC = () => {
     [addToast]
   );
 
+  const handleInstallAppUpdate = useCallback(async () => {
+    if (!appUpdateInfo?.downloadUrl || isInstallingAppUpdate) return;
+    setIsInstallingAppUpdate(true);
+    setAppUpdateProgress({
+      status: 'downloading',
+      downloadedBytes: 0,
+      totalBytes: appUpdateInfo.assetSizeBytes || 0,
+      progressPercentage: 0,
+    });
+    const unsub = window.api.appUpdate.onInstallProgress((progress) => {
+      setAppUpdateProgress(progress);
+    });
+    try {
+      const res = await window.api.appUpdate.installUpdate(
+        appUpdateInfo.downloadUrl,
+        appUpdateInfo.sha256,
+        appUpdateInfo.assetName
+      );
+      if (res.launched) {
+        addToast(
+          'success',
+          'Updating SculkDock',
+          res.sha256Verified
+            ? 'SHA-256 verified! Launching installer and closing app...'
+            : 'Launching installer and closing app...'
+        );
+      } else {
+        setIsInstallingAppUpdate(false);
+        setAppUpdateProgress(null);
+      }
+    } catch (err: any) {
+      const msg = err?.message || 'Could not download or verify installer.';
+      setAppUpdateProgress({
+        status: 'error',
+        downloadedBytes: 0,
+        totalBytes: 0,
+        progressPercentage: 0,
+        error: msg,
+      });
+      addToast('error', 'Update Failed', msg);
+      setIsInstallingAppUpdate(false);
+    } finally {
+      unsub();
+    }
+  }, [appUpdateInfo, isInstallingAppUpdate, addToast]);
+
   useEffect(() => {
     return () => {
       for (const timer of toastTimersRef.current.values()) {
@@ -509,6 +581,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const initApp = async () => {
       try {
+        setBootStatus('Loading settings & instances...');
         const [loadedSettings, detectedInstances] = await Promise.all([
           window.api.settings.get(),
           window.api.instances.getAll(),
@@ -517,6 +590,19 @@ export const App: React.FC = () => {
         setSettings(loadedSettings);
         settingsRef.current = loadedSettings;
         setInstances(detectedInstances);
+        if (typeof loadedSettings.startupAnimation === 'boolean') {
+          try {
+            window.localStorage.setItem(
+              'sculkdock-startup-animation',
+              String(loadedSettings.startupAnimation)
+            );
+          } catch {
+            // ignore storage restriction
+          }
+          if (!loadedSettings.startupAnimation) {
+            setShowSplash(false);
+          }
+        }
 
         if (!loadedSettings.firstLaunchDone) {
           setIsOnboardingOpen(true);
@@ -532,6 +618,9 @@ export const App: React.FC = () => {
           }
         }
 
+        // Run local hydration tasks in parallel and WAIT until they finish so the app opens fully loaded!
+        const localReadyTasks: Promise<unknown>[] = [];
+
         if (selected) {
           setActiveInstance(selected);
           const detectedVer = sanitizeMcVersion(selected.detectedVersion, '1.20.1');
@@ -543,25 +632,47 @@ export const App: React.FC = () => {
             loader: detectedLdr,
           }));
 
-          loadInstalledMods(selected.modsPath).then((modsList) => {
-            refreshInstanceEcosystem(selected!, detectedLdr, detectedVer, modsList);
-          });
+          setBootStatus('Scanning mods, Vault & Crash Doctor...');
+          localReadyTasks.push(
+            loadInstalledMods(selected.modsPath)
+              .then((modsList) =>
+                refreshInstanceEcosystem(selected!, detectedLdr, detectedVer, modsList)
+              )
+              .catch(() => {})
+          );
         }
 
-        window.api.hardware
-          .getProfile(false)
-          .then((hw) => setHardwareProfile(hw))
-          .catch(() => {
-            // Non-blocking hardware profile probe
-          });
+        localReadyTasks.push(
+          window.api.hardware
+            .getProfile(false)
+            .then((hw) => setHardwareProfile(hw))
+            .catch(() => {})
+        );
 
-        window.api.appUpdate
-          .getCurrentVersion()
-          .then((v) => {
-            if (v) setAppCurrentVersion(v);
-          })
-          .catch(() => { });
+        localReadyTasks.push(
+          window.api.appUpdate
+            .getCurrentVersion()
+            .then((v) => {
+              if (v) setAppCurrentVersion(v);
+            })
+            .catch(() => {})
+        );
 
+        // Cap font wait at 1s so offline systems never stall boot
+        if (typeof document !== 'undefined' && document.fonts?.ready) {
+          localReadyTasks.push(
+            Promise.race([
+              document.fonts.ready.catch(() => {}),
+              new Promise((r) => window.setTimeout(r, 1000)),
+            ])
+          );
+        }
+
+        // Wait for all local initialization steps before opening the main UI
+        await Promise.allSettled(localReadyTasks);
+        setBootStatus('Ready');
+
+        // Keep online GitHub release check strictly non-blocking (never stalls offline boot)
         if (loadedSettings.checkUpdatesOnLaunch !== false) {
           window.api.appUpdate
             .check(false)
@@ -584,6 +695,8 @@ export const App: React.FC = () => {
       } catch (err) {
         console.error('Initialization error:', err);
         addToast('error', 'Initialization Failed', 'Could not detect Minecraft instances.');
+      } finally {
+        setIsAppReady(true);
       }
     };
 
@@ -613,27 +726,27 @@ export const App: React.FC = () => {
     window.api.accounts
       .getState()
       .then((s) => setAccountsState(s))
-      .catch(() => {});
+      .catch(() => { });
 
     window.api.launcher
       .getProgress()
       .then((p) => setLaunchProgress(p))
-      .catch(() => {});
+      .catch(() => { });
 
     window.api.launcher
       .getLogs()
       .then((logs) => setLaunchConsoleLogs(logs))
-      .catch(() => {});
+      .catch(() => { });
 
     window.api.externalLauncher
       .detect()
       .then((list) => setExternalLaunchers(list))
-      .catch(() => {});
+      .catch(() => { });
 
     const unsubProgress = window.api.launcher.onProgressChange((next) => {
       setLaunchProgress((prev) => {
         if (next.phase === 'running' && prev.phase !== 'running') {
-          window.api.system.trimMemory().catch(() => {});
+          window.api.system.trimMemory().catch(() => { });
         }
         if (prev.phase === 'running' && next.phase === 'error' && next.lastExitCode) {
           addToast(
@@ -919,9 +1032,9 @@ export const App: React.FC = () => {
 
         addToast(
           'success',
-          'Installation Complete',
-          `${mod.title} installed.${result.dependenciesInstalled > 0
-            ? ` (${result.dependenciesInstalled} dependencies included)`
+          'Mod Installed',
+          `${mod.title} is ready.${result.dependenciesInstalled > 0
+            ? ` (${result.dependenciesInstalled} required mod${result.dependenciesInstalled === 1 ? '' : 's'} included)`
             : ''
           }`
         );
@@ -1012,8 +1125,8 @@ export const App: React.FC = () => {
         if (available.length === 0) {
           addToast(
             'error',
-            'Incompatible Release',
-            `No compatible ${activeType} version found for ${filter.loader.toUpperCase()} ${filter.version}.`
+            'Incompatible Mod Version',
+            `This mod doesn't have a build for ${filter.loader.toUpperCase()} ${filter.version}.`
           );
           return;
         }
@@ -1930,12 +2043,13 @@ export const App: React.FC = () => {
 
   const mobileNavItems: { id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'dashboard', label: 'Home', icon: McGrassBlockIcon },
+    { id: 'free_games', label: 'Free', icon: McEmeraldIcon },
     { id: 'explore', label: 'Mods', icon: McCompassIcon },
-    { id: 'installed', label: 'Vault', icon: McChestIcon },
+    { id: 'installed', label: 'My Mods', icon: McChestIcon },
     { id: 'presets', label: 'Packs', icon: McAnvilIcon },
+    { id: 'coop', label: 'Friends', icon: McLanIcon },
     { id: 'skins', label: 'Skins', icon: McSkinIcon },
-    { id: 'coop', label: 'Co-Op', icon: McLanIcon },
-    { id: 'settings', label: 'Setup', icon: McRedstoneIcon },
+    { id: 'settings', label: 'Settings', icon: McRedstoneIcon },
   ];
 
   const fpsStarterBundle: PresetBundle = {
@@ -1949,9 +2063,27 @@ export const App: React.FC = () => {
     badge: 'FEATURED',
   };
 
+  const handleSplashComplete = useCallback(() => {
+    hasPlayedStartupSplash = true;
+    setShowSplash(false);
+  }, []);
+
   return (
     <MotionConfig reducedMotion={isLowRamActive ? 'always' : 'user'}>
-      <div className="relative flex flex-col h-screen w-screen overflow-hidden bg-obsidian-950 text-slate-200 antialiased font-sans">
+      {showSplash && (
+        <StartupSplash
+          isAppReady={isAppReady}
+          statusText={bootStatus}
+          enabled={showSplash}
+          lowRamMode={isLowRamActive}
+          onComplete={handleSplashComplete}
+        />
+      )}
+      <div
+        className={`relative flex flex-col h-screen w-screen overflow-hidden bg-obsidian-950 text-slate-200 antialiased font-sans transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          showSplash && !isLowRamActive ? 'opacity-95 scale-[0.992]' : 'opacity-100 scale-100'
+        }`}
+      >
         {/* Static Low-GPU Minecraft Biome Panorama Backdrop */}
         <div className="mc-panorama-bg" aria-hidden="true" />
 
@@ -2023,9 +2155,10 @@ export const App: React.FC = () => {
                   <AppUpdateBanner
                     updateInfo={appUpdateInfo}
                     onOpenDetails={() => setIsUpdateModalOpen(true)}
-                    onDownloadUpdate={() =>
-                      window.api.system.openExternal(appUpdateInfo.downloadUrl)
-                    }
+                    onDownloadUpdate={() => {
+                      setIsUpdateModalOpen(true);
+                      handleInstallAppUpdate();
+                    }}
                     onDismiss={() => {
                       setDismissedUpdateVersion(appUpdateInfo.latestVersion);
                       try {
@@ -2058,6 +2191,9 @@ export const App: React.FC = () => {
                       healthReport={healthReport}
                       isScanningHealth={isScanningHealth}
                       activeProfileName={activeProfileName}
+                      launchProgress={launchProgress}
+                      onPlayClick={() => handleLaunchMinecraft()}
+                      onOpenConsoleModal={() => setIsConsoleModalOpen(true)}
                       onOpenCrashDoctor={() => setIsCrashDoctorOpen(true)}
                       pendingUpdatesCount={pendingUpdatePlan?.readyToUpdateCount || 0}
                       onOpenUpdatesModal={handleOpenUpdaterModal}
@@ -2074,6 +2210,7 @@ export const App: React.FC = () => {
                       onOpenTutorial={() => setIsTutorialOpen(true)}
                       onNavigateToInstalled={() => setCurrentTab('installed')}
                       onNavigateToExplore={() => setCurrentTab('explore')}
+                      onNavigateToCoop={() => setCurrentTab('coop')}
                     />
                   )}
 
@@ -2191,6 +2328,12 @@ export const App: React.FC = () => {
                         onTogglePack={handleTogglePack}
                         onDeletePack={handleDeletePack}
                       />
+                    </Suspense>
+                  )}
+
+                  {currentTab === 'free_games' && (
+                    <Suspense fallback={<div className="h-64 mc-panel shimmer-mask" />}>
+                      <FreeGamesView onToast={addToast} />
                     </Suspense>
                   )}
 
@@ -2332,7 +2475,7 @@ export const App: React.FC = () => {
             {/* Mobile & Tablet Bottom Navigation Bar (< 1024px) */}
             <nav
               aria-label="Mobile Navigation"
-              className="lg:hidden mc-panel border-t-2 px-1 sm:px-2 py-1.5 grid grid-cols-7 gap-0.5 sm:gap-1.5 shrink-0 z-40"
+              className="lg:hidden mc-panel border-t-2 px-1 sm:px-2 py-1.5 grid grid-cols-8 gap-0.5 sm:gap-1.5 shrink-0 z-40"
             >
               {mobileNavItems.map((item) => {
                 const Icon = item.icon;
@@ -2393,6 +2536,8 @@ export const App: React.FC = () => {
           onSelectInstance={handleSelectInstance}
           onAddCustomFolder={handleAddCustomFolder}
           onOpenTutorial={() => setIsTutorialOpen(true)}
+          onChooseFreeGames={() => setCurrentTab('free_games')}
+          onChooseMicrosoftSignIn={() => setIsAccountModalOpen(true)}
         />
 
         <ErrorBoundary fallbackTitle="Tutorial Error">
@@ -2493,6 +2638,11 @@ export const App: React.FC = () => {
           isOpen={isAccountModalOpen}
           onClose={() => setIsAccountModalOpen(false)}
           accountsState={accountsState}
+          onAccountsUpdated={(next) => {
+            setAccountsState(next);
+            const activeAcc = next.accounts.find((a) => a.id === next.activeAccountId);
+            addToast('success', 'Microsoft Signed In', `Welcome back, ${activeAcc?.username || 'Player'}!`);
+          }}
           onAddOffline={async (username) => {
             try {
               const next = await window.api.accounts.addOffline(username);
@@ -2538,7 +2688,7 @@ export const App: React.FC = () => {
           progressState={launchProgress}
           onClearLogs={() => {
             setLaunchConsoleLogs([]);
-            window.api.launcher.clearLogs().catch(() => {});
+            window.api.launcher.clearLogs().catch(() => { });
           }}
           onStopGame={handleStopMinecraft}
           onOpenCrashDoctor={() => setIsCrashDoctorOpen(true)}
@@ -2589,12 +2739,10 @@ export const App: React.FC = () => {
           currentVersion={appCurrentVersion}
           isChecking={isCheckingAppUpdate}
           checkError={appUpdateError}
+          isInstalling={isInstallingAppUpdate}
+          installProgress={appUpdateProgress}
           onCheckNow={() => handleCheckAppUpdates(false)}
-          onDownloadUpdate={() => {
-            if (appUpdateInfo?.downloadUrl) {
-              window.api.system.openExternal(appUpdateInfo.downloadUrl);
-            }
-          }}
+          onDownloadUpdate={handleInstallAppUpdate}
         />
 
         <ToastContainer toasts={toasts} onDismiss={dismissToast} />

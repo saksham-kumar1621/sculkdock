@@ -16,6 +16,38 @@ use tokio::sync::{Mutex, Semaphore};
 
 const MOJANG_MANIFEST_URL: &str = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 
+const TRUSTED_DOWNLOAD_HOSTS: &[&str] = &[
+    "piston-meta.mojang.com",
+    "piston-data.mojang.com",
+    "launchermeta.mojang.com",
+    "launcher.mojang.com",
+    "libraries.minecraft.net",
+    "resources.download.minecraft.net",
+    "meta.fabricmc.net",
+    "maven.fabricmc.net",
+    "meta.quiltmc.org",
+    "maven.quiltmc.org",
+    "maven.neoforged.net",
+    "files.minecraftforge.net",
+    "maven.minecraftforge.net",
+    "repo1.maven.org",
+];
+
+pub(crate) fn is_trusted_launcher_url(raw_url: &str) -> bool {
+    let Ok(parsed) = reqwest::Url::parse(raw_url) else {
+        return false;
+    };
+    if parsed.scheme() != "https" {
+        return false;
+    }
+    let Some(host) = parsed.host_str().map(|h| h.to_lowercase()) else {
+        return false;
+    };
+    TRUSTED_DOWNLOAD_HOSTS
+        .iter()
+        .any(|h| host == *h || host.ends_with(&format!(".{}", h)))
+}
+
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
 
@@ -285,51 +317,88 @@ async fn download_one(
     if try_reuse_cached(task, shared_roots) {
         return Ok(());
     }
-    if !task.url.starts_with("https://") {
-        return Err(format!("Blocked non-HTTPS URL: {}", task.url));
+    if !is_trusted_launcher_url(&task.url) {
+        return Err(format!("Blocked untrusted launcher download URL: {}", task.url));
     }
-    let resp = client
-        .get(&task.url)
-        .send()
-        .await
-        .map_err(|e| format!("Network error downloading {}: {}", task.url, e))?;
-    if !resp.status().is_success() {
-        return Err(format!("HTTP {} downloading {}", resp.status(), task.url));
-    }
-    if let Some(parent) = task.dest_path.parent() {
-        tokio::fs::create_dir_all(parent)
-            .await
-            .map_err(|e| e.to_string())?;
-    }
-    let tmp = task.dest_path.with_extension("sd_tmp");
-    let mut file = tokio::fs::File::create(&tmp)
-        .await
-        .map_err(|e| e.to_string())?;
-    let mut stream = resp.bytes_stream();
-    let mut hasher = Sha1::new();
-    while let Some(chunk) = stream.next().await {
+    let mut last_err = String::new();
+    for attempt in 0..3u32 {
         if cancel.load(Ordering::Relaxed) {
-            let _ = tokio::fs::remove_file(&tmp).await;
             return Err("Launch cancelled by user.".into());
         }
-        let bytes = chunk.map_err(|e| e.to_string())?;
-        hasher.update(&bytes);
-        file.write_all(&bytes).await.map_err(|e| e.to_string())?;
-    }
-    file.flush().await.map_err(|e| e.to_string())?;
-    drop(file);
-
-    if let Some(exp) = task.sha1.as_deref().filter(|s| !s.is_empty()) {
-        let actual = hex::encode(hasher.finalize());
-        if !actual.eq_ignore_ascii_case(exp) {
-            let _ = tokio::fs::remove_file(&tmp).await;
-            return Err(format!("SHA-1 mismatch for {:?}", task.dest_path.file_name()));
+        if attempt > 0 {
+            let delay_ms = 400 * (1u64 << attempt);
+            tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
         }
+        let resp = match client.get(&task.url).send().await {
+            Ok(r) => r,
+            Err(e) => {
+                last_err = format!("Network error downloading {}: {}", task.url, e);
+                continue;
+            }
+        };
+        if !resp.status().is_success() {
+            last_err = format!("HTTP {} downloading {}", resp.status(), task.url);
+            if resp.status().is_client_error() && resp.status().as_u16() != 429 {
+                return Err(last_err);
+            }
+            continue;
+        }
+        if let Some(parent) = task.dest_path.parent() {
+            tokio::fs::create_dir_all(parent)
+                .await
+                .map_err(|e| e.to_string())?;
+        }
+        let tmp = task.dest_path.with_extension("sd_tmp");
+        let mut file = tokio::fs::File::create(&tmp)
+            .await
+            .map_err(|e| e.to_string())?;
+        let mut stream = resp.bytes_stream();
+        let mut hasher = Sha1::new();
+        let mut stream_failed = false;
+        while let Some(chunk) = stream.next().await {
+            if cancel.load(Ordering::Relaxed) {
+                let _ = tokio::fs::remove_file(&tmp).await;
+                return Err("Launch cancelled by user.".into());
+            }
+            let bytes = match chunk {
+                Ok(b) => b,
+                Err(e) => {
+                    last_err = format!("Stream interrupted for {}: {}", task.url, e);
+                    stream_failed = true;
+                    break;
+                }
+            };
+            hasher.update(&bytes);
+            if let Err(e) = file.write_all(&bytes).await {
+                let _ = tokio::fs::remove_file(&tmp).await;
+                return Err(e.to_string());
+            }
+        }
+        if stream_failed {
+            let _ = tokio::fs::remove_file(&tmp).await;
+            continue;
+        }
+        file.flush().await.map_err(|e| e.to_string())?;
+        drop(file);
+
+        if let Some(exp) = task.sha1.as_deref().filter(|s| !s.is_empty()) {
+            let actual = hex::encode(hasher.finalize());
+            if !actual.eq_ignore_ascii_case(exp) {
+                let _ = tokio::fs::remove_file(&tmp).await;
+                last_err = format!("SHA-1 mismatch for {:?}", task.dest_path.file_name());
+                continue;
+            }
+        }
+        tokio::fs::rename(&tmp, &task.dest_path)
+            .await
+            .map_err(|e| e.to_string())?;
+        return Ok(());
     }
-    tokio::fs::rename(&tmp, &task.dest_path)
-        .await
-        .map_err(|e| e.to_string())?;
-    Ok(())
+    Err(if last_err.is_empty() {
+        format!("Download failed after 3 attempts: {}", task.url)
+    } else {
+        last_err
+    })
 }
 
 async fn run_download_pool(
@@ -588,6 +657,14 @@ fn probe_java_major(exe: &str) -> Option<u32> {
     }
 }
 
+pub(crate) fn resolve_java_exe_for_version(
+    instance_root: &Path,
+    required_major: u32,
+    custom_java_path: Option<&str>,
+) -> Result<String, String> {
+    resolve_java_exe(instance_root, required_major, custom_java_path)
+}
+
 fn resolve_java_exe(
     instance_root: &Path,
     required_major: u32,
@@ -727,39 +804,6 @@ fn extract_native_dlls(native_jars: &[PathBuf], natives_dir: &Path) {
             }
         }
     }
-}
-
-fn resolve_active_account() -> (String, String, String, String) {
-    let state = crate::accounts::accounts_get_state();
-    let active_id = state.get("activeAccountId").and_then(|v| v.as_str());
-    let acct = state
-        .get("accounts")
-        .and_then(|v| v.as_array())
-        .and_then(|arr| {
-            arr.iter()
-                .find(|a| active_id.map(|id| a.get("id").and_then(|x| x.as_str()) == Some(id)).unwrap_or(false))
-                .or_else(|| arr.first())
-        });
-    if let Some(a) = acct {
-        let username = a.get("username").and_then(|v| v.as_str()).unwrap_or("Player").to_string();
-        let uuid = a
-            .get("uuid")
-            .and_then(|v| v.as_str())
-            .unwrap_or("00000000-0000-3000-8000-000000000000")
-            .to_string();
-        let is_msa = a.get("type").and_then(|v| v.as_str()) == Some("microsoft");
-        let user_type = if is_msa { "msa" } else { "legacy" }.to_string();
-        return (username, uuid, "0".into(), user_type);
-    }
-    // Safe fallback offline player
-    let mut h = Sha1::new();
-    h.update(b"OfflinePlayer:Player");
-    let b = h.finalize();
-    let uuid = format!(
-        "{:02x}{:02x}{:02x}{:02x}-{:02x}{:02x}-3{:x}{:02x}-{:02x}{:02x}-{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}",
-        b[0], b[1], b[2], b[3], b[4], b[5], b[6] & 0x0f, b[7], (b[8] & 0x3f) | 0x80, b[9], b[10], b[11], b[12], b[13], b[14], b[15]
-    );
-    ("Player".into(), uuid, "0".into(), "legacy".into())
 }
 
 async fn ensure_fabric_profile_if_needed(
@@ -965,11 +1009,23 @@ async fn run_launch_pipeline(
     fs::create_dir_all(&assets_dir).map_err(|e| e.to_string())?;
 
     let client = reqwest::Client::builder()
-        .user_agent("SculkDock-Rust/1.2.2 (GameLauncher; +https://sculkdock.vercel.app)")
+        .user_agent("SculkDock-Rust/1.2.3 (GameLauncher; +https://sculkdock.vercel.app)")
+        .connect_timeout(std::time::Duration::from_secs(20))
+        .timeout(std::time::Duration::from_secs(90))
+        .redirect(reqwest::redirect::Policy::custom(|attempt| {
+            if attempt.previous().len() >= 6 {
+                attempt.error("Too many redirects")
+            } else if is_trusted_launcher_url(attempt.url().as_str()) {
+                attempt.follow()
+            } else {
+                attempt.error("Blocked redirect to untrusted launcher host")
+            }
+        }))
         .build()
         .map_err(|e| e.to_string())?;
 
-    let (username, uuid, access_token, user_type) = resolve_active_account();
+    let (username, uuid, access_token, user_type) =
+        crate::accounts::resolve_launch_credentials(&client).await?;
     GameLauncherManager::emit_log_inner(
         logs,
         app,
@@ -1262,7 +1318,32 @@ async fn run_launch_pipeline(
         }
     }
 
-    // 3. Java runtime resolution
+    // 2.5 Download official Log4j2 logging config XML if declared in version JSON
+    let mut logging_jvm_arg: Option<String> = None;
+    if let (Some(log_url), Some(log_id), Some(log_arg)) = (
+        merged.pointer("/logging/client/file/url").and_then(|v| v.as_str()),
+        merged.pointer("/logging/client/file/id").and_then(|v| v.as_str()),
+        merged.pointer("/logging/client/argument").and_then(|v| v.as_str()),
+    ) {
+        let log_dest = assets_dir.join("log_configs").join(log_id);
+        let log_task = DownloadTask {
+            url: log_url.to_string(),
+            dest_path: log_dest.clone(),
+            sha1: merged
+                .pointer("/logging/client/file/sha1")
+                .and_then(|v| v.as_str())
+                .map(String::from),
+            expected_size: merged
+                .pointer("/logging/client/file/size")
+                .and_then(|v| v.as_u64()),
+            rel_path: Some(PathBuf::from("assets").join("log_configs").join(log_id)),
+        };
+        if download_one(&client, &log_task, &shared_roots, cancel).await.is_ok() {
+            logging_jvm_arg = Some(log_arg.replace("${path}", &log_dest.to_string_lossy()));
+        }
+    }
+
+    // 3. Java runtime resolution (auto-installs portable Temurin 8/17/21 when missing)
     let required_major = merged
         .pointer("/javaVersion/majorVersion")
         .and_then(|v| v.as_u64())
@@ -1295,11 +1376,36 @@ async fn run_launch_pipeline(
     })
     .await;
 
-    let java_exe = resolve_java_exe(
+    let java_exe = match resolve_java_exe(
         &instance_root,
         required_major,
         request.custom_java_path.as_deref(),
-    )?;
+    ) {
+        Ok(p) => p,
+        Err(e) => {
+            if matches!(required_major, 8 | 17 | 21) {
+                GameLauncherManager::emit_progress_inner(state, app, |st| {
+                    st.phase = "preparing_java".into();
+                    st.message = format!("Installing portable Java {} (Eclipse Temurin)...", required_major);
+                    st.percentage = 93;
+                })
+                .await;
+                let installed = crate::runtime::runtime_install_portable_java(
+                    request.instance_root.clone(),
+                    required_major,
+                    Some(true),
+                )
+                .await?;
+                installed
+                    .get("javaExePath")
+                    .and_then(|v| v.as_str())
+                    .map(String::from)
+                    .ok_or(e)?
+            } else {
+                return Err(e);
+            }
+        }
+    };
 
     // 4. Build JVM + Game CLI arguments
     let classpath = cp_entries.join(";");
@@ -1324,7 +1430,7 @@ async fn run_launch_pipeline(
     vars.insert("user_properties", "{}".into());
     vars.insert("natives_directory", natives_dir.to_string_lossy().to_string());
     vars.insert("launcher_name", "SculkDock".into());
-    vars.insert("launcher_version", "1.2.2".into());
+    vars.insert("launcher_version", "1.2.3".into());
     vars.insert("classpath", classpath.clone());
     vars.insert("library_directory", libraries_dir.to_string_lossy().to_string());
     vars.insert("classpath_separator", ";".into());
@@ -1348,6 +1454,10 @@ async fn run_launch_pipeline(
         format!("-XX:G1HeapRegionSize={}", region_size),
         "-XX:+CompactStrings".to_string(),
     ];
+
+    if let Some(la) = logging_jvm_arg {
+        args.push(la);
+    }
 
     if let Some(jvm_items) = merged.pointer("/arguments/jvm").and_then(|v| v.as_array()) {
         args.extend(expand_arg_items(jvm_items, &vars));

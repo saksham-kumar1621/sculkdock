@@ -1,0 +1,342 @@
+/* SculkDock Startup Splash — Pure GPU-composited CSS choreography (zero idle loops, zero bloat) */
+
+.sd-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #070a0e;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 1;
+  transform: translateZ(0);
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sd-splash--exit {
+  opacity: 0;
+  transform: scale(1.032) translateZ(0);
+  pointer-events: none;
+}
+
+.sd-splash__ambient {
+  position: absolute;
+  width: min(72vw, 680px);
+  height: min(72vw, 680px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(54, 241, 208, 0.14) 0%,
+    rgba(0, 220, 130, 0.08) 28%,
+    rgba(6, 182, 212, 0.03) 52%,
+    rgba(7, 10, 14, 0) 74%
+  );
+  opacity: 0;
+  transform: scale(0.72);
+  animation: sd-ambient-bloom 1100ms cubic-bezier(0.16, 1, 0.3, 1) 40ms forwards;
+  pointer-events: none;
+}
+
+.sd-splash__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 38%, rgba(3, 5, 8, 0.72) 100%);
+  pointer-events: none;
+}
+
+.sd-splash__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  z-index: 2;
+}
+
+.sd-splash__emblem-wrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sd-splash__motes {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.sd-splash__mote {
+  position: absolute;
+  border-radius: 0px;
+  opacity: 0;
+  box-shadow: 0 0 8px rgba(54, 241, 208, 0.55);
+  transform: translate3d(var(--sx), var(--sy), 0) scale(1);
+  animation: sd-mote-converge 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sd-splash__pulse-ring {
+  position: absolute;
+  width: 148px;
+  height: 148px;
+  opacity: 0;
+  transform: scale(0.76);
+  pointer-events: none;
+  animation: sd-sculk-pulse 760ms cubic-bezier(0.16, 1, 0.3, 1) 1060ms forwards;
+}
+
+.sd-splash__logo {
+  position: relative;
+  z-index: 2;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 0 22px rgba(0, 220, 130, 0.16));
+  animation: sd-logo-settle 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sd-part--shield-fill {
+  opacity: 0;
+  animation: sd-fade-in 520ms cubic-bezier(0.16, 1, 0.3, 1) 240ms forwards;
+}
+
+.sd-part--shield-rim {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: sd-rim-trace 680ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+}
+
+.sd-part--facet-top {
+  opacity: 0;
+  transform: translate3d(0, -5px, 0);
+  animation: sd-facet-lock 540ms cubic-bezier(0.16, 1, 0.3, 1) 340ms forwards;
+}
+
+.sd-part--facet-left {
+  opacity: 0;
+  transform: translate3d(-4.5px, 3px, 0);
+  animation: sd-facet-lock 540ms cubic-bezier(0.16, 1, 0.3, 1) 410ms forwards;
+}
+
+.sd-part--facet-right {
+  opacity: 0;
+  transform: translate3d(4.5px, 3px, 0);
+  animation: sd-facet-lock 540ms cubic-bezier(0.16, 1, 0.3, 1) 460ms forwards;
+}
+
+.sd-part--edges {
+  opacity: 0;
+  animation: sd-edge-flash 500ms cubic-bezier(0.16, 1, 0.3, 1) 700ms forwards;
+}
+
+.sd-part--core {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.72);
+  animation: sd-core-lock 480ms cubic-bezier(0.16, 1, 0.3, 1) 640ms forwards;
+}
+
+.sd-splash__wordmark-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.sd-splash__wordmark {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, sans-serif;
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 700;
+  line-height: 1;
+  color: #f4f7fa;
+  letter-spacing: 0.2em;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  animation: sd-wordmark-reveal 620ms cubic-bezier(0.16, 1, 0.3, 1) 760ms forwards;
+}
+
+.sd-splash__rule {
+  width: 92px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(54, 241, 208, 0) 0%, #36f1d0 50%, rgba(54, 241, 208, 0) 100%);
+  transform: scaleX(0);
+  opacity: 0;
+  animation: sd-rule-sweep 580ms cubic-bezier(0.16, 1, 0.3, 1) 900ms forwards;
+}
+
+.sd-splash__status {
+  margin: 2px 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgba(160, 172, 188, 0.8);
+  min-height: 16px;
+  text-align: center;
+}
+
+.sd-splash__skip {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: rgba(160, 172, 188, 0.55);
+  opacity: 0;
+  animation: sd-fade-in 420ms ease 500ms forwards;
+  pointer-events: none;
+}
+
+/* Ultra-lightweight Potato / Reduced-Motion mode (0 particles, 0 SVG filter blur) */
+.sd-splash--light {
+  transition: opacity 200ms ease;
+}
+
+.sd-splash--light.sd-splash--exit {
+  transform: none;
+}
+
+.sd-splash--light .sd-splash__ambient {
+  animation: none;
+  opacity: 0.55;
+  transform: none;
+}
+
+.sd-splash--light .sd-splash__logo {
+  filter: none;
+  animation: none;
+}
+
+.sd-splash--light .sd-part,
+.sd-splash--light .sd-splash__wordmark,
+.sd-splash--light .sd-splash__rule,
+.sd-splash--light .sd-splash__skip {
+  animation: none;
+  opacity: 1;
+  transform: none;
+  stroke-dashoffset: 0;
+}
+
+.sd-splash--light .sd-splash__wordmark {
+  letter-spacing: -0.02em;
+}
+
+@keyframes sd-ambient-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  55% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.7;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes sd-mote-converge {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--sx), var(--sy), 0) scale(1);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.25);
+  }
+}
+
+@keyframes sd-rim-trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sd-fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sd-facet-lock {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sd-edge-flash {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.78;
+  }
+}
+
+@keyframes sd-core-lock {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sd-logo-settle {
+  0% {
+    transform: scale(0.94);
+  }
+  72% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes sd-sculk-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  24% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+}
+
+@keyframes sd-wordmark-reveal {
+  to {
+    opacity: 1;
+    letter-spacing: -0.02em;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sd-rule-sweep {
+  to {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+}

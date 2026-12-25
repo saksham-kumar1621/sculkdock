@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { VaultProfileState, ModLoader } from '../types';
 import { formatBytes } from '../utils/format';
 import {
@@ -13,6 +13,7 @@ import {
 
 interface VaultProfilesPanelProps {
   profileState: VaultProfileState | null;
+  instanceRoot?: string;
   activeLoader: ModLoader;
   activeVersion: string;
   isBusy: boolean;
@@ -27,6 +28,7 @@ interface VaultProfilesPanelProps {
 
 export const VaultProfilesPanel: React.FC<VaultProfilesPanelProps> = ({
   profileState,
+  instanceRoot,
   activeLoader,
   activeVersion,
   isBusy,
@@ -41,6 +43,70 @@ export const VaultProfilesPanel: React.FC<VaultProfilesPanelProps> = ({
   const [newProfileName, setNewProfileName] = useState('');
   const [cloneActiveMods, setCloneActiveMods] = useState(true);
   const [snapshotLabel, setSnapshotLabel] = useState('');
+  const [worlds, setWorlds] = useState<Array<{ id: string; name: string; source: 'instance' | 'local-server'; path: string; sizeBytes: number; backupCount: number }>>([]);
+  const [worldBackups, setWorldBackups] = useState<Array<{ id: string; worldName: string; source: string; label: string; reason: string; createdAt: string; sizeBytes: number }>>([]);
+  const [worldBusy, setWorldBusy] = useState(false);
+  const [worldMsg, setWorldMsg] = useState<string | null>(null);
+
+  const refreshWorlds = useCallback(async () => {
+    if (!instanceRoot || !window.api.worlds) return;
+    try {
+      const [w, b] = await Promise.all([
+        window.api.worlds.list(instanceRoot),
+        window.api.worlds.listBackups(instanceRoot),
+      ]);
+      setWorlds(w || []);
+      setWorldBackups(b || []);
+    } catch {
+      // ignore unavailable in web fallback
+    }
+  }, [instanceRoot]);
+
+  useEffect(() => {
+    refreshWorlds();
+  }, [refreshWorlds]);
+
+  const handleBackupWorld = async (worldId: string, name: string, source: 'instance' | 'local-server') => {
+    if (!instanceRoot) return;
+    setWorldBusy(true);
+    setWorldMsg(null);
+    try {
+      await window.api.worlds.backup(instanceRoot, worldId, source, `${name} checkpoint`, 'manual', 10);
+      setWorldMsg(`Backed up "${name}" cleanly.`);
+      await refreshWorlds();
+    } catch (err: any) {
+      setWorldMsg(`Backup failed: ${err?.message || 'unknown error'}`);
+    } finally {
+      setWorldBusy(false);
+    }
+  };
+
+  const handleRestoreWorld = async (backupId: string, worldName: string) => {
+    if (!instanceRoot) return;
+    if (!window.confirm(`Restore "${worldName}" from this backup? A safety Pre-Restore backup of the current world will be saved first.`)) return;
+    setWorldBusy(true);
+    setWorldMsg(null);
+    try {
+      await window.api.worlds.restore(instanceRoot, backupId);
+      setWorldMsg(`Restored "${worldName}" safely (Pre-Restore backup created).`);
+      await refreshWorlds();
+    } catch (err: any) {
+      setWorldMsg(`Restore failed: ${err?.message || 'unknown error'}`);
+    } finally {
+      setWorldBusy(false);
+    }
+  };
+
+  const handleDeleteWorldBackup = async (backupId: string) => {
+    if (!instanceRoot) return;
+    setWorldBusy(true);
+    try {
+      await window.api.worlds.deleteBackup(instanceRoot, backupId);
+      await refreshWorlds();
+    } finally {
+      setWorldBusy(false);
+    }
+  };
 
   const profiles = profileState?.profiles || [];
   const snapshots = profileState?.snapshots || [];
@@ -68,9 +134,9 @@ export const VaultProfilesPanel: React.FC<VaultProfilesPanelProps> = ({
             <div className="flex items-center gap-2">
               <McChestIcon className="w-4 h-4" />
               <div>
-                <h3 className="text-xs font-bold text-white">Isolated Vault Profiles</h3>
+                <h3 className="text-xs font-bold text-white">Minecraft Setups</h3>
                 <p className="text-xs font-mono text-slate-400">
-                  Swap full mod sets cleanly via SHA-256 deduplicated storage
+                  Different ways to play Minecraft. Each setup keeps its own mods and settings — your worlds stay untouched.
                 </p>
               </div>
             </div>
@@ -96,7 +162,7 @@ export const VaultProfilesPanel: React.FC<VaultProfilesPanelProps> = ({
                 className="mc-btn-green px-3.5 py-1.5 text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
                 <McPlusIcon className="w-3.5 h-3.5" />
-                <span>Create Profile</span>
+                <span>New Setup</span>
               </button>
             </div>
             <label className="inline-flex items-center gap-2 text-xs font-mono text-slate-300 cursor-pointer">
@@ -106,7 +172,7 @@ export const VaultProfilesPanel: React.FC<VaultProfilesPanelProps> = ({
                 onChange={(e) => setCloneActiveMods(e.target.checked)}
                 className="accent-[#55ff55]"
               />
-              <span>Clone currently active mods into new profile (unchecked = clean empty sandbox)</span>
+              <span>Copy my current mods into the new setup (unchecked = empty setup)</span>
             </label>
           </form>
 
@@ -181,9 +247,9 @@ export const VaultProfilesPanel: React.FC<VaultProfilesPanelProps> = ({
             <div className="flex items-center gap-2">
               <McClockIcon className="w-4 h-4" />
               <div>
-                <h3 className="text-xs font-bold text-white">Recovery Snapshots</h3>
+                <h3 className="text-xs font-bold text-white">Mod &amp; Config Backups</h3>
                 <p className="text-xs font-mono text-slate-400">
-                  1-click rollback before fixes, switches &amp; imports
+                  Saved copies of your mods and configs. Does not include worlds — use World Backups below for saves.
                 </p>
               </div>
             </div>
@@ -214,14 +280,14 @@ export const VaultProfilesPanel: React.FC<VaultProfilesPanelProps> = ({
               className="mc-btn-green px-3 py-1.5 text-xs shrink-0 flex items-center gap-1"
             >
               <McAnvilIcon className="w-3.5 h-3.5" />
-              <span>Save Point</span>
+              <span>Save Backup</span>
             </button>
           </form>
 
           <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
             {snapshots.length === 0 ? (
               <p className="text-xs font-mono text-slate-400 py-6 text-center">
-                No snapshots created yet. Auto-snapshots capture automatically before profile switches, fixes, and modpack imports.
+                No mod backups saved yet. Create a backup before making big changes to your setup.
               </p>
             ) : (
               snapshots.map((snap) => (
@@ -260,6 +326,114 @@ export const VaultProfilesPanel: React.FC<VaultProfilesPanelProps> = ({
                   </div>
                 </div>
               ))
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Full-width World Backups & Safe Restore */}
+      <div className="xl:col-span-12 mc-well p-4 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-obsidian-800 pb-3">
+          <div className="flex items-center gap-2">
+            <McChestIcon className="w-4 h-4" />
+            <div>
+              <h3 className="text-xs font-bold text-white">World Backups &amp; Safe Restore</h3>
+              <p className="text-xs font-mono text-slate-400">
+                ZIP backups for Singleplayer saves/ &amp; Local Server worlds (auto pre-start &amp; pre-restore safety copies)
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={worldBusy}
+            onClick={refreshWorlds}
+            className="mc-btn px-2.5 py-1 text-[11px] font-mono flex items-center gap-1 disabled:opacity-50"
+          >
+            <McRefreshIcon className="w-3 h-3" />
+            <span>Refresh</span>
+          </button>
+        </div>
+
+        {worldMsg && (
+          <div className="mc-slot border border-[#3d7a31] bg-[#193b14]/40 px-3 py-2 text-xs font-mono text-[#86efac]">
+            {worldMsg}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <p className="text-[11px] font-mono uppercase text-slate-400">Detected Worlds ({worlds.length})</p>
+            {worlds.length === 0 ? (
+              <p className="text-xs font-mono text-slate-400 mc-slot p-4 text-center">
+                No worlds with level.dat detected yet in saves/ or Local Server Host.
+              </p>
+            ) : (
+              worlds.map((w) => (
+                <div key={`${w.source}:${w.id}`} className="mc-slot p-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold text-white truncate">{w.name}</span>
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 bg-black/60 text-[#55ffff] border border-obsidian-750 uppercase">
+                        {w.source === 'local-server' ? 'Server' : 'Singleplayer'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-mono text-slate-400 mt-0.5">
+                      {formatBytes(w.sizeBytes)} · {w.backupCount} backup{w.backupCount === 1 ? '' : 's'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={worldBusy}
+                    onClick={() => handleBackupWorld(w.id, w.name, w.source)}
+                    className="mc-btn-green px-3 py-1.5 text-[11px] shrink-0 disabled:opacity-50"
+                  >
+                    Backup Now
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-[11px] font-mono uppercase text-slate-400">Saved Archives ({worldBackups.length})</p>
+            {worldBackups.length === 0 ? (
+              <p className="text-xs font-mono text-slate-400 mc-slot p-4 text-center">
+                No world backups created yet. Local server worlds also auto-backup before every restart.
+              </p>
+            ) : (
+              <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
+                {worldBackups.map((bk) => (
+                  <div key={bk.id} className="mc-slot p-3 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white truncate">{bk.label}</p>
+                      <p className="text-[11px] font-mono text-slate-400 mt-0.5">
+                        <span className="uppercase text-[#ffffa0] mr-1.5">{bk.reason}</span>
+                        {formatBytes(bk.sizeBytes)} · {new Date(bk.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        disabled={worldBusy}
+                        onClick={() => handleRestoreWorld(bk.id, bk.worldName)}
+                        className="mc-btn-green px-2.5 py-1 text-[11px] flex items-center gap-1 disabled:opacity-50"
+                      >
+                        <McRefreshIcon className="w-3 h-3" />
+                        <span>Restore</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={worldBusy}
+                        onClick={() => handleDeleteWorldBackup(bk.id)}
+                        aria-label={`Delete backup ${bk.label}`}
+                        className="mc-btn-danger p-1 disabled:opacity-50"
+                      >
+                        <McTrashIcon className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </div>

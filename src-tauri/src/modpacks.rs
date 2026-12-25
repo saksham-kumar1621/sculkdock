@@ -2,6 +2,8 @@ use base64::{engine::general_purpose::STANDARD, Engine as _};
 use futures_util::StreamExt;
 use serde_json::{json, Value};
 use sha1::{Digest, Sha1};
+use sha2::Sha512;
+use tauri::{AppHandle, Emitter};
 use std::collections::HashMap;
 use std::fs;
 use std::io::{Read, Write};
@@ -106,7 +108,7 @@ async fn build_manifest_from_instance(
 
     if !hashes.is_empty() {
         let client = reqwest::Client::builder()
-            .user_agent("SculkDock-Rust/1.2.2")
+            .user_agent("SculkDock-Rust/1.2.3")
             .build()
             .map_err(|e| e.to_string())?;
         let resp = client
@@ -298,25 +300,242 @@ pub fn modpacks_inspect_share_code(share_code: String) -> Result<Value, String> 
     Ok(build_preview("share-code", "SculkDock Share Code", manifest))
 }
 
-#[tauri::command]
-pub fn modpacks_inspect_mrpack_path(file_path: String) -> Result<Value, String> {
-    let f = fs::File::open(&file_path).map_err(|e| e.to_string())?;
+fn inspect_mrpack_file_internal(
+    file_path: &str,
+    source_label_override: Option<&str>,
+    expected_loader: Option<&str>,
+    expected_game_version: Option<&str>,
+) -> Result<Value, String> {
+    let f = fs::File::open(file_path).map_err(|e| e.to_string())?;
     let mut archive = ZipArchive::new(f).map_err(|e| format!("Invalid .mrpack archive: {}", e))?;
+
+    let mut override_paths: Vec<String> = Vec::new();
+    let mut unsafe_blocked: u32 = 0;
+    for i in 0..archive.len() {
+        let Ok(entry) = archive.by_index(i) else {
+            continue;
+        };
+        if entry.is_dir() {
+            continue;
+        }
+        let norm = entry.name().replace('\\', "/");
+        if norm.contains("..") || norm.starts_with('/') || norm.contains(':') {
+            unsafe_blocked += 1;
+            continue;
+        }
+        if let Some(rest) = norm
+            .strip_prefix("overrides/")
+            .or_else(|| norm.strip_prefix("client-overrides/"))
+        {
+            if !rest.trim().is_empty() {
+                override_paths.push(rest.to_string());
+            }
+        }
+    }
+
     let mut idx = archive
         .by_name("modrinth.index.json")
         .map_err(|_| "Archive missing modrinth.index.json".to_string())?;
     let mut raw = String::new();
     idx.read_to_string(&mut raw).map_err(|e| e.to_string())?;
     let manifest: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
-    let label = Path::new(&file_path)
-        .file_name()
-        .map(|n| n.to_string_lossy().to_string())
+    let label = source_label_override
+        .map(String::from)
+        .or_else(|| {
+            Path::new(file_path)
+                .file_name()
+                .map(|n| n.to_string_lossy().to_string())
+        })
         .unwrap_or_else(|| "modpack.mrpack".into());
+
     let mut preview = build_preview("mrpack", &label, manifest);
+    let pack_loader = preview
+        .get("loader")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_lowercase();
+    let pack_mc = preview
+        .get("gameVersion")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+
+    let mut issues: Vec<Value> = Vec::new();
+    if let Some(el) = expected_loader.filter(|s| !s.is_empty() && *s != "all") {
+        if !el.eq_ignore_ascii_case(&pack_loader) && !pack_loader.is_empty() {
+            issues.push(json!({
+                "id": "modpack-loader-mismatch",
+                "category": "loader",
+                "severity": "warning",
+                "title": format!("Pack targets {}", pack_loader.to_uppercase()),
+                "description": format!("Your active instance uses {}, while this modpack targets {}.", el.to_uppercase(), pack_loader.to_uppercase())
+            }));
+        }
+    }
+    if let Some(ev) = expected_game_version.filter(|s| !s.is_empty() && *s != "all") {
+        let clean_ev = ev.split('(').next().unwrap_or(ev).trim();
+        if !clean_ev.is_empty() && !pack_mc.is_empty() && clean_ev != pack_mc {
+            issues.push(json!({
+                "id": "modpack-version-mismatch",
+                "category": "version",
+                "severity": "warning",
+                "title": format!("Pack targets MC {}", pack_mc),
+                "description": format!("Your active instance is on MC {}, while this modpack requires MC {}.", clean_ev, pack_mc)
+            }));
+        }
+    }
+
+    let status = if issues.is_empty() { "healthy" } else { "warning" };
     if let Some(obj) = preview.as_object_mut() {
         obj.insert("resolvedFilePath".into(), json!(file_path));
+        obj.insert("overrideFilesCount".into(), json!(override_paths.len()));
+        obj.insert(
+            "overridePaths".into(),
+            json!(override_paths.into_iter().take(40).collect::<Vec<_>>()),
+        );
+        obj.insert("unsafeEntriesBlocked".into(), json!(unsafe_blocked));
+        obj.insert(
+            "compatibilityReport".into(),
+            json!({ "status": status, "issues": issues }),
+        );
     }
     Ok(preview)
+}
+
+#[tauri::command]
+pub fn modpacks_inspect_mrpack_path(file_path: String) -> Result<Value, String> {
+    inspect_mrpack_file_internal(&file_path, None, None, None)
+}
+
+#[tauri::command]
+pub async fn modpacks_inspect_modrinth_version(
+    app: AppHandle,
+    version: Value,
+    root_path: String,
+    loader: String,
+    game_version: String,
+) -> Result<Value, String> {
+    let files = version
+        .get("files")
+        .and_then(|v| v.as_array())
+        .ok_or("No files found for this Modrinth modpack version.")?;
+    let primary = files
+        .iter()
+        .find(|f| {
+            f.get("filename")
+                .and_then(|v| v.as_str())
+                .map(|n| n.to_lowercase().ends_with(".mrpack"))
+                .unwrap_or(false)
+        })
+        .or_else(|| files.iter().find(|f| f.get("primary").and_then(|p| p.as_bool()) == Some(true)))
+        .or_else(|| files.first())
+        .ok_or("No .mrpack download file found for this modpack version.")?;
+
+    let url = primary
+        .get("url")
+        .and_then(|v| v.as_str())
+        .ok_or("Modpack file missing download URL.")?;
+    if !crate::mod_installer::is_allowed_download_url(url) {
+        return Err(format!("Blocked untrusted modpack host for URL: {}", url));
+    }
+
+    let raw_filename = primary
+        .get("filename")
+        .and_then(|v| v.as_str())
+        .unwrap_or("modpack.mrpack");
+    let safe_name: String = Path::new(raw_filename)
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| "modpack.mrpack".into())
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_' || *c == '.' || *c == '+')
+        .collect();
+    if safe_name.is_empty() {
+        return Err("Invalid modpack filename.".into());
+    }
+
+    let temp_dir = PathBuf::from(&root_path).join(".modvault").join("temp-packs");
+    fs::create_dir_all(&temp_dir).map_err(|e| e.to_string())?;
+    let dest_path = temp_dir.join(&safe_name);
+
+    let client = reqwest::Client::builder()
+        .user_agent("SculkDock-Rust/1.2.3")
+        .redirect(reqwest::redirect::Policy::custom(|attempt| {
+            if attempt.previous().len() >= 8 {
+                attempt.error("Too many redirects")
+            } else if crate::mod_installer::is_allowed_download_url(attempt.url().as_str()) {
+                attempt.follow()
+            } else {
+                attempt.error("Blocked redirect to untrusted modpack host")
+            }
+        }))
+        .build()
+        .map_err(|e| e.to_string())?;
+
+    let resp = client.get(url).send().await.map_err(|e| e.to_string())?;
+    if !resp.status().is_success() {
+        return Err(format!("Failed downloading modpack (HTTP {}).", resp.status()));
+    }
+    let bytes = resp.bytes().await.map_err(|e| e.to_string())?;
+
+    let expected_sha512 = primary
+        .pointer("/hashes/sha512")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let expected_sha1 = primary
+        .pointer("/hashes/sha1")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    if !expected_sha512.is_empty() {
+        let mut h = Sha512::new();
+        h.update(&bytes);
+        let actual = hex::encode(h.finalize());
+        if !actual.eq_ignore_ascii_case(expected_sha512) {
+            return Err("Modpack archive failed SHA-512 hash verification.".into());
+        }
+    } else if !expected_sha1.is_empty() {
+        let mut h = Sha1::new();
+        h.update(&bytes);
+        let actual = hex::encode(h.finalize());
+        if !actual.eq_ignore_ascii_case(expected_sha1) {
+            return Err("Modpack archive failed SHA-1 hash verification.".into());
+        }
+    }
+
+    fs::write(&dest_path, &bytes).map_err(|e| e.to_string())?;
+    let project_id = version
+        .get("project_id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("modrinth");
+    let _ = app.emit(
+        "download:progress",
+        json!({
+            "id": format!("modpack-{}", project_id),
+            "modId": project_id,
+            "modName": safe_name,
+            "fileName": safe_name,
+            "status": "completed",
+            "bytesDownloaded": bytes.len(),
+            "downloadedBytes": bytes.len(),
+            "totalBytes": bytes.len(),
+            "progressPercentage": 100,
+            "progress": 100,
+            "speedBytesPerSec": 0
+        }),
+    );
+
+    let dest_str = dest_path.to_string_lossy().to_string();
+    let ver_label = version
+        .get("name")
+        .and_then(|v| v.as_str())
+        .or_else(|| version.get("version_number").and_then(|v| v.as_str()))
+        .unwrap_or(&safe_name);
+    inspect_mrpack_file_internal(
+        &dest_str,
+        Some(ver_label),
+        Some(&loader),
+        Some(&game_version),
+    )
 }
 
 #[tauri::command]
@@ -372,7 +591,7 @@ pub async fn modpacks_install_from_source(
         .cloned()
         .unwrap_or_default();
     let client = reqwest::Client::builder()
-        .user_agent("SculkDock-Rust/1.2.2")
+        .user_agent("SculkDock-Rust/1.2.3")
         .build()
         .map_err(|e| e.to_string())?;
 

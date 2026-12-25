@@ -96,6 +96,14 @@ interface AppUpdateModalProps {
   currentVersion: string;
   isChecking: boolean;
   checkError: string | null;
+  isInstalling?: boolean;
+  installProgress?: {
+    status: 'downloading' | 'verifying' | 'launching' | 'error';
+    downloadedBytes: number;
+    totalBytes: number;
+    progressPercentage: number;
+    error?: string;
+  } | null;
   onCheckNow: () => void;
   onDownloadUpdate: () => void;
 }
@@ -107,6 +115,8 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
   currentVersion,
   isChecking,
   checkError,
+  isInstalling = false,
+  installProgress = null,
   onCheckNow,
   onDownloadUpdate,
 }) => {
@@ -200,6 +210,42 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                 </div>
               )}
 
+              {installProgress && (
+                <div
+                  className={`mc-well p-3 text-xs font-mono space-y-2 border ${
+                    installProgress.status === 'error'
+                      ? 'border-red-500/50 text-red-300'
+                      : 'border-[#3d7a31] text-[#55ff55]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold">
+                      {installProgress.status === 'downloading'
+                        ? 'Downloading Installer...'
+                        : installProgress.status === 'verifying'
+                        ? 'Verifying SHA-256 Checksum...'
+                        : installProgress.status === 'launching'
+                        ? 'Launching Setup & Restarting...'
+                        : 'Update Failed'}
+                    </span>
+                    {installProgress.status !== 'error' && (
+                      <span>{installProgress.progressPercentage}%</span>
+                    )}
+                  </div>
+                  {installProgress.status !== 'error' && (
+                    <div className="w-full h-2 bg-black/60 border border-black overflow-hidden">
+                      <div
+                        className="h-full bg-[#55ff55] transition-all duration-150"
+                        style={{ width: `${installProgress.progressPercentage}%` }}
+                      />
+                    </div>
+                  )}
+                  {installProgress.error && (
+                    <p className="text-[11px] text-red-300">{installProgress.error}</p>
+                  )}
+                </div>
+              )}
+
               {updateInfo && (
                 <>
                   <div className="mc-well p-4 space-y-2.5">
@@ -277,14 +323,18 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                   <button
                     type="button"
                     onClick={onDownloadUpdate}
-                    className="mc-btn-green px-4 py-1.5 text-xs font-bold flex items-center gap-1.5"
+                    disabled={isInstalling}
+                    className="mc-btn-green px-4 py-1.5 text-xs font-bold flex items-center gap-1.5 disabled:opacity-60"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className={`w-3.5 h-3.5 ${isInstalling ? 'animate-bounce' : ''}`} />
                     <span>
-                      Get Update (.exe)
-                      {updateInfo?.assetSizeBytes
-                        ? ` · ${(updateInfo.assetSizeBytes / (1024 * 1024)).toFixed(1)} MB`
-                        : ''}
+                      {isInstalling
+                        ? 'Installing...'
+                        : `Update Now (.exe)${
+                            updateInfo?.assetSizeBytes
+                              ? ` · ${(updateInfo.assetSizeBytes / (1024 * 1024)).toFixed(1)} MB`
+                              : ''
+                          }`}
                     </span>
                   </button>
                 )}

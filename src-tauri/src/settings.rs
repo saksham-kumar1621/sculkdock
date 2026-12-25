@@ -23,7 +23,8 @@ fn default_settings() -> Value {
         "firstLaunchDone": false,
         "ramAllocationMB": 4096,
         "keepLauncherOpen": true,
-        "lowRamMode": "auto"
+        "lowRamMode": "auto",
+        "startupAnimation": true
     })
 }
 

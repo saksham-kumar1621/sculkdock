@@ -158,6 +158,12 @@ const api = {
       gameVersion: string
     ): Promise<{ applied: boolean; snapshotId: string }> =>
       ipcRenderer.invoke('doctor:applyFix', rootPath, action, loader, gameVersion),
+    bisectGetState: (_rootPath: string): Promise<any | null> => Promise.resolve(null),
+    bisectStart: (_rootPath: string): Promise<any> =>
+      Promise.reject(new Error('Mod Bisector requires the Rust desktop engine.')),
+    bisectAnswer: (_rootPath: string, _crashed: boolean): Promise<any> =>
+      Promise.reject(new Error('Mod Bisector requires the Rust desktop engine.')),
+    bisectCancel: (_rootPath: string): Promise<boolean> => Promise.resolve(false),
   },
   profiles: {
     getState: (
@@ -195,6 +201,47 @@ const api = {
       ipcRenderer.invoke('profiles:deleteSnapshot', rootPath, snapshotId),
     pruneSnapshots: (rootPath: string, keepCount?: number): Promise<VaultProfileState> =>
       ipcRenderer.invoke('profiles:pruneSnapshots', rootPath, keepCount),
+  },
+  worlds: {
+    list: (
+      _rootPath: string
+    ): Promise<
+      Array<{ id: string; name: string; source: 'instance' | 'local-server'; path: string; sizeBytes: number; backupCount: number }>
+    > => Promise.resolve([]),
+    listBackups: (
+      _rootPath: string
+    ): Promise<
+      Array<{ id: string; worldName: string; source: string; label: string; reason: string; createdAt: string; sizeBytes: number; archivePath: string; worldPath: string }>
+    > => Promise.resolve([]),
+    backup: (
+      _rootPath: string,
+      _worldId: string,
+      _source: 'instance' | 'local-server',
+      _label?: string,
+      _reason?: string,
+      _maxBackups?: number
+    ): Promise<any> => Promise.reject(new Error('World backups require the SculkDock desktop app.')),
+    restore: (_rootPath: string, _backupId: string): Promise<any> =>
+      Promise.reject(new Error('World restore requires the SculkDock desktop app.')),
+    deleteBackup: (_rootPath: string, _backupId: string): Promise<boolean> => Promise.resolve(false),
+  },
+  fpsOptimizer: {
+    getStatus: (_rootPath: string): Promise<any> =>
+      Promise.resolve({ hasOptionsTxt: false, hasBackup: false, currentSettings: {}, jvmRecommendation: null }),
+    applyPreset: (
+      _rootPath: string,
+      _preset: 'potato' | 'balanced' | 'pvp' | 'quality'
+    ): Promise<any> => Promise.reject(new Error('FPS Optimizer requires the Rust desktop engine.')),
+    restoreOptions: (_rootPath: string): Promise<any> =>
+      Promise.reject(new Error('FPS Optimizer restore requires the Rust desktop engine.')),
+  },
+  curseforge: {
+    inspectZip: (_filePath: string): Promise<any> =>
+      Promise.reject(new Error('CurseForge .zip import requires the Rust desktop engine.')),
+    pickAndInspectZip: (): Promise<any | null> =>
+      Promise.reject(new Error('CurseForge .zip import requires the Rust desktop engine.')),
+    installZip: (_filePath: string, _rootPath: string, _apiKey?: string): Promise<any> =>
+      Promise.reject(new Error('CurseForge .zip install requires the Rust desktop engine.')),
   },
   content: {
     getShaderStatus: (rootPath: string): Promise<ShaderConfigStatus> =>
@@ -377,6 +424,26 @@ const api = {
       ipcRenderer.invoke('appUpdate:getCurrentVersion'),
     check: (forceRefresh = false): Promise<AppUpdateInfo> =>
       ipcRenderer.invoke('appUpdate:check', forceRefresh),
+    installUpdate: (
+      downloadUrl: string,
+      expectedSha256?: string,
+      _assetName?: string
+    ): Promise<{ launched: boolean; installerPath: string; sha256: string; sha256Verified: boolean }> =>
+      ipcRenderer.invoke('system:openExternal', downloadUrl).then(() => ({
+        launched: false,
+        installerPath: '',
+        sha256: expectedSha256 || '',
+        sha256Verified: Boolean(expectedSha256),
+      })),
+    onInstallProgress: (
+      _callback: (progress: {
+        status: 'downloading' | 'verifying' | 'launching' | 'error';
+        downloadedBytes: number;
+        totalBytes: number;
+        progressPercentage: number;
+        error?: string;
+      }) => void
+    ) => () => {},
   },
   coop: {
     getToolsStatus: (): Promise<CoopSystemToolsStatus> =>
@@ -469,6 +536,14 @@ const api = {
       ipcRenderer.invoke('friends:pingFriend', friendCode),
     syncRelay: (overrideHeartbeat?: FriendPresenceHeartbeat): Promise<FriendsState> =>
       ipcRenderer.invoke('friends:syncRelay', overrideHeartbeat),
+    diffModpack: (_rootPath: string, _shareCode: string): Promise<any> =>
+      Promise.reject(new Error('Friends Mod Sync diff requires the Rust desktop engine.')),
+    syncModsFromCode: (
+      _rootPath: string,
+      _shareCode: string,
+      _disableExtras?: boolean
+    ): Promise<any> =>
+      Promise.reject(new Error('Friends Mod Sync requires the Rust desktop engine.')),
   },
   externalLauncher: {
     detect: (): Promise<DetectedExternalLauncher[]> =>
@@ -495,6 +570,10 @@ const api = {
     stopServer: (): Promise<LocalServerState> => ipcRenderer.invoke('localServer:stopServer'),
     sendCommand: (cmd: string): Promise<boolean> =>
       ipcRenderer.invoke('localServer:sendCommand', cmd),
+    managePlayer: (
+      _action: 'whitelist-add' | 'whitelist-remove' | 'kick' | 'ban' | 'pardon' | 'op' | 'deop',
+      _username: string
+    ): Promise<boolean> => Promise.reject(new Error('Player moderation requires the Rust desktop engine.')),
     onStateChange: (callback: (state: LocalServerState) => void) => {
       const listener = (_event: Electron.IpcRendererEvent, state: LocalServerState) =>
         callback(state);

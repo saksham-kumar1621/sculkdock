@@ -124,7 +124,7 @@ export const QuickPresets: React.FC<QuickPresetsProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-2 px-2 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] text-xs font-mono">
                 <McAnvilIcon className="w-4 h-4" aria-hidden="true" />
-                <span>System-Aware Modpack Engine</span>
+                <span>Matched to Your PC</span>
               </div>
               {hardware && (
                 <span className="px-2 py-0.5 bg-black/65 text-[#ffffa0] border border-obsidian-750 text-xs font-mono font-bold">
@@ -135,12 +135,12 @@ export const QuickPresets: React.FC<QuickPresetsProps> = ({
             <h2 className="text-xl sm:text-2xl font-bold mc-panel-text tracking-[-0.02em]">
               Modpacks Tuned For Your PC
             </h2>
-            <p className="text-sm font-mono mc-panel-muted text-pretty max-w-2xl">
-              Live hardware detection checks your RAM, CPU, GPU, and target{' '}
+              <p className="text-sm font-mono mc-panel-muted text-pretty max-w-2xl">
+              Checks your PC&apos;s memory, processor, and graphics against{' '}
               <span className="text-[#55ff55] bg-black/55 px-1.5 py-0.5 border border-black font-mono">
                 {effectiveLoader.toUpperCase()} {cleanVer}
               </span>{' '}
-              to score every modpack and optimize Java heap headroom.
+              to suggest modpacks that fit comfortably.
             </p>
           </div>
 
@@ -158,8 +158,8 @@ export const QuickPresets: React.FC<QuickPresetsProps> = ({
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
                   {ramNeedsTuning
-                    ? `Auto-Tune RAM (${(hardware.recommendedJvmRamMB / 1024).toFixed(1).replace(/\.0$/, '')} GB)`
-                    : `RAM Tuned (${(ramAllocationMB / 1024).toFixed(1).replace(/\.0$/, '')} GB)`}
+                    ? `Use Recommended (${(hardware.recommendedJvmRamMB / 1024).toFixed(1).replace(/\.0$/, '')} GB)`
+                    : `Memory Set (${(ramAllocationMB / 1024).toFixed(1).replace(/\.0$/, '')} GB)`}
                 </span>
               </button>
             )}
@@ -171,7 +171,7 @@ export const QuickPresets: React.FC<QuickPresetsProps> = ({
               className="mc-btn px-3 py-2 text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
             >
               <McRefreshIcon className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-              <span>Re-scan Specs</span>
+              <span>Check PC Again</span>
             </button>
           </div>
         </div>
@@ -184,11 +184,11 @@ export const QuickPresets: React.FC<QuickPresetsProps> = ({
                 <HardDrive className="w-4 h-4 text-[#55ff55]" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] uppercase text-slate-400 block">Memory / Safe -Xmx</span>
+                <span className="text-[10px] uppercase text-slate-400 block">Game Memory</span>
                 <span className="text-white font-bold block truncate">
-                  {hardware.totalRamGB.toFixed(0)} GB RAM →{' '}
+                  {hardware.totalRamGB.toFixed(0)} GB PC RAM →{' '}
                   <span className="text-[#55ff55]">
-                    {(hardware.recommendedJvmRamMB / 1024).toFixed(1).replace(/\.0$/, '')} GB Heap
+                    {(hardware.recommendedJvmRamMB / 1024).toFixed(1).replace(/\.0$/, '')} GB for MC
                   </span>
                 </span>
               </div>
@@ -225,7 +225,7 @@ export const QuickPresets: React.FC<QuickPresetsProps> = ({
                 <McEmeraldIcon className="w-4 h-4" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] uppercase text-slate-400 block">Shader Verdict</span>
+                <span className="text-[10px] uppercase text-slate-400 block">Shaders</span>
                 <span className="text-white font-bold block truncate">
                   {hardware.supportsShaders
                     ? `Ready (${hardware.recommendedShaderTier.toUpperCase()} presets)`

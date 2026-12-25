@@ -60,7 +60,7 @@ pub async fn skins_lookup_username(username: String) -> Result<Value, String> {
     }
 
     let client = reqwest::Client::builder()
-        .user_agent("SculkDock-Rust/1.2.2")
+        .user_agent("SculkDock-Rust/1.2.3")
         .build()
         .map_err(|e| e.to_string())?;
 

@@ -391,7 +391,7 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2 className="font-mc text-xl font-bold tracking-wide mc-panel-text">
-                  SculkDock Co-Op &amp; TCP Tunnel Hub
+                  Play Together
                 </h2>
                 <span
                   data-testid="coop-status-badge"
@@ -417,16 +417,16 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
                     }`}
                   />
                   {isRunning
-                    ? 'TUNNEL ONLINE'
+                    ? 'WORLD ONLINE'
                     : isConnecting
                       ? 'CONNECTING...'
                       : tunnelState.status === 'error'
-                        ? 'TUNNEL ERROR'
+                        ? 'CONNECTION ERROR'
                         : 'READY TO HOST'}
                 </span>
               </div>
               <p className="text-xs mc-panel-muted mt-1 max-w-2xl">
-                Forward your Minecraft <strong className="mc-panel-text">Open to LAN</strong> world or local server over encrypted TCP relays — zero router port-forwarding, zero terminal commands, plus 1-click Modpack Invite sync.
+                Share your Minecraft <strong className="mc-panel-text">Open to LAN</strong> world or host a world from this PC — no router settings needed. Share a Modpack Invite Code so friends match your mods.
               </p>
             </div>
           </div>
@@ -463,7 +463,7 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
             }`}
           >
             <Radio size={14} />
-            Host &amp; Join Tunnel
+            Share LAN World
           </button>
 
           <button
@@ -475,9 +475,9 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
             }`}
           >
             <Server size={14} />
-            Local Server
+            Host a World
             <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#121614] text-[#56f2e2] border border-black">
-              NO MODS
+              EASY
             </span>
           </button>
 
@@ -490,7 +490,7 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
             }`}
           >
             <Users size={14} />
-            Friends Squad
+            Friends &amp; Mod Sync
             {(squadCounts.hosting > 0 || squadCounts.requests > 0) && (
               <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#121614] text-[#86efac] border border-black">
                 {squadCounts.hosting > 0 ? `${squadCounts.hosting} Live` : ''}
@@ -507,6 +507,7 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
           activeTunnelAddress={tunnelState.status === 'online' ? tunnelState.publicAddress : null}
           activeLoader={activeLoader}
           activeVersion={activeVersion}
+          instanceRoot={activeInstance?.rootPath}
           onImportShareCode={onImportShareCode}
           onLaunchJoinServer={onLaunchJoinServer}
           onToast={onToast}
@@ -536,9 +537,9 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
                 <Radio size={16} />
               </div>
               <div>
-                <h3 className="font-mc text-base font-bold mc-panel-text">Host Your World</h3>
+                <h3 className="font-mc text-base font-bold mc-panel-text">Share Your Open World</h3>
                 <p className="text-xs mc-panel-muted">
-                  Detect your LAN port &amp; share a live public TCP address
+                  1. Open your world to LAN · 2. Pick a connection · 3. Share the address with friends
                 </p>
               </div>
             </div>
@@ -548,10 +549,10 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
               onClick={() => scanLanPorts(false)}
               disabled={isScanningPorts}
               data-testid="coop-scan-ports-btn"
-              className="mc-btn px-3 py-1.5 text-xs font-bold flex items-center gap-1.5"
+              className="mc-btn px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <RefreshCw size={13} className={isScanningPorts ? 'animate-spin' : ''} />
-              {isScanningPorts ? 'Scanning...' : 'Scan LAN Ports'}
+              {isScanningPorts ? 'Scanning...' : 'Scan Ports'}
             </button>
           </div>
 
@@ -634,10 +635,10 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
             </div>
           </div>
 
-          {/* Step 2: Tunnel Provider */}
+          {/* Step 2: Multiplayer Connection */}
           <div className="space-y-2.5">
             <div className="font-mc text-xs font-bold uppercase tracking-wider mc-panel-text">
-              2. TCP Relay Provider
+              2. Multiplayer Connection
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Pinggy Built-in */}
@@ -730,7 +731,7 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
                 className="mc-btn-green flex-1 px-4 py-3 font-mc text-sm font-bold flex items-center justify-center gap-2"
               >
                 <Play size={16} />
-                Start Public TCP Tunnel
+                Start Sharing World
               </button>
             ) : (
               <button
@@ -740,7 +741,7 @@ export const CoopHostView: React.FC<CoopHostViewProps> = ({
                 className="mc-btn-danger flex-1 px-4 py-3 font-mc text-sm font-bold flex items-center justify-center gap-2"
               >
                 <Square size={16} />
-                {isConnecting ? 'Cancel Tunnel Connection' : 'Stop Public Tunnel'}
+                {isConnecting ? 'Cancel Connection' : 'Stop Sharing World'}
               </button>
             )}
           </div>

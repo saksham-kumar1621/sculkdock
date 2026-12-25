@@ -220,13 +220,14 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   const tabTitles: Record<string, string> = {
-    dashboard: 'Overview',
-    explore: 'Modrinth Catalog',
-    installed: 'Installed Library',
-    presets: 'Modpacks & Fit',
-    skins: '3D Skin Library',
-    coop: 'Co-Op TCP Tunnel Hub',
-    settings: 'Preferences',
+    dashboard: 'Home',
+    free_games: 'Free Games',
+    explore: 'Mods',
+    installed: 'My Mods & Backups',
+    presets: 'Modpacks',
+    skins: 'Customize',
+    coop: 'Play Together',
+    settings: 'Settings',
   };
 
   const handleSearchInputChange = (val: string) => {
@@ -340,7 +341,7 @@ export const Header: React.FC<HeaderProps> = ({
                   }`}
               />
               <span className="hidden sm:inline">
-                {mcTheme === 'classic' ? 'Classic GUI' : 'Dark GUI'}
+                {mcTheme === 'classic' ? 'Classic' : 'Dark'}
               </span>
             </button>
           )}
@@ -389,11 +390,11 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onOpenInstanceModal}
             className="mc-btn-green flex items-center space-x-2 px-3 sm:px-3.5 py-1.5 text-xs"
-            title="Switch target Minecraft instance or launcher"
+            title="Change your active Minecraft setup or launcher"
           >
             <McSwordIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Switch Instance</span>
-            <span className="sm:hidden">Instance</span>
+            <span className="hidden sm:inline">Change Setup</span>
+            <span className="sm:hidden">Setup</span>
           </button>
         </div>
       </div>
@@ -410,7 +411,7 @@ export const Header: React.FC<HeaderProps> = ({
                     { id: 'mod', label: 'Mods' },
                     { id: 'shader', label: 'Shaders' },
                     { id: 'resourcepack', label: 'Resource Packs' },
-                    { id: 'modpack', label: 'Modpacks (.mrpack)' },
+                    { id: 'modpack', label: 'Modpacks' },
                   ] as { id: ContentType; label: string }[]
                 ).map((ct) => {
                   const isTypeActive = projectType === ct.id;

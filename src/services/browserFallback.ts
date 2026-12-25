@@ -373,6 +373,14 @@ export function initializeBrowserFallback() {
       applyFix: async () => {
         throw new Error('Crash Doctor filesystem repairs require the SculkDock desktop app.');
       },
+      bisectGetState: async () => null,
+      bisectStart: async () => {
+        throw new Error('Mod Bisector requires the SculkDock desktop app.');
+      },
+      bisectAnswer: async () => {
+        throw new Error('Mod Bisector requires the SculkDock desktop app.');
+      },
+      bisectCancel: async () => false,
     },
     profiles: {
       getState: async (_rootPath, loader = 'fabric', gameVersion = '1.20.1') => {
@@ -462,6 +470,37 @@ export function initializeBrowserFallback() {
         const next = { ...state, snapshots: state.snapshots.slice(0, keepCount) };
         localStorage.setItem('modvault_browser_profiles', JSON.stringify(next));
         return next;
+      },
+    },
+    worlds: {
+      list: async () => [],
+      listBackups: async () => [],
+      backup: async () => {
+        throw new Error('World backups require the SculkDock desktop app.');
+      },
+      restore: async () => {
+        throw new Error('World restore requires the SculkDock desktop app.');
+      },
+      deleteBackup: async () => false,
+    },
+    fpsOptimizer: {
+      getStatus: async () => ({ hasOptionsTxt: false, hasBackup: false, currentSettings: {}, jvmRecommendation: null }),
+      applyPreset: async () => {
+        throw new Error('FPS Optimizer requires the SculkDock desktop app.');
+      },
+      restoreOptions: async () => {
+        throw new Error('FPS Optimizer restore requires the SculkDock desktop app.');
+      },
+    },
+    curseforge: {
+      inspectZip: async () => {
+        throw new Error('CurseForge .zip import requires the SculkDock desktop app.');
+      },
+      pickAndInspectZip: async () => {
+        throw new Error('CurseForge .zip import requires the SculkDock desktop app.');
+      },
+      installZip: async () => {
+        throw new Error('CurseForge .zip install requires the SculkDock desktop app.');
       },
     },
     content: {
@@ -901,12 +940,12 @@ export function initializeBrowserFallback() {
       },
     },
     appUpdate: {
-      getCurrentVersion: async () => '1.2.2',
+      getCurrentVersion: async () => '1.2.3',
       check: async (_forceRefresh = false) => {
         const mockRaw = localStorage.getItem('sculkdock_mock_update');
         if (mockRaw) {
           try {
-            return parseGitHubReleasePayload(JSON.parse(mockRaw), '1.2.2');
+            return parseGitHubReleasePayload(JSON.parse(mockRaw), '1.2.3');
           } catch {
             // ignore invalid mock
           }
@@ -923,8 +962,13 @@ export function initializeBrowserFallback() {
           throw new Error(`GitHub update check returned HTTP ${res.status}`);
         }
         const data = await res.json();
-        return parseGitHubReleasePayload(data, '1.2.2');
+        return parseGitHubReleasePayload(data, '1.2.3');
       },
+      installUpdate: async (downloadUrl: string) => {
+        window.open(downloadUrl, '_blank', 'noopener,noreferrer');
+        return { launched: false, installerPath: '', sha256: '', sha256Verified: false };
+      },
+      onInstallProgress: () => () => {},
     },
     coop: (() => {
       const listeners = new Set<(s: CoopTunnelState) => void>();
@@ -1373,6 +1417,12 @@ export function initializeBrowserFallback() {
           friends: [...fState.friends],
           incomingRequests: [...fState.incomingRequests],
         }),
+        diffModpack: async () => {
+          throw new Error('Friends Mod Sync diff requires the SculkDock desktop app.');
+        },
+        syncModsFromCode: async () => {
+          throw new Error('Friends Mod Sync requires the SculkDock desktop app.');
+        },
       };
     })(),
     externalLauncher: (() => {
@@ -1478,6 +1528,12 @@ export function initializeBrowserFallback() {
         sendCommand: async (cmd: string) => {
           if (simState.status !== 'online') return false;
           simState.logs = [...simState.logs.slice(-119), `> ${cmd}`, '[Preview] Command sent.'];
+          emit();
+          return true;
+        },
+        managePlayer: async (action: string, username: string) => {
+          if (simState.status !== 'online') return false;
+          simState.logs = [...simState.logs.slice(-119), `[Preview] ${action} -> ${username}`];
           emit();
           return true;
         },

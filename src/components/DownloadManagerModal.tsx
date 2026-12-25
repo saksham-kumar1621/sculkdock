@@ -1,6 +1,6 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { X, Pause, Play } from 'lucide-react';
 import { McChestIcon } from './McIcons';
 import { DownloadItem } from '../types';
 import { formatBytes, formatSpeed } from '../utils/format';
@@ -23,10 +23,35 @@ export const DownloadManagerModal: React.FC<DownloadManagerModalProps> = ({
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogA11y(isOpen, onClose, dialogRef);
+  const [queueState, setQueueState] = useState<{ bandwidthLimitKbps: number; items: any[] }>({
+    bandwidthLimitKbps: 0,
+    items: [],
+  });
+  const [bwInput, setBwInput] = useState('0');
 
-  const activeCount = downloadItems.filter(
-    (i) => i.status === 'downloading' || i.status === 'verifying' || i.status === 'installing'
-  ).length;
+  useEffect(() => {
+    if (!isOpen) return;
+    const qApi: any = (window.api as any)?.downloadQueue;
+    if (!qApi) return;
+    qApi.getState?.().then((s: any) => {
+      if (s) {
+        setQueueState(s);
+        setBwInput(String(s.bandwidthLimitKbps || 0));
+      }
+    }).catch(() => {});
+    const unsub = qApi.onQueueUpdated?.((next: any) => {
+      if (next) setQueueState(next);
+    });
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [isOpen]);
+
+  const activeCount =
+    downloadItems.filter(
+      (i) => i.status === 'downloading' || i.status === 'verifying' || i.status === 'installing'
+    ).length +
+    queueState.items.filter((i) => i.status === 'downloading' || i.status === 'verifying').length;
 
   return (
     <AnimatePresence>
@@ -178,6 +203,126 @@ export const DownloadManagerModal: React.FC<DownloadManagerModalProps> = ({
                     </div>
                   );
                 })
+              )}
+
+              {/* Persistent Resumable Queue & Bandwidth Cap */}
+              {(window.api as any)?.downloadQueue && (
+                <div className="pt-3 mt-3 border-t border-white/10 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                    <span className="font-bold text-[#55ffff]">
+                      Persistent Queue ({queueState.items.length})
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <label htmlFor="bw-limit-input" className="text-slate-400 text-[10px]">
+                        Max KB/s (0=∞):
+                      </label>
+                      <input
+                        id="bw-limit-input"
+                        type="number"
+                        min={0}
+                        max={100000}
+                        value={bwInput}
+                        onChange={(e) => setBwInput(e.target.value)}
+                        className="w-20 bg-black/70 border border-obsidian-750 px-1.5 py-0.5 text-[11px] text-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          (window.api as any)?.downloadQueue?.setBandwidthLimit?.(
+                            Math.max(0, Number(bwInput) || 0)
+                          )
+                        }
+                        className="mc-btn px-2 py-0.5 text-[10px]"
+                      >
+                        Apply
+                      </button>
+                      {queueState.items.some(
+                        (i) => i.status === 'completed' || i.status === 'cancelled'
+                      ) && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            (window.api as any)?.downloadQueue?.clearCompleted?.()
+                          }
+                          className="mc-btn px-2 py-0.5 text-[10px]"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {queueState.items.map((qi) => (
+                    <div key={qi.id} className="mc-slot p-3 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-bold text-white truncate">{qi.label}</span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <select
+                            aria-label="Priority"
+                            value={qi.priority || 'normal'}
+                            onChange={(e) =>
+                              (window.api as any)?.downloadQueue?.setPriority?.(
+                                qi.id,
+                                e.target.value
+                              )
+                            }
+                            className="bg-black/70 border border-obsidian-750 px-1 py-0.5 text-[10px] text-white"
+                          >
+                            <option value="high">High</option>
+                            <option value="normal">Normal</option>
+                            <option value="low">Low</option>
+                          </select>
+                          {qi.status === 'downloading' && (
+                            <button
+                              type="button"
+                              aria-label="Pause download"
+                              onClick={() =>
+                                (window.api as any)?.downloadQueue?.pause?.(qi.id)
+                              }
+                              className="mc-btn p-1"
+                            >
+                              <Pause className="w-3 h-3" />
+                            </button>
+                          )}
+                          {(qi.status === 'paused' || qi.status === 'error') && (
+                            <button
+                              type="button"
+                              aria-label="Resume download"
+                              onClick={() =>
+                                (window.api as any)?.downloadQueue?.resume?.(qi.id)
+                              }
+                              className="mc-btn-green p-1"
+                            >
+                              <Play className="w-3 h-3 fill-current" />
+                            </button>
+                          )}
+                          {qi.status !== 'completed' && qi.status !== 'cancelled' && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                (window.api as any)?.downloadQueue?.cancel?.(qi.id)
+                              }
+                              className="mc-btn-danger px-2 py-0.5 text-[10px]"
+                            >
+                              Cancel
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-[10px] font-mono text-slate-400 flex justify-between">
+                        <span>
+                          {qi.status.toUpperCase()} · {formatBytes(qi.bytesDownloaded || 0)}
+                          {qi.totalBytes ? ` / ${formatBytes(qi.totalBytes)}` : ''}
+                        </span>
+                        {qi.speedBps > 0 && (
+                          <span className="text-[#55ff55]">{formatSpeed(qi.speedBps)}</span>
+                        )}
+                      </div>
+                      {qi.error && (
+                        <p className="text-[10px] font-mono text-[#ff7b7b]">{qi.error}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           </motion.div>

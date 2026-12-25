@@ -10,13 +10,14 @@ import {
   McFolderIcon,
   McSkinIcon,
   McLanIcon,
+  McEmeraldIcon,
 } from './McIcons';
 import { MinecraftInstance, DownloadStatus } from '../types';
 import { Logo } from './Logo';
 import { sanitizeMcVersion } from '../utils/format';
 import { TextShimmer } from './ui/TextShimmer';
 
-export type NavTab = 'dashboard' | 'explore' | 'installed' | 'presets' | 'skins' | 'coop' | 'settings';
+export type NavTab = 'dashboard' | 'free_games' | 'explore' | 'installed' | 'presets' | 'skins' | 'coop' | 'settings';
 
 interface SidebarProps {
   currentTab: NavTab;
@@ -50,17 +51,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenTutorial,
   hasAppUpdate = false,
   appUpdateVersion,
-  currentAppVersion = '1.1.3',
+  currentAppVersion = '1.2.3',
   onOpenUpdateModal,
 }) => {
   const navItems = [
-    { id: 'dashboard' as NavTab, label: 'Overview', icon: McGrassBlockIcon },
-    { id: 'explore' as NavTab, label: 'Discover Mods', icon: McCompassIcon },
-    { id: 'installed' as NavTab, label: 'Installed Library', icon: McChestIcon, badge: installedCount },
-    { id: 'presets' as NavTab, label: 'Modpacks & Fit', icon: McAnvilIcon },
-    { id: 'skins' as NavTab, label: 'Skin Library', icon: McSkinIcon },
-    { id: 'coop' as NavTab, label: 'Co-Op Hub', icon: McLanIcon },
-    { id: 'settings' as NavTab, label: 'Preferences', icon: McRedstoneIcon },
+    { id: 'dashboard' as NavTab, label: 'Home', hint: 'Play & status', icon: McGrassBlockIcon },
+    { id: 'free_games' as NavTab, label: 'Free Games', hint: 'Luanti open-source games', icon: McEmeraldIcon },
+    { id: 'explore' as NavTab, label: 'Mods', hint: 'Find & install', icon: McCompassIcon },
+    { id: 'installed' as NavTab, label: 'My Mods', hint: 'Manage & backups', icon: McChestIcon, badge: installedCount },
+    { id: 'presets' as NavTab, label: 'Modpacks', hint: 'Complete setups', icon: McAnvilIcon },
+    { id: 'coop' as NavTab, label: 'Play Together', hint: 'Host or join friends', icon: McLanIcon },
+    { id: 'skins' as NavTab, label: 'Customize', hint: 'Skins & look', icon: McSkinIcon },
+    { id: 'settings' as NavTab, label: 'Settings', hint: 'Memory & options', icon: McRedstoneIcon },
   ];
 
   const isWorking = engineState !== 'idle';
@@ -93,7 +95,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   SculkDock
                 </h1>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 bg-[#193b14] text-[#55ff55] border border-[#3d7a31] leading-none">
-                  v1.0
+                  v{currentAppVersion}
                 </span>
               </div>
               <span className="text-xs font-mono mc-panel-muted mt-1 block leading-none">
@@ -113,6 +115,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 type="button"
                 key={item.id}
                 onClick={() => onSelectTab(item.id)}
+                aria-current={isActive ? 'page' : undefined}
+                title={item.hint}
                 className={`w-full flex items-center justify-between px-2.5 py-2.5 text-xs transition-none ${isActive ? 'mc-btn-green' : 'mc-btn'
                   }`}
               >
@@ -141,14 +145,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="space-y-3 pt-4 border-t-2 border-black/35">
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-mono mc-panel-muted">
-            <span>Bound Instance</span>
+            <span>Active Setup</span>
             <button
               type="button"
               onClick={onOpenInstanceModal}
               className="mc-btn px-2 py-0.5 text-[10px] flex items-center gap-1"
             >
               <ArrowLeftRight className="w-3 h-3" aria-hidden="true" />
-              <span>Switch</span>
+              <span>Change</span>
             </button>
           </div>
 
@@ -180,16 +184,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
 
-        {/* Telemetry & Theme Switcher Strip */}
+        {/* Game Memory & Status Strip */}
         <div className="mc-slot px-2.5 py-2 flex items-center justify-between text-xs font-mono tabular-nums">
           <span className="flex items-center gap-1.5 text-slate-200">
             <span
               className={`w-2 h-2 bg-[#55ff55] ${isWorking ? 'animate-ping' : ''}`}
             />
             {isWorking ? (
-              <TextShimmer>Syncing...</TextShimmer>
+              <TextShimmer>Working...</TextShimmer>
             ) : (
-              <span>Modrinth v2</span>
+              <span>Game Memory</span>
             )}
           </span>
           <span className="text-[#55ff55] font-bold">
@@ -202,11 +206,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={onToggleMcTheme}
             className="mc-btn w-full py-1.5 px-2.5 text-[11px] flex items-center justify-between"
-            aria-label={`Switch GUI theme (current: ${mcTheme})`}
+            aria-label={`Switch theme (current: ${mcTheme === 'classic' ? 'Classic Stone' : 'Dark'})`}
           >
-            <span>GUI Style</span>
+            <span>Theme</span>
             <span className="font-mono text-[#ffffa0] uppercase">
-              {mcTheme === 'classic' ? 'Stone #C6' : 'Deepslate'}
+              {mcTheme === 'classic' ? 'Classic' : 'Dark'}
             </span>
           </button>
         )}

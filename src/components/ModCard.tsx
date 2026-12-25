@@ -236,7 +236,7 @@ export const ModCard: React.FC<ModCardProps> = ({
                 <McRefreshIcon className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                 <span>
                   {downloadProgress?.status === 'verifying'
-                    ? 'SHA-512...'
+                    ? 'Checking...'
                     : 'Downloading...'}
                 </span>
               </span>
